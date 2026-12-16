@@ -8,7 +8,8 @@
     "node": ">=22.18"
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "coverage": "node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=lcov.info --test-reporter=spec --test-reporter-destination=stdout"
   },
   "dependencies": {
     "@future-agi/omega-core": "^1.4.2",

@@ -1,0 +1,16 @@
+{
+  "name": "bottle",
+  "cloneUrl": "https://github.com/Keerthi-k6/bottle.git",
+  "baseBranch": "main",
+  "testCommand": [".venv/bin/python", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-x"],
+  "singleTestCommand": [".venv/bin/python", "-m", "pytest", "{testFile}", "-q", "-p", "no:cacheprovider"],
+  "baselineFailures": [],
+  "sonarProjectKey": "keerthi-k6_bottle",
+  "sourceGlobs": ["bottle.py"],
+  "testGlobs": ["test/**/*.py"],
+  "contribution": {
+    "titlePrefix": "[AI] ",
+    "commitTrailers": ["ai-generated-with: Tirion (orchestrated by Vigil on Omega)"]
+  },
+  "limits": { "testTimeoutSec": 300, "tirionTimeoutSec": 900, "maxFixRounds": 3 }
+}

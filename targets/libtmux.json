@@ -1,0 +1,12 @@
+{
+  "name": "libtmux",
+  "cloneUrl": "https://github.com/keerthi-k6/libtmux.git",
+  "baseBranch": "master",
+  "testCommand": ["uv", "run", "pytest", "-x", "--tb=short"],
+  "singleTestCommand": ["uv", "run", "pytest", "{testFile}", "-q"],
+  "baselineFailures": [],
+  "sonarProjectKey": "keerthi-k6_libtmux",
+  "sourceGlobs": ["src/libtmux/**/*.py"],
+  "testGlobs": ["tests/**/*.py"],
+  "limits": { "testTimeoutSec": 300, "tirionTimeoutSec": 900, "maxFixRounds": 3 }
+}

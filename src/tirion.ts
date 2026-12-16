@@ -1,0 +1,296 @@
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, extname, join } from 'node:path';
+import { matchesAnyGlob, matchesGlob } from './config.ts';
+import { runProcess } from './procs.ts';
+import type { ProcResult, Run } from './procs.ts';
+
+export interface TirionCommandOptions {
+  promptFile: string;
+  cwd: string;
+  resultFile: string;
+  timeoutSec: number;
+  model: string;
+  /** Per-finding instructions; never written into the target worktree. */
+  instructionsFile?: string;
+  resumeId?: string;
+  provider?: string;
+}
+
+export interface TirionResult {
+  sessionId: string | null;
+  outcome: string | null;
+  succeeded: boolean;
+  costUsd: number | null;
+}
+
+export interface Finding {
+  issueKey: string;
+  rule: string;
+  file: string;
+  line: number | null;
+  message: string;
+}
+
+export interface InstructionsOptions {
+  mode: 'test' | 'fix';
+  finding: Finding;
+  testCommand: string;
+  allowedGlobs: string[];
+  readOnlyGlobs: string[];
+  lastFailure?: string;
+}
+
+/** Secrets Tirion must never see (the push and Sonar credentials stay with Omega). */
+const WITHHELD_ENV = ['SONAR_TOKEN', 'SONAR_ORG', 'GITHUB_TOKEN', 'GH_TOKEN', 'GH_ENTERPRISE_TOKEN'];
+
+export function buildTirionCommand(o: TirionCommandOptions): string[] {
+  const cmd = [
+    'tirion',
+    '--prompt',
+    `@${o.promptFile}`,
+    '--cd',
+    o.cwd,
+    '--format',
+    'result-json',
+    '--result-file',
+    o.resultFile,
+    '--prompt-permission-mode',
+    'fail-on-ask',
+    '--timeout',
+    String(o.timeoutSec),
+  ];
+  if (o.instructionsFile) cmd.push('--instructions-file', o.instructionsFile);
+  if (o.resumeId) cmd.push('--resume', o.resumeId);
+  cmd.push('--build-provider-profile', o.provider ?? 'claude_code', '--build-base-model', o.model);
+  return cmd;
+}
+
+export function buildTirionEnv(base: Record<string, string | undefined>): Record<string, string | undefined> {
+  const env = { ...base };
+  for (const name of WITHHELD_ENV) delete env[name];
+  return env;
+}
+
+type Json = Record<string, unknown>;
+
+function asObj(v: unknown): Json {
+  return typeof v === 'object' && v !== null && !Array.isArray(v) ? (v as Json) : {};
+}
+
+function firstString(...values: unknown[]): string | null {
+  for (const v of values) if (typeof v === 'string' && v !== '') return v;
+  return null;
+}
+
+function toNumber(v: unknown): number | null {
+  if (typeof v === 'number' && Number.isFinite(v)) return v;
+  if (typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v))) return Number(v);
+  return null;
+}
+
+function outcomeOf(v: unknown): string | null {
+  if (typeof v === 'string') return v;
+  const o = asObj(v);
+  return firstString(o.kind, o.status, o.type, o.outcome);
+}
+
+const SUCCESS_OUTCOMES = /^(success|succeeded|ok|completed?|done)$/i;
+
+/** Tolerant parser: result-json field names differ between releases, so several spellings are read. */
+export function parseTirionResult(text: string): TirionResult {
+  const j = asObj(JSON.parse(text));
+  const usage = asObj(j.usage);
+  const cost = asObj(usage.cost);
+  const outcome = outcomeOf(j.outcome) ?? outcomeOf(j.status) ?? outcomeOf(asObj(j.result).outcome);
+  const costUsd =
+    toNumber(usage.cost_usd) ??
+    toNumber(usage.costUsd) ??
+    toNumber(usage.total_cost_usd) ??
+    toNumber(usage.cost) ??
+    toNumber(cost.usd) ??
+    toNumber(j.cost_usd) ??
+    toNumber(j.total_cost_usd);
+  return {
+    sessionId: firstString(j.session_id, j.sessionId, asObj(j.session).id),
+    outcome,
+    succeeded: outcome !== null && SUCCESS_OUTCOMES.test(outcome),
+    costUsd,
+  };
+}
+
+export interface RunTirionDeps {
+  run?: Run;
+  readFile?: (path: string) => string;
+}
+
+export interface RunTirionOutcome {
+  proc: ProcResult;
+  result: TirionResult | null;
+  parseError: string | null;
+}
+
+/** Run Tirion headlessly. A missing or malformed result file is reported, not thrown. */
+export async function runTirion(
+  o: TirionCommandOptions & { env: Record<string, string | undefined> },
+  deps: RunTirionDeps = {},
+): Promise<RunTirionOutcome> {
+  const run = deps.run ?? runProcess;
+  const readFile = deps.readFile ?? ((p: string) => readFileSync(p, 'utf8'));
+  const proc = await run({
+    command: buildTirionCommand(o),
+    cwd: o.cwd,
+    env: buildTirionEnv(o.env),
+    timeoutMs: (o.timeoutSec + 30) * 1000,
+  });
+  try {
+    return { proc, result: parseTirionResult(readFile(o.resultFile)), parseError: null };
+  } catch (e) {
+    return { proc, result: null, parseError: (e as Error).message };
+  }
+}
+
+/** Source scope for a fix: the finding's file and the files next to it, limited to `sourceGlobs`. */
+export function scopedSourceGlobs(file: string, sourceGlobs: readonly string[]): string[] {
+  if (!matchesAnyGlob(file, sourceGlobs)) return [];
+  const dir = dirname(file);
+  return dir === '.' ? [file] : [file, `${dir}/*${extname(file)}`];
+}
+
+function bullets(items: readonly string[]): string {
+  return items.length > 0 ? items.map((i) => `- \`${i}\``).join('\n') : '- (none)';
+}
+
+/** Location of the instructions file, outside any target worktree: `.work/instructions/<target>-<issueKey>-<mode>.md`. */
+export function instructionsPath(workRoot: string, target: string, issueKey: string, mode: 'test' | 'fix'): string {
+  const safe = (s: string): string => s.replace(/[^A-Za-z0-9._-]/g, '_');
+  return join(workRoot, 'instructions', `${safe(target)}-${safe(issueKey)}-${mode}.md`);
+}
+
+/** Write the instructions for one finding and return the path to pass as `--instructions-file`. */
+export function writeInstructions(
+  workRoot: string,
+  target: string,
+  o: InstructionsOptions,
+  write: (path: string, text: string) => void = (p, t) => {
+    mkdirSync(dirname(p), { recursive: true });
+    writeFileSync(p, t);
+  },
+): string {
+  const path = instructionsPath(workRoot, target, o.finding.issueKey, o.mode);
+  write(path, generateInstructions(o));
+  return path;
+}
+
+/** Instructions for the test or fix step (passed with `--instructions-file`, not stored in the worktree). */
+export function generateInstructions(o: InstructionsOptions): string {
+  const f = o.finding;
+  const location = f.line === null ? f.file : `${f.file}:${f.line}`;
+  const task =
+    o.mode === 'test'
+      ? 'Write one regression test that fails on the current code because of the finding below. Do not fix the bug.'
+      : 'Fix the bug so the existing failing regression test passes. Do not edit tests.';
+  const lines = [
+    `# Vigil ${o.mode} task`,
+    '',
+    task,
+    '',
+    '## Finding',
+    '',
+    `- Key: ${f.issueKey}`,
+    `- Rule: ${f.rule}`,
+    `- Location: ${location}`,
+    `- Message: ${f.message}`,
+    '',
+    '## Allowed paths (edit only these)',
+    '',
+    bullets(o.allowedGlobs),
+    '',
+    '## Read-only paths',
+    '',
+    bullets(o.readOnlyGlobs),
+    '',
+    '## Forbidden',
+    '',
+    '- No git push, commit, branch, tag or remote changes. Omega commits.',
+    '- No network access and no credentials.',
+    '- No edits outside this worktree or outside the allowed paths; such edits are reverted and fail the round.',
+    '- No changes to CI, config, lockfiles or dependency manifests.',
+    '',
+    '## Test command',
+    '',
+    `\`${o.testCommand}\``,
+    '',
+  ];
+  if (o.lastFailure) lines.push('## Last failing output', '', '```', o.lastFailure.trimEnd(), '```', '');
+  return lines.join('\n');
+}
+
+export interface PorcelainEntry {
+  status: string;
+  path: string;
+}
+
+/** Parse `git status --porcelain=v1 -z` output. Renames contribute both the new and old path. */
+export function parsePorcelainZ(text: string): PorcelainEntry[] {
+  const parts = text.split('\0');
+  const out: PorcelainEntry[] = [];
+  for (let i = 0; i < parts.length; i++) {
+    const rec = parts[i];
+    if (rec.length < 4) continue;
+    const status = rec.slice(0, 2);
+    out.push({ status, path: rec.slice(3) });
+    if (status.includes('R') || status.includes('C')) {
+      i += 1;
+      if (parts[i]) out.push({ status: ' D', path: parts[i] });
+    }
+  }
+  return out;
+}
+
+export interface GuardResult {
+  changed: string[];
+  violations: string[];
+}
+
+export interface GuardOptions {
+  cwd: string;
+  allowedGlobs: readonly string[];
+  /** Paths never counted as changes. Empty by default: a tracked AGENTS.md is the target's own file. */
+  ignore?: readonly string[];
+  run?: Run;
+  remove?: (path: string) => void;
+}
+
+/** Diff the worktree against the allowed globs and revert every violating change. */
+export async function guardPaths(o: GuardOptions): Promise<GuardResult> {
+  const run = o.run ?? runProcess;
+  const remove = o.remove ?? ((p: string) => rmSync(p, { force: true, recursive: true }));
+  const ignore = o.ignore ?? [];
+  const status = await run({
+    command: ['git', 'status', '--porcelain=v1', '-z', '--untracked-files=all'],
+    cwd: o.cwd,
+    timeoutMs: 60_000,
+  });
+  if (status.exitCode !== 0) throw new Error(`git status failed in path guard: ${status.stderr.trim()}`);
+  const entries = parsePorcelainZ(status.stdout).filter((e) => !ignore.some((g) => matchesGlob(e.path, g)));
+  const changed = [...new Set(entries.map((e) => e.path))].sort();
+  const violations = changed.filter((p) => !matchesAnyGlob(p, o.allowedGlobs));
+  for (const path of violations) {
+    const untracked = entries.some((e) => e.path === path && e.status === '??');
+    if (untracked) {
+      remove(join(o.cwd, path));
+      continue;
+    }
+    const restore = await run({
+      command: ['git', 'restore', '--source=HEAD', '--staged', '--worktree', '--', path],
+      cwd: o.cwd,
+      timeoutMs: 60_000,
+    });
+    // A file added in the index but absent from HEAD cannot be restored; drop it instead.
+    if (restore.exitCode !== 0) {
+      await run({ command: ['git', 'rm', '-f', '--quiet', '--', path], cwd: o.cwd, timeoutMs: 60_000 });
+      remove(join(o.cwd, path));
+    }
+  }
+  return { changed, violations };
+}
