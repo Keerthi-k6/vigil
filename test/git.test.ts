@@ -191,6 +191,29 @@ test('resolveGitDir handles plain repos, linked worktrees and junk', async () =>
   const relative = join(root, 'relative');
   write(join(relative, '.git'), 'gitdir: ../elsewhere\n');
   assert.equal(resolveGitDir(relative), join(root, 'elsewhere'));
+
+  const pointer = (name: string, body: string): string => {
+    const dir = join(root, name);
+    write(join(dir, '.git'), body);
+    return dir;
+  };
+  // whitespace handling of the `gitdir:` pointer
+  assert.equal(resolveGitDir(pointer('gd-nospace', 'gitdir:../a')), join(root, 'a'));
+  assert.equal(resolveGitDir(pointer('gd-tabs', 'gitdir:\t \t../b  \n')), join(root, 'b'));
+  assert.equal(resolveGitDir(pointer('gd-nextline', 'gitdir:\n  ../c\n')), join(root, 'c'));
+  assert.equal(resolveGitDir(pointer('gd-second-line', 'x\ngitdir: ../d\ny\n')), join(root, 'd'));
+  assert.equal(resolveGitDir(pointer('gd-spaces-in-path', 'gitdir: ../e f/g\n')), join(root, 'e f', 'g'));
+  assert.equal(resolveGitDir(pointer('gd-abs', `gitdir: ${join(root, 'abs')}\n`)), join(root, 'abs'));
+  const blank = pointer('gd-blank', 'gitdir:   ');
+  assert.equal(resolveGitDir(blank), blank);
+  assert.throws(() => resolveGitDir(pointer('gd-empty', 'gitdir:')), /unrecognised \.git file/);
+  assert.throws(() => resolveGitDir(pointer('gd-prefix', ' gitdir: ../f')), /unrecognised \.git file/);
+  // a long whitespace run must not cause super-linear backtracking
+  const started = Date.now();
+  const longBlank = pointer('gd-long', `gitdir:${' '.repeat(200_000)}`);
+  assert.equal(resolveGitDir(longBlank), longBlank);
+  assert.equal(resolveGitDir(pointer('gd-long2', `gitdir:${' '.repeat(200_000)}../g`)), join(root, 'g'));
+  assert.ok(Date.now() - started < 5000);
 });
 
 test('anyGitProcessAlive follows pgrep exit status', async () => {

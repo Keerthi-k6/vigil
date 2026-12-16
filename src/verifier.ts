@@ -2,6 +2,7 @@ import { DEFAULT_CLASSIFICATION, matchesAnyGlob } from './config.ts';
 import type { Classification, Target } from './config.ts';
 import type { ProcResult } from './procs.ts';
 import type { SonarIssue } from './sonar.ts';
+import { compareStrings } from './util.ts';
 
 export type RunKind = 'pass' | 'assertion-failure' | 'crash' | 'timeout' | 'collection-error';
 
@@ -107,7 +108,7 @@ export function parseFailures(output: string, cls: Classification = DEFAULT_CLAS
   const re = new RegExp(cls.failureLinePattern, 'gm');
   const found = new Set<string>();
   for (const m of output.matchAll(re)) if (m[1]) found.add(m[1]);
-  return [...found].sort();
+  return [...found].sort(compareStrings);
 }
 
 export interface BaselineDiff {
@@ -123,8 +124,8 @@ export function diffBaseline(baseline: readonly string[], observed: readonly str
   return {
     baseline: base.size,
     patched: seen.size,
-    newFailures: [...seen].filter((t) => !base.has(t)).sort(),
-    fixed: [...base].filter((t) => !seen.has(t)).sort(),
+    newFailures: [...seen].filter((t) => !base.has(t)).sort(compareStrings),
+    fixed: [...base].filter((t) => !seen.has(t)).sort(compareStrings),
   };
 }
 
@@ -161,8 +162,8 @@ export function checkDiffScope(d: DiffScopeInput): Check & { files: string[]; vi
     const reason = scopeViolation(e.path, d, forbidden);
     if (reason) violations.push({ path: e.path, reason });
   }
-  violations.sort((a, b) => a.path.localeCompare(b.path) || a.reason.localeCompare(b.reason));
-  return { ok: violations.length === 0 && d.entries.length > 0, files: [...files].sort(), violations };
+  violations.sort((a, b) => compareStrings(a.path, b.path) || compareStrings(a.reason, b.reason));
+  return { ok: violations.length === 0 && d.entries.length > 0, files: [...files].sort(compareStrings), violations };
 }
 
 /** True when no open PR-analysis issue shares the original issue's rule and file. */

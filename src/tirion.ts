@@ -3,6 +3,7 @@ import { dirname, extname, join } from 'node:path';
 import { matchesAnyGlob, matchesGlob } from './config.ts';
 import { runProcess } from './procs.ts';
 import type { ProcResult, Run } from './procs.ts';
+import { compareStrings } from './util.ts';
 
 export interface TirionCommandOptions {
   promptFile: string;
@@ -273,7 +274,7 @@ export async function guardPaths(o: GuardOptions): Promise<GuardResult> {
   });
   if (status.exitCode !== 0) throw new Error(`git status failed in path guard: ${status.stderr.trim()}`);
   const entries = parsePorcelainZ(status.stdout).filter((e) => !ignore.some((g) => matchesGlob(e.path, g)));
-  const changed = [...new Set(entries.map((e) => e.path))].sort();
+  const changed = [...new Set(entries.map((e) => e.path))].sort(compareStrings);
   const violations = changed.filter((p) => !matchesAnyGlob(p, o.allowedGlobs));
   for (const path of violations) {
     const untracked = entries.some((e) => e.path === path && e.status === '??');

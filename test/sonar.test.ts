@@ -225,6 +225,25 @@ test('a custom host has trailing slashes removed', async () => {
   assert.ok(urls[0].startsWith('https://sonar.example.invalid/api/issues/search?'));
 });
 
+test('a custom host with only slashes, none, or a very long run of them is normalised', async () => {
+  const hostOf = async (host: string): Promise<string> => {
+    const urls: string[] = [];
+    const client = createSonarClient({
+      token: TOKEN,
+      organization: 'o',
+      host,
+      fetch: async (u) => (urls.push(u), reply(200, { issues: [] })),
+    });
+    await client.searchIssues('p');
+    return urls[0].split('/api/issues/search')[0];
+  };
+  assert.equal(await hostOf('https://h.invalid'), 'https://h.invalid');
+  assert.equal(await hostOf('https://h.invalid/base/'), 'https://h.invalid/base');
+  assert.equal(await hostOf(`https://h.invalid${'/'.repeat(100_000)}`), 'https://h.invalid');
+  assert.equal(await hostOf(`https://h.invalid${'/'.repeat(100_000)}x/`), `https://h.invalid${'/'.repeat(100_000)}x`);
+  assert.equal(await hostOf('/'), '');
+});
+
 test('buildScannerArgs presents the patch as a pull request and never carries the token', () => {
   const args = buildScannerArgs({
     projectKey: 'proj',

@@ -166,9 +166,10 @@ export async function commitAs(
 export function resolveGitDir(checkout: string): string {
   const dotGit = join(checkout, '.git');
   if (statSync(dotGit).isDirectory()) return dotGit;
-  const m = /^gitdir:\s*(.+)$/m.exec(readFileSync(dotGit, 'utf8'));
+  // `\s*(\S.*)` never overlaps; the second branch keeps whitespace-only pointers matching as before.
+  const m = /^gitdir:(?:\s*(\S.*)|(.+))$/m.exec(readFileSync(dotGit, 'utf8'));
   if (!m) throw new Error(`unrecognised .git file in ${checkout}`);
-  const target = m[1].trim();
+  const target = (m[1] ?? m[2]).trim();
   return isAbsolute(target) ? target : resolve(checkout, target);
 }
 

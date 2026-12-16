@@ -148,8 +148,14 @@ export function buildScannerArgs(p: ScannerParams): string[] {
   return args;
 }
 
+function stripTrailingSlashes(s: string): string {
+  let end = s.length;
+  while (end > 0 && s[end - 1] === '/') end--;
+  return s.slice(0, end);
+}
+
 export function createSonarClient(opts: SonarClientOptions) {
-  const host = (opts.host ?? SONAR_HOST).replace(/\/+$/, '');
+  const host = stripTrailingSlashes(opts.host ?? SONAR_HOST);
   const doFetch: FetchFn = opts.fetch ?? ((url, init) => fetch(url, init) as Promise<FetchResponse>);
   const sleep = opts.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const now = opts.now ?? Date.now;
@@ -225,7 +231,7 @@ export function createSonarClient(opts: SonarClientOptions) {
     if (!m) return null;
     const periodValue = ((m.period ?? {}) as Json).value;
     const value = m.value ?? periodValue;
-    const n = typeof value === 'string' ? Number(value) : NaN;
+    const n = typeof value === 'string' ? Number(value) : Number.NaN;
     return Number.isFinite(n) ? n : null;
   }
 
