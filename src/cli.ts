@@ -1,7 +1,8 @@
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
-import { ConfigError, loadEnv, loadTarget } from './config.ts';
+import { ConfigError, loadEnv, loadTarget, resolveTargetPath } from './config.ts';
 import type { Target } from './config.ts';
+import { collectSecrets, redactString } from './events.ts';
 import { createSonarClient } from './sonar.ts';
 import { findResumableRun, resume, runAll, runOnce } from './workflow.ts';
 import type { RunSummary, WorkflowOptions } from './workflow.ts';
@@ -97,6 +98,9 @@ export function exitCodeFor(summaries: readonly RunSummary[]): 0 | 1 {
 
 /** Entry point; returns the process exit code: 0 ok, 1 withheld or failed, 2 usage or configuration error. */
 export async function main(argv: readonly string[], env: Record<string, string | undefined>, io: CliIo, deps: CliDeps): Promise<number> {
+  // Every line the CLI prints goes through here, so no credential can reach stdout or stderr.
+  const secrets = collectSecrets(env);
+  const emit = (write: (line: string) => void, line: string): void => write(redactString(line, secrets));
   try {
     const cmd = parseCli(argv, env);
     const read = deps.loadTarget ?? ((p: string) => loadTarget(p));
@@ -107,12 +111,12 @@ export async function main(argv: readonly string[], env: Record<string, string |
     } else {
       const found = findResumableRun(deps.cwd);
       if (!found) {
-        io.out(formatSummary({ runId: '', outcome: 'nothing_to_resume', spentUsd: 0, prsOpened: 0 }));
+        emit(io.out, formatSummary({ runId: '', outcome: 'nothing_to_resume', spentUsd: 0, prsOpened: 0 }));
         return 0;
       }
       targetName = found.target;
     }
-    const target = read(join(deps.cwd, 'targets', `${targetName}.json`));
+    const target = read(resolveTargetPath(join(deps.cwd, 'targets'), targetName));
     const options: WorkflowOptions = {
       cwd: deps.cwd,
       target,
@@ -126,14 +130,14 @@ export async function main(argv: readonly string[], env: Record<string, string |
       ...deps.overrides,
     };
     const summaries = cmd.kind === 'resume' ? await resume(options) : cmd.once ? [await runOnce(options)] : await runAll(options);
-    for (const s of summaries) io.out(formatSummary(s));
+    for (const s of summaries) emit(io.out, formatSummary(s));
     return exitCodeFor(summaries);
   } catch (err) {
     if (err instanceof UsageError || err instanceof ConfigError) {
-      io.err(`${err.message}\n${USAGE}`);
+      emit(io.err, `${err.message}\n${USAGE}`);
       return 2;
     }
-    io.err(`vigil: ${(err as Error).name}: ${(err as Error).message}`);
+    emit(io.err, `vigil: ${(err as Error).name}: ${(err as Error).message}`);
     return 1;
   }
 }

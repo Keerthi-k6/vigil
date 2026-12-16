@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { isAbsolute, relative, resolve } from 'node:path';
 
 export interface Limits {
   testTimeoutSec: number;
@@ -217,6 +218,25 @@ export function validateTarget(raw: unknown): Target {
   }
   if (problems.length > 0) throw new ConfigError(problems);
   return target;
+}
+
+const TARGET_NAME = /^[A-Za-z0-9_][A-Za-z0-9._-]*$/;
+
+/**
+ * Map a target name (from the CLI or a run state) to `<targetsDir>/<name>.json`. The name is validated
+ * before any path is built, and the resolved file must stay inside the resolved targets directory.
+ */
+export function resolveTargetPath(targetsDir: string, name: string): string {
+  if (!TARGET_NAME.test(name) || name.includes('..')) {
+    throw new ConfigError([`invalid target name: ${JSON.stringify(name)}`]);
+  }
+  const base = resolve(targetsDir);
+  const file = resolve(base, `${name}.json`);
+  const rel = relative(base, file);
+  if (rel === '' || rel.startsWith('..') || isAbsolute(rel)) {
+    throw new ConfigError([`target path escapes the targets directory: ${JSON.stringify(name)}`]);
+  }
+  return file;
 }
 
 /** Load and validate `targets/<name>.json` (or any explicit path). */

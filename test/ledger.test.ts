@@ -219,8 +219,12 @@ test('opening a ledger twice in one process is refused while the first holds the
 test('a stale lock from a dead process does not block opening', () => {
   const dir = freshDir();
   writeFileSync(join(dir, 'ledger.lock'), JSON.stringify({ pid: 4_000_001 }));
+  const lock = join(dir, 'ledger.lock');
   const l = open(dir, { isAlive: () => false });
+  assert.deepEqual(JSON.parse(readFileSync(lock, 'utf8')), { pid: process.pid });
+  assert.throws(() => open(dir, { isAlive: () => true }), LedgerLockError);
   l.release();
+  assert.equal(existsSync(lock), false);
 });
 
 test('caps: budget and max PRs; recordPr counts the PR in the same write', () => {

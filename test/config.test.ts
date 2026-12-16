@@ -10,8 +10,10 @@ import {
   matchesGlob,
   redact,
   redactDeep,
+  resolveTargetPath,
   validateTarget,
 } from '../src/config.ts';
+import { resolve } from 'node:path';
 
 const valid = {
   name: 'libtmux',
@@ -116,6 +118,21 @@ test('limits and classification shape errors', () => {
   assert.ok(bad.some((p) => p.includes('assertionExitCodes')));
   assert.ok(bad.some((p) => p.includes('failureLinePattern')));
   assert.ok(bad.some((p) => p.includes('not a valid regular expression')));
+});
+
+test('resolveTargetPath rejects names that could leave the targets directory', () => {
+  const dir = resolve('some', 'targets');
+  for (const name of ['', '.', '..', '../x', 'a/b', 'a\\b', '.hidden', 'a..b', '/etc/passwd', resolve('x'), 'C:\\x', 'x\0y']) {
+    assert.throws(() => resolveTargetPath(dir, name), ConfigError, JSON.stringify(name));
+  }
+});
+
+test('resolveTargetPath maps valid names to <targetsDir>/<name>.json', () => {
+  const dir = resolve('some', 'targets');
+  assert.equal(resolveTargetPath(dir, 'libtmux'), resolve(dir, 'libtmux.json'));
+  assert.equal(resolveTargetPath(dir, 'my_target-2'), resolve(dir, 'my_target-2.json'));
+  assert.equal(resolveTargetPath(dir, 'v1.2'), resolve(dir, 'v1.2.json'));
+  assert.equal(resolveTargetPath('some/../some/targets', 'bottle'), resolve(dir, 'bottle.json'));
 });
 
 test('loadTarget wraps read and parse errors', () => {

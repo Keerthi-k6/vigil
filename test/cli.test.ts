@@ -150,6 +150,43 @@ test('main: an unexpected error exits 1 with a one-line message and no stack', a
   assert.deepEqual(t.err, ['vigil: TypeError: boom']);
 });
 
+test('main: a target name that is not a plain name never reaches the loader', async () => {
+  const { deps } = rig();
+  let loaded = 0;
+  const spy = { ...deps, loadTarget: () => (loaded++, deps.loadTarget()) };
+  const t = io();
+  assert.equal(await main(['run', '--target', '..', '--once'], ENV, t.io, spy), 2);
+  assert.equal(await main(['run', '--target', '.hidden', '--once'], ENV, t.io, spy), 2);
+  assert.equal(loaded, 0);
+  assert.match(t.err.join('\n'), /usage:/);
+});
+
+test('main: a token inside an error message is redacted before it is printed', async () => {
+  const { deps } = rig();
+  const secret = 'sekrit-value-123456';
+  const env = { ...ENV, OPENROUTER_API_KEY: secret, SONAR_TOKEN: 'tok-abcdefgh' };
+  const t = io();
+  const code = await main(['run', '--target', 'demo', '--once'], env, t.io, {
+    ...deps,
+    loadTarget: () => {
+      throw new Error(`request failed for ${secret} and ${env.SONAR_TOKEN}`);
+    },
+  });
+  assert.equal(code, 1);
+  assert.deepEqual(t.err, ['vigil: Error: request failed for [REDACTED] and [REDACTED]']);
+});
+
+test('main: a token inside a summary line is redacted before it is printed', async () => {
+  const { deps } = rig();
+  // A summary carries no credentials by itself, so make a fragment of it look like one.
+  const env = { ...ENV, DEMO_SECRET: 'outcome=pr_opened' };
+  const t = io();
+  assert.equal(await main(['run', '--target', 'demo', '--once'], env, t.io, deps), 0);
+  assert.equal(t.out.length, 1);
+  assert.match(t.out[0], /^run=\S+ \[REDACTED\] issue=AXKEY1 .*prsOpened=1$/);
+  assert.equal(t.out[0].includes('outcome=pr_opened'), false);
+});
+
 test('main resume: nothing to resume exits 0; an interrupted run is finished', async () => {
   const { fx, gh, deps } = rig();
   const none = io();

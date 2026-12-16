@@ -6,7 +6,7 @@ import { compareStrings } from './util.ts';
 const SECRET_NAME = /TOKEN|KEY|SECRET/i;
 const MIN_ENV_SECRET_LENGTH = 8;
 /** Always treated as secrets, whatever their length (config.redact still ignores values under 4 characters). */
-const NAMED_SECRETS = ['SONAR_TOKEN', 'OPENROUTER_API_KEY'];
+const NAMED_SECRETS = ['SONAR_TOKEN', 'OPENROUTER_API_KEY', 'GITHUB_TOKEN'];
 const REDACTED = '[REDACTED]';
 
 /** Shapes of credentials that may show up in command output even when they never passed through env. */
