@@ -25,6 +25,7 @@ import { runProcess } from '../src/procs.ts';
 import type { ProcResult } from '../src/procs.ts';
 
 const author = { name: 'Vigil Test', email: 'vigil@example.invalid' };
+mkdirSync(resolve('.work'), { recursive: true });
 const root = mkdtempSync(resolve('.work', 'test-git-'));
 const repo = join(root, 'repo');
 

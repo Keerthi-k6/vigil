@@ -18,6 +18,7 @@ import type { InstructionsOptions } from '../src/tirion.ts';
 import { runProcess } from '../src/procs.ts';
 import type { ProcResult, RunOptions } from '../src/procs.ts';
 
+mkdirSync(resolve('.work'), { recursive: true });
 const root = mkdtempSync(resolve('.work', 'test-tirion-'));
 after(() => rmSync(root, { recursive: true, force: true }));
 
