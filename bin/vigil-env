@@ -1,7 +1,11 @@
 #!/bin/sh
 # Run a command in a clean environment holding only the personal keys from ~/.vigil.env.
-# Refuses to run if any employer gateway variable leaks in.
+# Forces public package registries (the Autodesk mirrors don't resolve off-VPN).
 exec env -i HOME="$HOME" PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin:/opt/homebrew/bin" TERM="${TERM:-xterm}" LANG="${LANG:-en_US.UTF-8}" \
+  NPM_CONFIG_REGISTRY=https://registry.npmjs.org/ \
+  UV_DEFAULT_INDEX=https://pypi.org/simple \
+  UV_INDEX_URL=https://pypi.org/simple \
+  PIP_INDEX_URL=https://pypi.org/simple \
   sh -c '
     set -a; . "$HOME/.vigil.env"; set +a
     for v in ANTHROPIC_BASE_URL ANTHROPIC_CUSTOM_HEADERS ANTHROPIC_AUTH_TOKEN; do

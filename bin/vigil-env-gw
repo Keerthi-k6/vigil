@@ -1,0 +1,3 @@
+#!/bin/sh
+: "${ANTHROPIC_BASE_URL:?needs gateway env}"
+exec env -i HOME="$HOME" PATH="$HOME/.local/bin:/usr/bin:/bin:/opt/homebrew/bin" ANTHROPIC_BASE_URL="$ANTHROPIC_BASE_URL" ANTHROPIC_CUSTOM_HEADERS="${ANTHROPIC_CUSTOM_HEADERS-}" sh -c 'set -a; . "$HOME/.vigil.env"; set +a; exec "$@"' gw "$@"
