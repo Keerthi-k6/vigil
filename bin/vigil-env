@@ -1,0 +1,11 @@
+#!/bin/sh
+# Run a command in a clean environment holding only the personal keys from ~/.vigil.env.
+# Refuses to run if any employer gateway variable leaks in.
+exec env -i HOME="$HOME" PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin:/opt/homebrew/bin" TERM="${TERM:-xterm}" LANG="${LANG:-en_US.UTF-8}" \
+  sh -c '
+    set -a; . "$HOME/.vigil.env"; set +a
+    for v in ANTHROPIC_BASE_URL ANTHROPIC_CUSTOM_HEADERS ANTHROPIC_AUTH_TOKEN; do
+      eval "[ -z \"\${$v-}\" ]" || { echo "vigil-env: $v must not be set" >&2; exit 97; }
+    done
+    exec "$@"
+  ' vigil-env "$@"
