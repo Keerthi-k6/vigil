@@ -202,15 +202,20 @@ test('waitForTask surfaces failed and cancelled tasks', async () => {
   await assert.rejects(noMsg.client.waitForTask('T', { deadlineMs: 1000 }), /no message/);
 });
 
-test('getAnalysisRevision finds the revision of one analysis', async () => {
-  const body = { analyses: [{ key: 'AN0', revision: 'old' }, { key: 'AN1', revision: 'abc123' }, { key: 'AN2' }] };
+test('getAnalysisRevision reads the analysed commit of the pull request', async () => {
+  const body = { pullRequests: [{ key: 'PR-0', commit: { sha: 'old' } }, { key: 'PR-1', commit: { sha: 'abc123' } }, { key: 'PR-2' }] };
   const { client, calls } = makeClient(() => reply(200, body));
   assert.equal(await client.getAnalysisRevision('proj', 'AN1', 'PR-1'), 'abc123');
-  assert.equal(await client.getAnalysisRevision('proj', 'AN2', 'PR-1'), null);
-  assert.equal(await client.getAnalysisRevision('proj', 'AN9', 'PR-1'), null);
+  assert.equal(await client.getAnalysisRevision('proj', 'AN2', 'PR-2'), null);
+  assert.equal(await client.getAnalysisRevision('proj', 'AN9', 'PR-9'), null);
   assert.equal(calls[0].url.searchParams.get('project'), 'proj');
   const none = makeClient(() => reply(200, {}));
   assert.equal(await none.client.getAnalysisRevision('proj', 'AN1', 'PR-1'), null);
+});
+
+test('getNewViolations reads the periods array used by pull request measures', async () => {
+  const { client } = makeClient(() => reply(200, { component: { measures: [{ metric: 'new_violations', periods: [{ index: 1, value: '0' }] }] } }));
+  assert.equal(await client.getNewViolations('proj', 'PR-1'), 0);
 });
 
 test('a custom host has trailing slashes removed', async () => {

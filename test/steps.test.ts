@@ -802,3 +802,11 @@ test('pr: a failing openPr leaves the entry verified for the next run and is not
     h.close();
   }
 });
+
+test('effectiveGateStatus waives only coverage conditions', async () => {
+  const { effectiveGateStatus } = await import('../src/steps.ts');
+  assert.equal(effectiveGateStatus({ status: 'OK', failedConditions: [] }), 'OK');
+  assert.equal(effectiveGateStatus({ status: 'ERROR', failedConditions: ['new_coverage'] }), 'OK');
+  assert.equal(effectiveGateStatus({ status: 'ERROR', failedConditions: ['new_coverage', 'new_security_rating'] }), 'ERROR');
+  assert.equal(effectiveGateStatus({ status: 'ERROR', failedConditions: [] }), 'ERROR');
+});

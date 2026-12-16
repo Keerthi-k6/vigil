@@ -222,6 +222,18 @@ export function generateInstructions(o: InstructionsOptions): string {
     `\`${o.testCommand}\``,
     '',
   ];
+  if (o.mode === 'test') {
+    lines.push(
+      '## How the test must fail',
+      '',
+      'Vigil only accepts a test that fails with an assertion (expected vs actual), not an uncaught exception.',
+      'If the buggy code raises an unexpected exception (for example TypeError), catch it in the test and',
+      'fail with a readable message that states what was expected and what happened, e.g.',
+      '`self.fail(f"expected run() to start without error, got {type(exc).__name__}: {exc}")`, or use an',
+      'assertion on the observed result. The test must pass once the bug is fixed.',
+      '',
+    );
+  }
   if (o.lastFailure) lines.push('## Last failing output', '', '```', o.lastFailure.trimEnd(), '```', '');
   return lines.join('\n');
 }

@@ -28,6 +28,8 @@ export interface ScopeViolation {
 export interface SonarEvidence {
   analysisRevision: string | null;
   qualityGate: string | null;
+  /** Gate conditions that failed but were waived (coverage only; see effectiveGateStatus). */
+  waivedGateConditions?: string[];
   /** Open BUG/VULNERABILITY issues of the pull request analysis. */
   issues: SonarIssue[];
   newViolations: number | null;
@@ -188,6 +190,7 @@ export function evaluateSonar(
     newIssues,
     qualityGate: evidence.qualityGate,
   };
+  if (evidence.waivedGateConditions && evidence.waivedGateConditions.length > 0) check.waivedGateConditions = evidence.waivedGateConditions;
   if (!revisionOk) check.reason = 'revision_mismatch';
   return check;
 }

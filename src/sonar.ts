@@ -229,7 +229,8 @@ export function createSonarClient(opts: SonarClientOptions) {
     const measures = Array.isArray(component.measures) ? (component.measures as Json[]) : [];
     const m = measures.find((x) => x.metric === 'new_violations');
     if (!m) return null;
-    const periodValue = ((m.period ?? {}) as Json).value;
+    const periods = Array.isArray(m.periods) ? (m.periods as Json[]) : [];
+    const periodValue = (periods[0] ?? (m.period ?? {}) as Json).value;
     const value = m.value ?? periodValue;
     const n = typeof value === 'string' ? Number(value) : Number.NaN;
     return Number.isFinite(n) ? n : null;
@@ -264,11 +265,16 @@ export function createSonarClient(opts: SonarClientOptions) {
   }
 
   /** Revision recorded on an analysis, or null when the analysis is not listed. */
-  async function getAnalysisRevision(projectKey: string, analysisId: string, pullRequest: string): Promise<string | null> {
-    const body = await getJson('/api/project_analyses/search', { project: projectKey, pullRequest, ps: 100 });
-    const analyses = Array.isArray(body.analyses) ? (body.analyses as Json[]) : [];
-    const a = analyses.find((x) => x.key === analysisId);
-    return a && typeof a.revision === 'string' ? a.revision : null;
+  /**
+   * Revision of the latest analysis of a pull request. `project_analyses/search` only lists branch
+   * analyses, so the pull request list (which carries the analysed commit) is the source.
+   */
+  async function getAnalysisRevision(projectKey: string, _analysisId: string, pullRequest: string): Promise<string | null> {
+    const body = await getJson('/api/project_pull_requests/list', { project: projectKey });
+    const prs = Array.isArray(body.pullRequests) ? (body.pullRequests as Json[]) : [];
+    const pr = prs.find((x) => x.key === pullRequest);
+    const sha = ((pr?.commit ?? {}) as Json).sha;
+    return typeof sha === 'string' ? sha : null;
   }
 
   return { searchIssues, getQualityGate, getNewViolations, getTask, waitForTask, getAnalysisRevision };

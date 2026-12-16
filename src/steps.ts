@@ -389,7 +389,7 @@ export async function testStep(entry: LedgerEntry, d: StepDeps): Promise<StepOut
       return { status: 'ok', key: e.issueKey };
     }
     lastFailure = tail(outputOf(sanity));
-    d.events.append('test.sanity_failed', { issueKey: e.issueKey, attempt, kind: classifyRun(sanity, cls) });
+    d.events.append('test.sanity_failed', { issueKey: e.issueKey, attempt, kind: classifyRun(sanity, cls), exitCode: sanity.exitCode, excerpt: tail(outputOf(sanity)) });
     await resetAndClean(wt, baseSha, d.run);
   }
   d.ledger.withhold(e.issueKey, 'no_failing_test', 'test');
@@ -517,6 +517,20 @@ async function dropDetached(d: StepDeps, repo: string, dir: string): Promise<voi
   await worktreePrune(repo, d.run);
 }
 
+const COVERAGE_METRICS = /^new_(coverage|line_coverage|branch_coverage|lines_to_cover|uncovered_lines|uncovered_conditions)$/;
+function isCoverageMetric(key: string): boolean {
+  return COVERAGE_METRICS.test(key);
+}
+/**
+ * A target's own test coverage is not something Vigil's fix can change: the scan carries no coverage
+ * report, so the new-code coverage condition always fails. It is waived (and recorded as waived in
+ * the receipt); every other failed condition still fails the gate.
+ */
+export function effectiveGateStatus(gate: { status: string; failedConditions: string[] }): string {
+  if (gate.status !== 'ERROR') return gate.status;
+  return gate.failedConditions.length > 0 && gate.failedConditions.every(isCoverageMetric) ? 'OK' : gate.status;
+}
+
 /** Scan the patch as a pull request analysis and gather what the verifier's sonar check needs. */
 async function collectSonarEvidence(d: StepDeps, e: LedgerEntry, patchDir: string): Promise<SonarEvidence> {
   const projectKey = d.target.sonarProjectKey;
@@ -537,7 +551,8 @@ async function collectSonarEvidence(d: StepDeps, e: LedgerEntry, patchDir: strin
   const gate = await d.sonar.getQualityGate(projectKey, e.issueKey);
   return {
     analysisRevision,
-    qualityGate: gate.status,
+    qualityGate: effectiveGateStatus(gate),
+    waivedGateConditions: gate.status === 'OK' ? [] : gate.failedConditions.filter(isCoverageMetric),
     issues: await d.sonar.searchIssues(projectKey, e.issueKey),
     newViolations: await d.sonar.getNewViolations(projectKey, e.issueKey),
   };
@@ -574,6 +589,7 @@ async function produceReceipt(d: StepDeps, e: LedgerEntry): Promise<Receipt> {
           return await collectSonarEvidence(d, e, patch);
         } catch (err) {
           authFailure = err instanceof SonarAuthError;
+          d.events.append('sonar.check_error', { issueKey: e.issueKey, name: (err as Error).name, message: String((err as Error).message).slice(0, 600) });
           throw err;
         }
       },

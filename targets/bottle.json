@@ -1,9 +1,10 @@
 {
   "name": "bottle",
+  "ruleAllowlist": ["python:S930"],
   "cloneUrl": "https://github.com/Keerthi-k6/bottle.git",
   "baseBranch": "main",
-  "testCommand": ["/Users/konkimk/oss/vigil/.work/bottle/.venv/bin/python", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-x"],
-  "singleTestCommand": ["/Users/konkimk/oss/vigil/.work/bottle/.venv/bin/python", "-m", "pytest", "{testFile}", "-q", "-p", "no:cacheprovider"],
+  "testCommand": ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider", "-x"],
+  "singleTestCommand": ["python", "-m", "pytest", "{testFile}", "-q", "-p", "no:cacheprovider"],
   "baselineFailures": [],
   "sonarProjectKey": "keerthi-k6_bottle",
   "sourceGlobs": ["bottle.py"],
