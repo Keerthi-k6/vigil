@@ -174,3 +174,11 @@ test('globs: **, *, ? and escaping', () => {
   assert.ok(matchesAnyGlob('tests/t.py', ['src/**', 'tests/**/*.py']));
   assert.ok(!matchesAnyGlob('x', []));
 });
+
+test('ruleAllowlist is optional and validated', () => {
+  assert.equal(validateTarget(valid).ruleAllowlist, undefined);
+  assert.deepEqual(validateTarget({ ...valid, ruleAllowlist: ['python:S930'] }).ruleAllowlist, ['python:S930']);
+  assert.ok(problemsOf({ ...valid, ruleAllowlist: [] }).some((p) => p.includes('ruleAllowlist')));
+  assert.ok(problemsOf({ ...valid, ruleAllowlist: [' '] }).some((p) => p.includes('ruleAllowlist')));
+  assert.ok(problemsOf({ ...valid, ruleAllowlist: 'x' }).some((p) => p.includes('ruleAllowlist')));
+});

@@ -1,0 +1,58 @@
+tirion: session sess_b30549278d41a6f3
+tool: shell · git status --short | head -20 && ls src test targets docs tools tools/prompts && wc -l src/*.ts docs/ARCHITECTURE.md test/*.ts && cat package.json && node --version
+tool: read_slice · /Users/konkimk/oss/vigil/docs/ARCHITECTURE.md
+tool: shell · cat src/util.ts src/config.ts src/procs.ts src/git.ts
+tool: shell · cat src/tirion.ts src/sonar.ts
+tool: read_slice · /Users/konkimk/oss/vigil/src/git.ts
+tool: shell · cat src/verifier.ts; cat targets/libtmux.json; ls node_modules/@future-agi/omega-core node_modules/@future-agi/omega-core/dist | head -150
+tirion: provider retry 1 · stream reconnect · retrying in 0s
+tool: shell · cd node_modules/@future-agi/omega-core && cat package.json | head -60; wc -l README.md; ls dist | wc -l; ls dist | grep -E "^(event-workflow|durable|checkpoint|resume|workflow|shell-subagent|subagent|local-sandbox|index)"
+tool: grep · checkpoint|resume|onEvent
+tool: shell · cd node_modules/@future-agi/omega-core && sed -n 85,120p README.md; ls dist | grep -iE "event-workflow|agent-flow|durable|subagent|sandbox|checkpoint|saver"; wc -l dist/workflow.d.ts dist/workflow-thread-checkpointer.d.ts dist/atomic-json-file.d.ts
+tool: read_slice · /Users/konkimk/oss/vigil/node_modules/@future-agi/omega-core/dist/workflow.d.ts
+tool: read_slice · /Users/konkimk/oss/vigil/node_modules/@future-agi/omega-core/dist/workflow-thread-checkpointer.d.ts
+tool: grep · ^export (declare )?(class|function|interface|type|const) (AgentWorkflow\w*|WorkflowRunStore|WorkflowRunRecord|WorkflowCheckpoint\w*|createAgentWorkflowRunner|runAgentWorkflow|resumeAgentWorkflow|\w*WorkflowStep\w*|FileWorkflowRunStore)\b
+tool: read_slice
+tool: grep · export declare (function|const|class) (defineWorkflow|toolStep|agentStep|inputStep|outputStep|step)\b
+tool: grep · AgentWorkflowRunner|OmegaRuntime\b|defineTool|createShellSubagentProfile|SubagentSupervisor|LocalSandbox
+tool: shell · cd node_modules/@future-agi/omega-core/dist && sed -n 1860,1960p framework.d.ts; grep -n "OmegaToolWorkflowStepOptions\b" framework.d.ts | head -3; grep -nE "workflow.js|framework.js|runtime.js|tool-journal|workflow-runs.js" index.d.ts | head; grep -n "export interface ToolDefinition" -A30 types.d.ts | head -60
+tool: read_slice · /Users/konkimk/oss/vigil/node_modules/@future-agi/omega-core/dist/workflow-runs.d.ts
+tool: shell · cd node_modules/@future-agi/omega-core && grep -n "toolStep\|AgentWorkflowRunner\|new OmegaRuntime\|inputFrom" README.md | head -20; sed -n 1100,1160p dist/framework.d.ts; grep -n "export interface OmegaRuntimeOptions" -A40 dist/runtime.d.ts | head -80
+tool: shell · cd node_modules/@future-agi/omega-core/dist && grep -n "export declare class OmegaRuntime" -A12 runtime.d.ts | head -30; grep -n "constructor(" runtime.d.ts | head -5; grep -n "registerTool\|registerTools\|readonly tools" runtime.d.ts | head; grep -n "toolStep" -A25 framework.js | head -60; grep -n "config.tool\b\|config\.tool " workflow.js | head
+tool: shell · cd node_modules/@future-agi/omega-core/dist && sed -n 2010,2090p workflow.js; grep -n "options?: \|readonly tools?" runtime.d.ts | sed -n 1,5p; grep -n "export interface OmegaRuntimeOptions" runtime.d.ts; grep -n "class ToolRegistry" -A12 tools.d.ts | head -30; grep -n "export interface ToolExecutionContext" -A30 types.d.ts | head -50
+tool: shell · mkdir -p .work && cat > .work/probe.mjs <<'EOF' import { OmegaRuntime, AgentWorkflowRunner, ToolRegistry, tool } from '@future-agi/omega-core'; const calls = []; const mk = (name) => tool({ name, description: name, inputSchema: { type: 'object', additionalProperties: true }, execute: (input) => { calls.push(name); return { ...input, [name]: true, halt: name === 'c' && input.haltAtC === true }; } }); const tools = new ToolRegistry({ validateInput: false }); for (const n of ['a', 'b', 'c', 'd']) tools.register(mk(n)); const runtime = new OmegaRuntime({ tools }); const wf = { id: 'p', name: 'p', entryNodeIds: ['in'], outputNodeId: 'out', nodes: [ { id: 'in', kind: 'input' }, ...['a', 'b', 'c', 'd'].map((n) => ({ id: n, kind: 'tool', config: { tool: n } })), { id: 'out', kind: 'output'  …[cut]
+tool: shell · cd node_modules/@future-agi/omega-core/dist && grep -ln "createShellSubagentProfile\|SubagentSupervisor" *.d.ts | head; grep -n "createShellSubagentProfile\|class SubagentSupervisor" *.d.ts | head -5; grep -n "journal" workflow.js | grep -n "warn" | head -5; cat ../../omega-sdk/package.json | grep -n '"version"\|main\|exports' | head
+tool: shell · sed -n 1,50p test/tirion.test.ts; sed -n 1,30p test/git.test.ts; cat .gitignore; cat sonar-project.properties; cat .github/workflows/*.yml | head -50; cat memory/vigil-coverage-floor.md 2>/dev/null
+tool: shell · sed -n 1,50p test/tirion.test.ts; sed -n 1,30p test/git.test.ts; cat .gitignore; cat sonar-project.properties; cat .github/workflows/*.yml | head -50; cat memory/vigil-coverage-floor.md 2>/dev/null · failed: exit 1
+tool: write_file · /Users/konkimk/oss/vigil/src/events.ts
+tool: write_file · /Users/konkimk/oss/vigil/src/ledger.ts
+tool: shell · cat > src/rules.ts <<'EOF' /** * Default allowlist of Sonar rules that flag a likely correctness bug (never smells or style). A * target may replace it with `ruleAllowlist` in `targets/<name>.json`. */ export const DEFAULT_RULE_ALLOWLIST: readonly string[] = [ // Python 'python:S930', // call with the wrong number of arguments 'python:S905', // statement with no effect 'python:S1763', // unreachable code after a jump 'python:S2159', // comparison of unrelated types is always false 'python:S5707', // exception constructed with wrong args 'python:S3923', // conditional branches all identical 'python:S1862', // duplicated condition in an if/elif chain // JavaScript and TypeScript 'javascript:S3403', // strict equality between incompatible types 'javascript:S2688', // comparison with Na …[cut]
+tool: write_file · /Users/konkimk/oss/vigil/src/scout.ts
+tool: apply_patch · /Users/konkimk/oss/vigil/src/scout.ts
+tool: write_file · /Users/konkimk/oss/vigil/src/steps.ts
+tool: apply_patch · /Users/konkimk/oss/vigil/src/steps.ts
+tool: apply_patch · /Users/konkimk/oss/vigil/src/steps.ts
+tool: apply_patch · /Users/konkimk/oss/vigil/src/steps.ts
+tool: write_file · /Users/konkimk/oss/vigil/src/workflow.ts
+tool: shell · cat >> src/workflow.ts <<'EOF' export function abortSession(s: Session, err: unknown): void { s.events.append('run.aborted', { error: describeError(err, collectSecrets(s.deps.env)) }); s.ledger.release(); } // --------------------------------------------------------------------------------------------- // Running and resuming // --------------------------------------------------------------------------------------------- interface SavedCheckpoint { version: 1; workflowId: string; runId: string; savedAt: string; checkpoint: AgentWorkflowCheckpoint; } const ENTRY_OUTCOMES = new Set(['pr_opened', 'verified', 'withheld', 'failed', 'skipped']); /** After these outcomes the loop moves on to the next finding. */ const CONTINUE_AFTER = new Set<Outcome>(['pr_opened', 'withheld']); const FINI …[cut]
+tool: apply_patch · /Users/konkimk/oss/vigil/src/workflow.ts
+tool: write_file · /Users/konkimk/oss/vigil/src/cli.ts
+tool: apply_patch · /Users/konkimk/oss/vigil/src/cli.ts
+tool: shell · for f in src/*.ts; do node --check $f 2>&1 | head -5; done; node -e "import('./src/workflow.ts').then(m=>console.log(Object.keys(m).join(',')))" 2>&1 | tail -5
+tool: write_file · /Users/konkimk/oss/vigil/test/fixtures/pipeline.ts
+tool: write_file · /Users/konkimk/oss/vigil/test/ledger.test.ts
+tool: apply_patch · /Users/konkimk/oss/vigil/test/ledger.test.ts
+tool: shell · node --test --test-timeout=60000 test/ledger.test.ts 2>&1 | tail -40
+tool: write_file · /Users/konkimk/oss/vigil/test/events.test.ts
+tool: write_file · /Users/konkimk/oss/vigil/test/scout.test.ts
+tool: shell · sed -n 1,40p test/config.test.ts; grep -n "contribution" test/config.test.ts | head
+tool: grep · Authorization
+tool: shell · node --test --test-timeout=60000 test/events.test.ts test/scout.test.ts 2>&1 | grep -E "^(not ok|ok|# (tests|pass|fail))|Error|expected|actual" | head -30
+tool: shell · cat >> test/config.test.ts <<'EOF' test('ruleAllowlist is optional and validated', () => { assert.equal(validateTarget(valid).ruleAllowlist, undefined); assert.deepEqual(validateTarget({ ...valid, ruleAllowlist: ['python:S930'] }).ruleAllowlist, ['python:S930']); assert.ok(problemsOf({ ...valid, ruleAllowlist: [] }).some((p) => p.includes('ruleAllowlist'))); assert.ok(problemsOf({ ...valid, ruleAllowlist: [' '] }).some((p) => p.includes('ruleAllowlist'))); assert.ok(problemsOf({ ...valid, ruleAllowlist: 'x' }).some((p) => p.includes('ruleAllowlist'))); }); EOF tail -5 test/config.test.ts | head -3
+tool: shell · python3 - <<'EOF' p='test/fixtures/pipeline.ts' s=open(p).read() s=s.replace("function sh(cwd: string","export function sh(cwd: string") s=s.replace("""export function makeHarness(fx: Fixture, over: Partial<StepDeps> & { budgetUsd?: number; maxPrs?: number } = {}): Harness { const runsDir""","""export function makeHarness(fx: Fixture, over: Partial<StepDeps> & { budgetUsd?: number; maxPrs?: number } = {}): Harness { const { budgetUsd, maxPrs, ...depsOver } = over; const runsDir""") s=s.replace("budgetUsd: over.budgetUsd ?? 20, maxPrs: over.maxPrs ?? 3 })","budgetUsd: budgetUsd ?? 20, maxPrs: maxPrs ?? 3 })") s=s.replace(" sonarDeadlineMs: 1000,\n ...over,\n };\n return { deps, ledger"," sonarDeadlineMs: 1000,\n ...depsOver,\n };\n return { deps, ledger") open(p,'w').write(s) EOF gre …[cut]
+tool: write_file · /Users/konkimk/oss/vigil/test/steps.test.ts
+tool: shell · node --test --test-timeout=120000 test/steps.test.ts 2>&1 | grep -vE "^\s+(duration_ms|type|\.\.\.|---)" | head -120
+permission: shell · denied under fail-on-ask: This destructive action needs your approval
+permission: denied once: the selected --prompt-permission-mode denied this request; choose allow-and-record or auto-approve-ask to allow eligible requests; the permission was applied
+tirion: failed after 14m 45s · 51 tool calls · 1 failed · 29 files · claude-sonnet-5-5 · 5,188,464 input and 132,161 output tokens · $3.13 · session sess_b30549278d41a6f3
+error: non-interactive prompt requested permission; this permission needs an explicit non-interactive choice; --prompt-permission-mode allow-and-record allows this request once and records it, --prompt-permission-mode auto-approve-ask allows each request once without saving rules, and a matching PermissionRequest hook can answer the request

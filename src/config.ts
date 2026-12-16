@@ -31,6 +31,8 @@ export interface Target {
   limits: Limits;
   contribution: Contribution;
   classification: Classification;
+  /** Sonar rule keys worth fixing; when absent the default allowlist in `rules.ts` applies. */
+  ruleAllowlist?: string[];
 }
 
 export interface Env {
@@ -200,6 +202,13 @@ export function validateTarget(raw: unknown): Target {
     contribution: parseContribution(raw.contribution, problems),
     classification: parseClassification(raw.classification, problems),
   };
+  if (raw.ruleAllowlist !== undefined) {
+    if (isStringArray(raw.ruleAllowlist) && raw.ruleAllowlist.length > 0 && raw.ruleAllowlist.every((r) => r.trim() !== '')) {
+      target.ruleAllowlist = raw.ruleAllowlist;
+    } else {
+      problems.push('ruleAllowlist must be a non-empty array of non-empty strings');
+    }
+  }
   if (target.name && !/^[A-Za-z0-9._-]+$/.test(target.name)) {
     problems.push('name may only contain letters, digits, dot, underscore and dash');
   }

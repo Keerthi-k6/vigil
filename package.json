@@ -8,6 +8,7 @@
     "node": ">=22.18"
   },
   "scripts": {
+    "vigil": "node src/cli.ts",
     "test": "node --test",
     "coverage": "node --test --experimental-test-coverage --test-reporter=lcov --test-reporter-destination=lcov.info --test-reporter=spec --test-reporter-destination=stdout"
   },
