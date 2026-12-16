@@ -1,0 +1,26 @@
+{"runId":"2026-12-16T22-10-14Z","target":"bottle","resumes":0,"current":null,"sweptPids":[],"removedLocks":[],"gitLocksSkipped":false,"removedTemps":[],"ledgerSource":"new","ts":"2026-12-16T22:10:14.924Z","type":"run.started"}
+{"kind":"workflow.started","ts":"2026-12-16T22:10:14.930Z","type":"omega"}
+{"kind":"workflow.superstep.started","superstep":0,"ts":"2026-12-16T22:10:14.931Z","type":"omega"}
+{"kind":"workflow.step.started","nodeId":"in","superstep":0,"ts":"2026-12-16T22:10:14.931Z","type":"omega"}
+{"kind":"workflow.step.finished","nodeId":"in","superstep":0,"attempt":1,"ts":"2026-12-16T22:10:14.933Z","type":"omega"}
+{"kind":"workflow.checkpointed","superstep":0,"ts":"2026-12-16T22:10:14.934Z","type":"omega"}
+{"kind":"workflow.superstep.started","superstep":1,"ts":"2026-12-16T22:10:14.943Z","type":"omega"}
+{"kind":"workflow.step.started","nodeId":"scout","superstep":1,"ts":"2026-12-16T22:10:14.943Z","type":"omega"}
+{"step":"scout","ts":"2026-12-16T22:10:14.944Z","type":"step.started"}
+{"issueKey":"AaKArURfvAlXqgBRLgUn","rule":"python:S930","file":"bottle.py","severity":"BLOCKER","ts":"2026-12-16T22:10:15.982Z","type":"scout.picked"}
+{"step":"scout","status":"ok","ms":1039,"ts":"2026-12-16T22:10:15.983Z","type":"step.finished"}
+{"kind":"workflow.step.finished","nodeId":"scout","superstep":1,"attempt":1,"ts":"2026-12-16T22:10:15.983Z","type":"omega"}
+{"kind":"workflow.checkpointed","superstep":1,"ts":"2026-12-16T22:10:15.984Z","type":"omega"}
+{"kind":"workflow.superstep.started","superstep":2,"ts":"2026-12-16T22:10:15.994Z","type":"omega"}
+{"kind":"workflow.step.started","nodeId":"worktree","superstep":2,"ts":"2026-12-16T22:10:15.994Z","type":"omega"}
+{"step":"worktree","ts":"2026-12-16T22:10:15.994Z","type":"step.started"}
+{"step":"worktree","issueKey":"AaKArURfvAlXqgBRLgUn","error":"GitError: git clone --quiet https://github.com/Keerthi-k6/bottle.git /Users/konkimk/oss/vigil/.work/bottle/_repo failed (exit null): fetch-pack: unexpected disconnect while reading sideband packet","ts":"2026-12-16T22:15:16.035Z","type":"step.error"}
+{"kind":"workflow.step.finished","nodeId":"worktree","superstep":2,"attempt":1,"ts":"2026-12-16T22:15:16.036Z","type":"omega"}
+{"kind":"workflow.checkpointed","superstep":2,"ts":"2026-12-16T22:15:16.036Z","type":"omega"}
+{"kind":"workflow.superstep.started","superstep":3,"ts":"2026-12-16T22:15:16.045Z","type":"omega"}
+{"kind":"workflow.step.started","nodeId":"out","superstep":3,"ts":"2026-12-16T22:15:16.046Z","type":"omega"}
+{"kind":"workflow.step.finished","nodeId":"out","superstep":3,"attempt":1,"ts":"2026-12-16T22:15:16.046Z","type":"omega"}
+{"kind":"workflow.checkpointed","superstep":3,"ts":"2026-12-16T22:15:16.046Z","type":"omega"}
+{"kind":"workflow.checkpointed","superstep":3,"ts":"2026-12-16T22:15:16.056Z","type":"omega"}
+{"kind":"workflow.finished","ts":"2026-12-16T22:15:16.064Z","type":"omega"}
+{"status":"done","spentUsd":0,"prsOpened":0,"ts":"2026-12-16T22:15:16.083Z","type":"run.finished"}

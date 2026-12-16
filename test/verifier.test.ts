@@ -49,11 +49,14 @@ test('classifyRun: pass, assertion failure, crash, timeout and collection errors
   for (const code of [2, 3, 4, 5]) assert.equal(classifyRun(assertionFail({ exitCode: code })), 'crash', `exit ${code}`);
 });
 
-test('classifyRun: import, syntax and collection problems win over assertion text', () => {
+test('classifyRun: a mention of ImportError in a failing test is still an assertion failure', () => {
+  const out = `${ASSERT_OUT}E   ImportError: expected because fapws is not installed\n`;
+  assert.equal(classifyRun(res({ exitCode: 1, stdout: out })), 'assertion-failure');
+  assert.equal(classifyRun(res({ exitCode: 1, stdout: 'ImportError: cannot import name x\n' })), 'crash');
+});
+
+test('classifyRun: pytest collection problems win over assertion text', () => {
   for (const text of [
-    'ImportError: cannot import name x',
-    'ModuleNotFoundError: No module named y',
-    'SyntaxError: invalid syntax',
     'ERROR collecting tests/test_x.py',
     '!!! Interrupted: 1 error during collection !!!',
     'Interrupted: 2 errors',

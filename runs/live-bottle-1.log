@@ -1,0 +1,1 @@
+run=2026-12-16T22-10-14Z outcome=failed issue=AaKArURfvAlXqgBRLgUn reason=GitError: git clone --quiet https://github.com/Keerthi-k6/bottle.git /Users/konkimk/oss/vigil/.work/bottle/_repo failed (exit null): fetch-pack: unexpected disconnect while reading sideband packet spentUsd=0.00 prsOpened=0

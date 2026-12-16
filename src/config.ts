@@ -53,10 +53,9 @@ export class ConfigError extends Error {
 /** Defaults tuned for pytest; a target may override any of them. */
 export const DEFAULT_CLASSIFICATION: Classification = {
   assertionPatterns: ['AssertionError', '^E\\s+assert\\b', '^FAILED .* - '],
+  // pytest always reports a collection failure with one of these lines. Bare exception names are NOT
+  // used: a valid regression test may mention ImportError and still fail for the right reason.
   collectionErrorPatterns: [
-    'ImportError',
-    'ModuleNotFoundError',
-    'SyntaxError',
     'ERROR collecting',
     'errors? during collection',
     'Interrupted: \\d+ errors?',
