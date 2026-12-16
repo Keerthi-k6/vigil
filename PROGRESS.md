@@ -7,3 +7,22 @@
 - Tirion builds: 01-plan (docs/ARCHITECTURE.md, $0.21), 02-milestone1 (src/*, tests) in progress. Logs in runs/tirion/
 - Bottle AGENTS.md demands [AI] title prefix + AI-disclosure commit line + public-domain licence line: implement prefix+trailer; public-domain line is the USER's decision
 - TODO: use tirion --instructions-file (do not write AGENTS.md into target worktree); CI coverage (lcov) for vigil gate; Omega workflow wiring; kill -9 rehearsal; 6h run
+
+## Milestone 1 reached (2026-12-16 22:51Z)
+
+First fully verified run on the bottle fork: `python:S930` at `bottle.py:3548` (`FapwsServer.run` calls
+`depr()` with a missing argument, so it raises `TypeError`).
+
+- Test fails on base with an assertion (expected/actual text), passes on the patch.
+- Full suite: no new failures. Diff scope: `bottle.py` and one new test file only.
+- Sonar PR analysis tied to patch sha `bd267ee`: issue resolved, 0 new issues, gate OK
+  (only the new-code coverage condition is waived, and the receipt records that).
+- PR opened by Omega on the fork: https://github.com/Keerthi-k6/bottle/pull/1
+- Evidence: `runs/2026-12-16T22-51-32Z/` (events, receipt, report, Tirion logs).
+
+Live-run lessons (each fixed, in git history): classifier matched the word ImportError in a valid
+test; Tirion tests that die with TypeError are `crash`, not assertion failures (instructions now
+require converting to an assertion); sonar-scanner 6.x needs Java 21 (using 7.x with a bundled JRE);
+`project_analyses/search` does not list PR analyses (revision now comes from the PR list).
+
+Next: `kill -9` rehearsal, multi-target pool, README, then the 6h qualifying run.
