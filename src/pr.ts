@@ -1,4 +1,5 @@
 import { join } from 'node:path';
+import { crashPointFromEnv, selfKill } from './crash.ts';
 import type { Target } from './config.ts';
 import { revParse } from './git.ts';
 import type { LedgerEntry } from './ledger.ts';
@@ -83,6 +84,8 @@ function numberFromUrl(url: string): number | null {
  * looks the PR up before creating it; pushes only when the remote branch is absent or behind.
  */
 export function createPrOpener(d: PrDeps): (entry: LedgerEntry, receipt: Receipt) => Promise<PrResult> {
+  const crash = crashPointFromEnv(d.env);
+
   const fork = d.fork ?? forkRepoFromUrl(d.target.cloneUrl);
   const repo = join(d.cwd, '.work', d.target.name, '_repo');
 
@@ -121,6 +124,7 @@ export function createPrOpener(d: PrDeps): (entry: LedgerEntry, receipt: Receipt
     const existing = await lookup(entry.branch);
     if (existing) return existing;
     await pushIfNeeded(entry.branch, head);
+    if (crash === 'patch_pushed') selfKill();
     const out = await exec(repo, [
       'gh', 'pr', 'create',
       '--repo', fork,

@@ -54,7 +54,14 @@ export interface PrResult {
   url: string;
 }
 
+/** Crash-point hook for the kill -9 rehearsal (VIGIL_CRASH_AT); null disables it. */
+export interface CrashHooks {
+  crashAt: (point: import('./crash.ts').CrashPoint) => void;
+}
+
 export interface StepDeps {
+  /** Fires the requested VIGIL_CRASH_AT point, if any. */
+  crash?: CrashHooks;
   target: Target;
   /** Repository root: `.work/` lives here. */
   cwd: string;
@@ -267,6 +274,7 @@ export async function scoutStep(d: StepDeps): Promise<StepOutcome> {
   d.ledger.transition(entry.issueKey, 'scouted', {}, 'chosen');
   d.runState.setCurrent(entry.issueKey);
   d.events.append('scout.picked', { issueKey: entry.issueKey, rule: entry.rule, file: entry.file, severity: entry.severity });
+  d.crash?.crashAt('scouted');
   return { status: 'ok', key: entry.issueKey };
 }
 
@@ -320,6 +328,7 @@ export async function worktreeStep(entry: LedgerEntry, d: StepDeps): Promise<Ste
     d.events.append('worktree.created', { issueKey: e.issueKey, recreated: dirExists });
   }
   d.ledger.transition(e.issueKey, 'worktree_ready', { baseSha });
+  d.crash?.crashAt('worktree_created');
   return { status: 'ok', key: e.issueKey };
 }
 
@@ -356,6 +365,7 @@ export async function testStep(entry: LedgerEntry, d: StepDeps): Promise<StepOut
       return halted(e, 'no_failing_test');
     }
     d.ledger.transition(e.issueKey, 'test_written', { testSha: head, testFile: names[0] }, 'adopted existing commit');
+    d.crash?.crashAt('test_committed');
     return { status: 'ok', key: e.issueKey };
   }
 
@@ -363,6 +373,7 @@ export async function testStep(entry: LedgerEntry, d: StepDeps): Promise<StepOut
   for (let attempt = 1; attempt <= MAX_TEST_ATTEMPTS; attempt++) {
     const stop = budgetStop(d, e);
     if (stop) return stop;
+    d.crash?.crashAt('tirion_test_started');
     await callTirion(d, e, {
       mode: 'test',
       allowedGlobs: d.target.testGlobs,
@@ -386,6 +397,7 @@ export async function testStep(entry: LedgerEntry, d: StepDeps): Promise<StepOut
     if (classifyRun(sanity, cls) === 'assertion-failure') {
       const testSha = await commitAs(wt, commitMessage('test', e), d.author, d.run, [], trailersOf(d));
       d.ledger.transition(e.issueKey, 'test_written', { testSha, testFile });
+      d.crash?.crashAt('test_committed');
       return { status: 'ok', key: e.issueKey };
     }
     lastFailure = tail(outputOf(sanity));
@@ -415,6 +427,7 @@ export async function fixStep(entry: LedgerEntry, d: StepDeps): Promise<StepOutc
   }
   const commitFix = async (): Promise<StepOutcome> => {
     const patchSha = await commitAs(wt, commitMessage('fix', e), d.author, d.run, [], trailersOf(d));
+    d.crash?.crashAt('fix_committed');
     d.ledger.transition(e.issueKey, 'fix_ok', { patchSha });
     return { status: 'ok', key: e.issueKey };
   };
@@ -595,6 +608,7 @@ async function produceReceipt(d: StepDeps, e: LedgerEntry): Promise<Receipt> {
       },
       now: d.now,
     };
+    d.crash?.crashAt('suite_started');
     const receipt = await runVerification(ctx);
     if (authFailure) throw new FatalError('Sonar rejected the credentials');
     return receipt;
@@ -660,6 +674,7 @@ export async function prStep(entry: LedgerEntry, d: StepDeps): Promise<StepOutco
     d.events.append('pr.error', { issueKey: e.issueKey, error: (err as Error).name });
     return halted(e, 'pr_failed');
   }
+  d.crash?.crashAt('pr_created');
   d.ledger.recordPr(e.issueKey, pr);
   d.events.append('pr.opened', { issueKey: e.issueKey, number: pr.number });
   return { status: 'ok', key: e.issueKey };

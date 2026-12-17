@@ -2,6 +2,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { AgentWorkflowRunner, OmegaRuntime, ToolRegistry, tool } from '@future-agi/omega-core';
 import type { AgentWorkflow, AgentWorkflowCheckpoint } from '@future-agi/omega-core';
+import { crashAt as fireCrashAt, crashPointFromEnv } from './crash.ts';
 import { ConfigError } from './config.ts';
 import type { Target } from './config.ts';
 import { collectSecrets, createEventLog, redactString } from './events.ts';
@@ -243,6 +244,7 @@ export async function openSession(o: WorkflowOptions, runId: string, once = fals
   const now = o.now ?? Date.now;
   const secrets = collectSecrets(o.env);
 
+  const crashRequested = crashPointFromEnv(o.env);
   const ledger = Ledger.open({
     dir: runsDir,
     runId,
@@ -297,6 +299,7 @@ export async function openSession(o: WorkflowOptions, runId: string, once = fals
       env: o.env,
       run: baseRun,
       tirion: o.tirion ?? ((t) => runTirion(t, { run: baseRun })),
+      crash: crashRequested ? { crashAt: (point) => fireCrashAt(point, crashRequested) } : undefined,
       sonar: o.sonar,
       sonarOrg: o.sonarOrg,
       now,
@@ -399,6 +402,7 @@ async function executePipeline(s: Session, o: WorkflowOptions, resumeFrom?: Agen
         checkpoint,
       };
       atomicWriteJson(s.checkpointFile, saved, o.ops);
+      fireCrashAt('checkpoint_saved', crashPointFromEnv(o.env));
       await o.afterCheckpoint?.(checkpoint);
     },
     onEvent: (ev) => {
