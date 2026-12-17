@@ -21,8 +21,9 @@ mkdir -p runs/qualifying
 # withheld-with-reason false positives that are the honest bulk of Sonar data).
 # Matrix findings are S3403 false positives (the first live round produced a speculative fix on
 # one, closed on the fork with the reason); they are deliberately NOT in the qualifying run.
+# bottle-cand is excluded: its S930s are already fixed as PRs 1-3 on the bottle fork, which is at
+# the 3-open-PR cap. Nothing new to attempt there.
 run_round libtmux 2
-run_round bottle-cand 0
 
 # Phase 2: hold the window. Resume any halted run (transient errors only); no new work once the
 # budget or the finding pool is exhausted — the point is 6 continuous hours of supervised autonomy.

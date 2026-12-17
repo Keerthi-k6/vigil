@@ -45,6 +45,7 @@
     "maxFixRounds": 3
   },
   "ruleAllowlist": [
+    "python:S5443",
     "python:S1763"
   ],
   "contribution": {
