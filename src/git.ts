@@ -58,13 +58,22 @@ export async function revParse(cwd: string, ref: string, run: Run = runProcess):
 /** True when `branch` exists and points anywhere other than `base` (a leftover at base is not work). */
 export async function branchHasCommits(cwd: string, branch: string, base: string, run: Run = runProcess): Promise<boolean> {
   if (!(await branchExists(cwd, branch, run))) return false;
+  // The base ref must resolve. A shallow or single-branch clone without it would otherwise mark
+  // every leftover branch "taken" and silently skip its findings.
+  const baseOk = await run({
+    command: ['git', 'rev-parse', '--verify', '--quiet', base],
+    cwd,
+    env: gitEnv(),
+    timeoutMs: GIT_TIMEOUT_MS,
+  });
+  if (baseOk.exitCode !== 0) return false; // cannot tell: fail open, the worktree step reports divergence visibly
   const result = await run({
     command: ['git', 'rev-list', '--count', `${base}..${branch}`],
     cwd,
     env: gitEnv(),
     timeoutMs: GIT_TIMEOUT_MS,
   });
-  if (result.exitCode !== 0) return true; // cannot tell: treat as taken, the safe side
+  if (result.exitCode !== 0) return true; // base resolves but the count failed: assume taken
   return Number(result.stdout.trim()) > 0;
 }
 

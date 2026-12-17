@@ -42,14 +42,11 @@ export function crashPointFromEnv(env: Record<string, string | undefined> = proc
 /** Kill the process group immediately. Never returns. Exported for tests. */
 export function selfKill(): never {
   const pid = process.pid;
-  try {
-    // The whole group: no child (tirion, pytest, scanner) survives to interfere with the restart.
-    killProcessGroup(pid, 'SIGKILL');
-  } catch {
-    // The group may already be gone; SIGKILL on the bare pid is the fallback.
-    process.kill(pid, 'SIGKILL');
-  }
-  process.exit(75);
+  // Children run in their own groups (detached), so a group kill only helps when this process
+  // leads one; either way the sweep-orphan step on restart cleans stragglers.
+  const killedGroup = killProcessGroup(pid, 'SIGKILL');
+  if (!killedGroup) process.kill(pid, 'SIGKILL');
+  process.exit(75); // unreachable when the SIGKILL lands; the safety exit for a blocked signal
 }
 
 /**

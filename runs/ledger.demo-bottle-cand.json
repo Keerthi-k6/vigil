@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "run": {
+    "id": "2026-12-17T05-25-48Z",
+    "budgetUsd": 20,
+    "spentUsd": 1,
+    "prsOpened": 0,
+    "maxPrs": 3
+  },
+  "entries": {
+    "AaKAqULUWlL2MjQrJyb0": {
+      "issueKey": "AaKAqULUWlL2MjQrJyb0",
+      "target": "bottle-cand",
+      "rule": "python:S930",
+      "file": "bottle.py",
+      "line": 3617,
+      "message": "Add 1 missing arguments; 'depr' expects at least 4 positional arguments.",
+      "severity": "BLOCKER",
+      "branch": "vigil/bottle-cand/AaKAqULUWlL2MjQrJyb0",
+      "worktree": ".work/bottle-cand/AaKAqULUWlL2MjQrJyb0",
+      "state": "verified",
+      "attempts": 0,
+      "history": [
+        {
+          "state": "candidate",
+          "at": "2026-12-17T05:25:50.097Z"
+        },
+        {
+          "state": "scouted",
+          "at": "2026-12-17T05:25:50.107Z",
+          "note": "chosen"
+        },
+        {
+          "state": "worktree_ready",
+          "at": "2026-12-17T05:25:51.191Z"
+        },
+        {
+          "state": "test_written",
+          "at": "2026-12-17T05:26:26.703Z"
+        },
+        {
+          "state": "fix_ok",
+          "at": "2026-12-17T05:26:54.675Z"
+        },
+        {
+          "state": "verified",
+          "at": "2026-12-17T05:27:37.526Z"
+        }
+      ],
+      "baseSha": "4bf4816ab20852a333c72a535b8b8579b4043522",
+      "tirion": {
+        "sessionId": "sess_ea9a5634119bb65c",
+        "rounds": 1,
+        "costUsd": 1
+      },
+      "testSha": "0f9d94d851f80e69bd2c853711cf6aa5c84cbbf3",
+      "testFile": "test/test_diesel_server.py",
+      "patchSha": "3433934c0372cfb41363bfa5933ffe0a127a102e",
+      "receiptPath": "runs/2026-12-17T05-25-48Z/receipts/AaKAqULUWlL2MjQrJyb0.json"
+    }
+  }
+}

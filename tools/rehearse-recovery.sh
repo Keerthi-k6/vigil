@@ -14,7 +14,7 @@ POINTS=("$@")
 [ ${#POINTS[@]} -eq 0 ] && POINTS=(scouted worktree_created tirion_test_started test_committed fix_committed ledger_midwrite suite_started patch_pushed pr_created checkpoint_saved)
 mkdir -p runs/rehearsal
 LOG=runs/rehearsal/rehearsal.log
-: > "$LOG"
+: >> "$LOG" 2>/dev/null || : > "$LOG"
 FAILED=0
 declare -a RESULTS
 

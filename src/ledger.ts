@@ -282,7 +282,7 @@ export class Ledger {
   private readonly now: () => number;
   private readonly unlock: () => void;
   /** VIGIL_CRASH_AT=ledger_midwrite fires here, between the temp write and the rename. */
-  private readonly onMidWrite?: () => void;
+  private onMidWrite?: () => void;
   /** Where the data came from when opened: a fresh file, the main file or its backup. */
   readonly loadedFrom: 'new' | 'main' | 'backup';
   readonly removedTemps: string[];
@@ -303,7 +303,10 @@ export class Ledger {
       data.run.budgetUsd = o.budgetUsd;
       data.run.maxPrs = o.maxPrs;
       this.data = data;
+      const hook = this.onMidWrite;
+      this.onMidWrite = undefined; // the first save only (re)creates the file: nothing to recover
       this.save();
+      this.onMidWrite = hook;
     } catch (e) {
       this.unlock();
       throw e;

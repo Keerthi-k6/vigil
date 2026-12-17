@@ -28,7 +28,7 @@ After that come the withheld findings with their reasons, spend and per-step tim
 
 ## The verification receipt
 
-Each finding gets a receipt at `runs/<timestamp>/receipts/<issueKey>.json`. The verdict is `pass` only if every check is true. A missing check counts as failed.
+Each finding that reaches verification gets a receipt at `runs/<timestamp>/receipts/<issueKey>.json`. The verdict is `pass` only if every check is true. A missing check counts as failed. Findings withheld before verification (for example a false positive the agent declared, or a test that never failed) carry their reason in the run's report and ledger instead.
 
 1. The new test fails on the base commit, as an assertion (not an import error, crash or timeout).
 2. The same test passes on the patch.

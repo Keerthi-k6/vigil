@@ -838,8 +838,9 @@ test('scout does not skip an issue whose leftover branch sits at base', async ()
   await runProcess({ command: ['git', ...who, '-C', dir, 'commit', '-q', '--allow-empty', '-m', 'second'], cwd: dir, timeoutMs: 10_000 });
   assert.equal(await branchHasCommits(dir, 'main', 'HEAD~1', runProcess), true);
   assert.equal(await branchHasCommits(dir, 'main', 'HEAD', runProcess), false);
-  // A missing base ref cannot be answered; the safe side is taken.
-  assert.equal(await branchHasCommits(dir, 'main', 'origin/missing', runProcess), true);
+  // A missing base ref cannot be answered; fail open so the finding stays pickable and the
+  // worktree step surfaces any real divergence as branch_has_commits instead.
+  assert.equal(await branchHasCommits(dir, 'main', 'origin/missing', runProcess), false);
   const { rmSync } = await import('node:fs');
   rmSync(dir, { recursive: true, force: true });
 });

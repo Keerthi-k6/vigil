@@ -374,8 +374,8 @@ export async function testStep(entry: LedgerEntry, d: StepDeps): Promise<StepOut
       d.ledger.withhold(e.issueKey, 'no_failing_test', 'test');
       return halted(e, 'no_failing_test');
     }
-    d.ledger.transition(e.issueKey, 'test_written', { testSha: head, testFile: names[0] }, 'adopted existing commit');
     d.crash?.crashAt('test_committed');
+    d.ledger.transition(e.issueKey, 'test_written', { testSha: head, testFile: names[0] }, 'adopted existing commit');
     return { status: 'ok', key: e.issueKey };
   }
 
@@ -406,8 +406,8 @@ export async function testStep(entry: LedgerEntry, d: StepDeps): Promise<StepOut
     const sanity = await runSingleTest(d, wt, testFile);
     if (classifyRun(sanity, cls) === 'assertion-failure') {
       const testSha = await commitAs(wt, commitMessage('test', e), d.author, d.run, [], trailersOf(d));
-      d.ledger.transition(e.issueKey, 'test_written', { testSha, testFile });
       d.crash?.crashAt('test_committed');
+      d.ledger.transition(e.issueKey, 'test_written', { testSha, testFile });
       return { status: 'ok', key: e.issueKey };
     }
     lastFailure = tail(outputOf(sanity));
@@ -540,7 +540,7 @@ async function dropDetached(d: StepDeps, repo: string, dir: string): Promise<voi
   await worktreePrune(repo, d.run);
 }
 
-const COVERAGE_METRICS = /^new_(coverage|line_coverage|branch_coverage|lines_to_cover|uncovered_lines|uncovered_conditions)$/;
+const COVERAGE_METRICS = /^new_(coverage|line_coverage|branch_coverage|conditions_to_cover|lines_to_cover|uncovered_lines|uncovered_conditions)$/;
 function isCoverageMetric(key: string): boolean {
   return COVERAGE_METRICS.test(key);
 }

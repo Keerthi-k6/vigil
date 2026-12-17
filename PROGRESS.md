@@ -97,3 +97,10 @@ process group, exit 75), the post-kill state showed 0 git lockfiles and 0 orphan
 `resume` finished the same finding to `verified` with no duplicated PR and no extra spend beyond the
 one Tirion call ($1). `bottle-cand` is configured `openPr: false`, so demo runs stop at `verified`
 and can never touch the fork. Transcript: `runs/demo-kill-restart.log`.
+
+## PR index
+
+- PR 1: https://github.com/Keerthi-k6/bottle/pull/1 — python:S930, `bottle.py:3548` (FapwsServer), verified end to end.
+- PR 2: https://github.com/Keerthi-k6/bottle/pull/2 — python:S930, `bottle.py:3617` (DieselServer), verified end to end.
+- PR 3: https://github.com/Keerthi-k6/bottle/pull/3 — rehearsal artifact on the duplicate `keerthi-k6_cand-bottle` project; same DieselServer fix as PR 2, disclosed as such.
+- matrix PR 1: https://github.com/Keerthi-k6/matrix/pull/1 — opened, then closed as a speculative fix on a false-positive finding, with the reason on the PR.

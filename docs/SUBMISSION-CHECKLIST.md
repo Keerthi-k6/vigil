@@ -1,0 +1,55 @@
+# Submission checklist
+
+Deadline: December 23, 2026, 23:59 IST. These steps need your own accounts.
+
+## Verified on 2026-12-17
+
+- [x] https://github.com/Keerthi-k6/vigil is public, licensed MIT, default branch `main`, with a full README (how it works, receipt, quick start, crash recovery, caveats, disclosure).
+- [x] Evidence is pushed: `runs/2026-12-16T22-51-32Z/` (report, receipt, events, Tirion logs), `runs/2026-12-17T05-00-39Z/`, `runs/demo-kill-restart.log`, `runs/qualifying/rounds.log`.
+- [x] PR 1 and PR 2 on Keerthi-k6/bottle are open, with the [AI] title prefix. The matrix PR is closed with its reason.
+- [ ] Not pushed yet: `runs/qualifying-live.log`, `runs/qualifying/hold.log` and the final qualifying-run report. Push them after the run finishes (about 11:00Z), along with the two docs in `docs/`.
+
+## Before you submit
+
+- [ ] Wait for the qualifying run to finish. Check that `runs/qualifying/rounds.log` ends with `=== qualifying run finished ===`.
+- [ ] Record the demo video with `docs/DEMO-STORYBOARD.md`, 3 to 5 minutes. Run shot 5 only after the qualifying run is done.
+- [ ] Upload the video and put its link on the repo README or the submission form.
+- [ ] Rotate the tokens listed in `docs/MORNING.md` (the Artifactory npm token, the Sonar token and the gateway key header) before sharing any session transcript.
+- [ ] Decide on bottle's public-domain licence statement (see `docs/MORNING.md`, decision 2). Only you can make it.
+- [ ] Submit the feedback form (link from the hackathon organizers).
+- [ ] Fill in the hackathon submission form. Check its field list, which is not in this repo. Expect repo link, video link, description and team details.
+- [ ] Post on X with the repo link and the video.
+- [ ] Post on LinkedIn with the repo link and the video.
+- [ ] Re-open the repo in a private window and confirm it loads without signing in.
+
+## Have ready
+
+- Repo: https://github.com/Keerthi-k6/vigil
+- PR 1: https://github.com/Keerthi-k6/bottle/pull/1 (`bottle.py:3548`, python:S930)
+- PR 2: https://github.com/Keerthi-k6/bottle/pull/2 (`bottle.py:3617`, python:S930)
+- Report: https://github.com/Keerthi-k6/vigil/blob/main/runs/2026-12-16T22-51-32Z/report.md
+- Receipt: https://github.com/Keerthi-k6/vigil/blob/main/runs/2026-12-16T22-51-32Z/receipts/AaKArURfvAlXqgBRLgUn.json
+- PR 3 is a rehearsal duplicate of PR 2. Call it that if asked.
+
+### Elevator description (30 seconds)
+
+Vigil is an overnight agent pipeline that works through real SonarQube Cloud bugs on a fork of an open-source repo.
+For each finding, the Tirion coding agent writes a test that fails, then a fix that passes, and code (not an LLM) checks it and opens a PR with the evidence.
+If the evidence is missing, or the finding is a false positive, Vigil withholds the PR and writes down why. It survives `kill -9` and resumes without duplicating work.
+
+### Cost summary
+
+- About $1 per finding processed, from real Tirion session costs ($0.2 to $3 per build session).
+- About $20 in total overnight, including the 10-point crash rehearsal (about $9) and the debug runs.
+- Per-run budget cap: `--budget-usd`, default $20.
+
+### Disclosure line
+
+"Tirion, Vigil's coding agent, ran through the Claude Code CLI signed in to the author's Autodesk Enterprise Claude plan. No other model provider was used."
+
+### Honest numbers to quote
+
+- Verified PRs on the bottle fork: 2, plus 1 rehearsal duplicate.
+- Withheld by the agent in the qualifying run: 2 libtmux false positives, each with a written reason.
+- Documented false positives: 8 matrix S3403 findings. One speculative fix was closed.
+- Most Sonar findings are false positives, so few findings end as PRs.
