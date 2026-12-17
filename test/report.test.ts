@@ -178,6 +178,27 @@ test('what went wrong lists problem events in order, after withheld items and be
   assert.doesNotMatch(section, /regression|\bW\b/, 'withheld findings are not repeated');
 });
 
+test('what went wrong reads `kind` from a real test.sanity_failed event, after excerpt and before cap', () => {
+  const md = renderReport({
+    runId: 'r4k',
+    entries: [],
+    run,
+    receipts: new Map(),
+    events: [
+      { type: 'test.sanity_failed', issueKey: 'K1', attempt: 1, kind: 'collection-error' },
+      { type: 'test.sanity_failed', issueKey: 'K2', kind: 'crash', excerpt: 'no failure seen' },
+      { type: 'test.sanity_failed', issueKey: 'K3', kind: 'timeout', message: 'too slow' },
+      { type: 'cap.reached', cap: 'budget', kind: 'ignored' },
+      { type: 'test.sanity_failed', issueKey: 'K4', kind: ' ' },
+    ],
+  });
+  assert.ok(md.includes('- A new test failed its sanity check for K1: collection-error\n'));
+  assert.ok(md.includes('- A new test failed its sanity check for K2: no failure seen\n'));
+  assert.ok(md.includes('- A new test failed its sanity check for K3: too slow\n'));
+  assert.ok(md.includes('- A run cap was reached: ignored\n'));
+  assert.ok(md.includes('- A new test failed its sanity check for K4.\n'));
+});
+
 test('what went wrong says so when the log recorded nothing', () => {
   const input = { runId: 'r5', entries: [], run, receipts: new Map<string, Receipt>() };
   const quiet = 'What went wrong\n\nNothing went wrong that the log recorded.\n\n## Spend and timings';

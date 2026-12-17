@@ -4,6 +4,7 @@ import { assertNoSecrets } from './config.ts';
 import type { LedgerEntry, RunCounters } from './ledger.ts';
 import type { Receipt } from './verifier.ts';
 import { compareStrings } from './util.ts';
+import { renderReportHtml } from './report-html.ts';
 
 export interface ReportEvent {
   type?: unknown;
@@ -32,9 +33,14 @@ function block(text: string): string {
   return `${f}\n${body}\n${f}`;
 }
 
+/** Verified or PR-opened entries whose receipt passed: the only ones the report claims. */
+export function shippedEntries(entries: readonly LedgerEntry[], receipts: ReadonlyMap<string, Receipt>): LedgerEntry[] {
+  return entries.filter((e) => (e.state === 'verified' || e.state === 'pr_opened') && receipts.get(e.issueKey)?.verdict === 'pass');
+}
+
 function shipped(entries: readonly LedgerEntry[], receipts: ReadonlyMap<string, Receipt>): string[] {
   const out = ['## Bugs you would have shipped', ''];
-  const good = entries.filter((e) => (e.state === 'verified' || e.state === 'pr_opened') && receipts.get(e.issueKey)?.verdict === 'pass');
+  const good = shippedEntries(entries, receipts);
   if (good.length === 0) return [...out, 'None this run.', ''];
   for (const e of good) {
     const r = receipts.get(e.issueKey) as Receipt;
@@ -49,7 +55,7 @@ function shipped(entries: readonly LedgerEntry[], receipts: ReadonlyMap<string, 
   return out;
 }
 
-function reasonOf(e: LedgerEntry): string {
+export function reasonOf(e: LedgerEntry): string {
   return e.withheld?.reason ?? e.failure?.reason ?? e.skipReason ?? 'unknown';
 }
 
@@ -64,7 +70,7 @@ function withheld(entries: readonly LedgerEntry[]): string[] {
   return [...out, ''];
 }
 
-function timings(events: readonly ReportEvent[]): Map<string, { count: number; ms: number }> {
+export function timings(events: readonly ReportEvent[]): Map<string, { count: number; ms: number }> {
   const totals = new Map<string, { count: number; ms: number }>();
   for (const ev of events) {
     if (ev.type !== 'step.finished' || typeof ev.step !== 'string') continue;
@@ -91,11 +97,17 @@ function spend(input: ReportInput): string[] {
 const SUMMARY_PREFIX = 'Tonight in one line:';
 const MAX_DETAIL_CHARS = 160;
 
-function summary(entries: readonly LedgerEntry[], run: Readonly<RunCounters>): string {
+/** The three counts behind the one-line summary. */
+export function tally(entries: readonly LedgerEntry[]): { examined: number; verified: number; lost: number } {
   const verified = entries.filter((e) => e.state === 'verified' || e.state === 'pr_opened').length;
   const lost = entries.filter((e) => e.state === 'withheld' || e.state === 'failed' || e.state === 'skipped').length;
-  const examined = `${entries.length} finding${entries.length === 1 ? '' : 's'} examined`;
-  return `${SUMMARY_PREFIX} ${examined}, ${verified} verified, ${lost} withheld or failed, $${run.spentUsd.toFixed(2)} spent.`;
+  return { examined: entries.length, verified, lost };
+}
+
+export function summary(entries: readonly LedgerEntry[], run: Readonly<RunCounters>): string {
+  const t = tally(entries);
+  const examined = `${t.examined} finding${t.examined === 1 ? '' : 's'} examined`;
+  return `${SUMMARY_PREFIX} ${examined}, ${t.verified} verified, ${t.lost} withheld or failed, $${run.spentUsd.toFixed(2)} spent.`;
 }
 
 /** Plain-language names for the events that record a problem. */
@@ -118,9 +130,9 @@ function oneLine(text: string): string {
   return text.replace(/\s+/g, ' ').trim().slice(0, MAX_DETAIL_CHARS);
 }
 
-/** The event's message or reason: the first of `message`, `reason`, `error`, `excerpt`, `cap`, then the guarded `paths`. */
+/** The event's message or reason: the first of `message`, `reason`, `error`, `excerpt`, `kind`, `cap`, then the guarded `paths`. */
 function detailOf(ev: ReportEvent): string {
-  for (const field of ['message', 'reason', 'error', 'excerpt', 'cap']) {
+  for (const field of ['message', 'reason', 'error', 'excerpt', 'kind', 'cap']) {
     const v = ev[field];
     if (typeof v === 'string' && oneLine(v) !== '') return oneLine(v);
   }
@@ -128,18 +140,25 @@ function detailOf(ev: ReportEvent): string {
   return '';
 }
 
-function wentWrong(events: readonly ReportEvent[]): string[] {
-  const out = ['## What went wrong', ''];
-  const lines: string[] = [];
+export const NOTHING_WRONG = 'Nothing went wrong that the log recorded.';
+
+/** One plain sentence per problem event, in log order; empty when the log recorded none. */
+export function wentWrongItems(events: readonly ReportEvent[]): string[] {
+  const items: string[] = [];
   for (const ev of events) {
     const label = typeof ev.type === 'string' ? PROBLEM_LABELS.get(ev.type) : undefined;
     if (label === undefined) continue;
     const step = typeof ev.step === 'string' && ev.step !== '' ? ` in ${ev.step}` : '';
     const key = typeof ev.issueKey === 'string' && ev.issueKey !== '' ? ` for ${ev.issueKey}` : '';
     const detail = detailOf(ev);
-    lines.push(`- ${label}${step}${key}${detail === '' ? '.' : `: ${detail}`}`);
+    items.push(`${label}${step}${key}${detail === '' ? '.' : `: ${detail}`}`);
   }
-  return [...out, ...(lines.length > 0 ? lines : ['Nothing went wrong that the log recorded.']), ''];
+  return items;
+}
+
+function wentWrong(events: readonly ReportEvent[]): string[] {
+  const items = wentWrongItems(events);
+  return ['## What went wrong', '', ...(items.length > 0 ? items.map((i) => `- ${i}`) : [NOTHING_WRONG]), ''];
 }
 
 /** Steps that started after each `resume` event, i.e. work redone or continued after a restart. */
@@ -214,19 +233,23 @@ export interface WriteReportOptions {
   secrets: readonly string[];
 }
 
-/** Render from the ledger, receipts and events, scan for secrets, and write `report.md` atomically. */
+/** Render from the ledger, receipts and events, scan for secrets, and write `report.md` and `report.html` atomically. Returns the markdown path. */
 export function writeReport(o: WriteReportOptions): string {
-  const text = renderReport({
+  const input: ReportInput = {
     runId: o.runId,
     entries: o.entries,
     run: o.run,
     receipts: readReceipts(o.cwd, o.runDir, o.entries),
     events: readEvents(join(o.runDir, 'events.jsonl')),
-  });
+  };
+  const text = renderReport(input);
+  const html = renderReportHtml(input);
   assertNoSecrets(text, o.secrets);
+  assertNoSecrets(html, o.secrets);
   mkdirSync(o.runDir, { recursive: true });
   const path = join(o.runDir, 'report.md');
   writeTextAtomic(path, text);
+  writeTextAtomic(join(o.runDir, 'report.html'), html);
   return path;
 }
 
