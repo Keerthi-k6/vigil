@@ -54,3 +54,11 @@ If the evidence is missing, or the finding is a false positive, Vigil withholds 
 - Withheld by the agent in the qualifying run: 2 libtmux false positives, each with a written reason.
 - Documented false positives: 8 matrix S3403 findings. One speculative fix was closed.
 - Most Sonar findings are false positives, so few findings end as PRs.
+
+### Scorecard mapping (judging step 02)
+
+- Good: built with Tirion and runs on Omega. Tirion wrote the Vigil codebase across 7 build sessions (logs and costs in `runs/tirion/`, disclosed in the README). The pipeline is an Omega workflow (`@future-agi/omega-core` `AgentWorkflowRunner`, checkpointed step graph: scout, test, fix, verify, pr).
+- Better: Omega agents read SonarQube results and act on them. Scout queries open issues each round; the verifier reads the Sonar pull-request analysis (`issueResolved`, `newIssues`, gate conditions) and withholds the PR when a check fails.
+- Best: every code change goes through Tirion, and nothing advances until Sonar passes. Omega hands each worktree to Tirion for the test and the fix; Tirion never holds credentials. Vigil's gate sits upstream of the merge: no PR is opened at all until the Sonar analysis tied to the exact patch sha passes (one waived condition, new-code coverage, recorded in the receipt). Merging stays a human decision, disclosed in the README.
+- Sonar/Tirion score story: the test-first discipline plus the false-positive refusals in Tirion's own written words (`runs/2026-12-17T05-00-39Z/tirion/`).
+- Future AGI/Omega score story: the 10-point kill -9 rehearsal and the 6 h 2 m untouched qualifying run (`runs/qualifying/`) are Omega's checkpointing and recovery doing the work.
