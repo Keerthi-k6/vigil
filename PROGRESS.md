@@ -61,3 +61,30 @@ Actions: PR closed on the fork with the reason (Keerthi-k6/matrix#1), the round 
 (`runs/2026-12-17T04-45-26Z/`), test-mode instructions now forbid manufactured inputs and allow
 Tirion to declare a finding a false positive instead of forcing a test, and matrix was removed from
 the qualifying-run target list.
+
+## The qualifying run (2026-12-17 05:00Z)
+
+The 6-hour-or-longer untouched qualifying run started at 2026-12-17T05:00:38Z via `tools/qualifying-run.sh`
+(target libtmux, budget $15, max 2 PRs, then a supervision loop that resumes any interrupted run until the
+6h window closes, so about 11:00Z).
+
+- In its first minutes both libtmux findings were processed and withheld as false positives by Tirion
+  itself, under the hardened test-mode instructions:
+  - `python:S5443`: a `/tmp` constant that only mirrors where tmux puts its own sockets; the library never
+    creates or trusts files there.
+  - `python:S1763`: dead code after a raise chain; deleting it changes no behaviour, so no regression test
+    can fail-then-pass.
+  - Evidence: `runs/2026-12-17T05-00-39Z/` and the ledger. Spend: $2.
+- A first launch attempt at 04:52Z was stopped after 3 minutes for a config fix. The libtmux allowlist only
+  had S1763, so S5443 was never attempted. The bottle-cand round was dropped because its findings duplicate
+  already-fixed bugs and the bottle fork is at the 3-open-PR cap. That attempt is kept as context in
+  `runs/ledger.config-error-attempt.json` and is NOT the qualifying run.
+
+Overnight tally of real work:
+
+- PR 1 (`bottle.py:3548`, S930) and PR 2 (`bottle.py:3617`, S930): verified end to end on Keerthi-k6/bottle.
+- PR 3 on the same fork, from the rehearsal's duplicate Sonar project (same DieselServer fix as PR 2,
+  disclosed as a rehearsal artifact).
+- Matrix PR 1: opened, then closed as a speculative fix on a false-positive finding, with the reason on the PR.
+- 2 libtmux false positives withheld by the agent, each with a written justification.
+- 8 matrix S3403 findings documented as false positives.

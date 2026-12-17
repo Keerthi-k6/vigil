@@ -51,7 +51,7 @@ Tirion runs through its `claude_code` provider. That means the Claude Code CLI, 
 
 ## Quick start
 
-Requirements: Node >= 22.18, git, `gh` (signed in), the Tirion CLI, and a SonarQube Cloud organisation on `sonarqube.us`.
+Requirements: Node >= 22.18, git, `gh` (signed in), the Tirion CLI, and a SonarQube Cloud organization on `sonarqube.us`.
 
 ```sh
 git clone https://github.com/Keerthi-k6/vigil.git
@@ -63,10 +63,10 @@ Create `~/.vigil.env` with your own values (never commit it):
 
 ```sh
 SONAR_TOKEN=<your SonarQube Cloud token>
-SONAR_ORG=<your SonarQube Cloud organisation key>
+SONAR_ORG=<your SonarQube Cloud organization key>
 ```
 
-`SONARQUBE_TOKEN` is also accepted in place of `SONAR_TOKEN`.
+Only `SONAR_TOKEN` and `SONAR_ORG` are read. Vigil does not accept `SONARQUBE_TOKEN`.
 
 Two wrappers exist because corporate shell variables must not leak into the run:
 
@@ -80,14 +80,14 @@ bin/vigil-run run --target bottle --once --max-prs 1 --budget-usd 8
 bin/vigil-run resume
 ```
 
-Other options: `VIGIL_MAX_PRS`, `VIGIL_BUDGET_USD` and `VIGIL_MODEL` can be set in the environment. Flags override them. Exit code 0 means all processed findings were fine, 1 means one was withheld or failed, 2 means a usage or configuration error.
+Other options: `VIGIL_MAX_PRS`, `VIGIL_BUDGET_USD` and `VIGIL_MODEL` can be set in the environment. Flags override them. Exit code 0 means all processed findings were fine, 1 means one was withheld or failed (or an unexpected error occurred), 2 means a usage or configuration error.
 
 Safety caps:
 
-- At most 3 open PRs on the author's own fork.
+- A per-run PR cap: `--max-prs` (default 3) stops Vigil opening more PRs in that run. It counts PRs opened by the run, not PRs already open on the fork. The operator keeps the fork to at most 3 open PRs by hand.
 - No PRs to upstream.
 - No merges.
-- A budget cap (default $20) stops new Tirion calls once spent.
+- A per-run budget cap: `--budget-usd` (default $20) stops new Tirion calls once the run's recorded spend reaches it. A new run starts its count from zero.
 
 Tests: `npm test` (`node --test`, no network, no Tirion).
 
@@ -121,11 +121,11 @@ The first fully verified run is described in `PROGRESS.md`. It fixed `python:S93
 ## Caveats
 
 - Most SonarQube findings are false positives. Vigil withholds those and records the reason. Few findings end as PRs.
-- The free SonarQube Cloud plan analyses only the main branch and pull requests. Vigil therefore analyses each patch as a pull request, tied to the exact patch sha.
-- Each target needs its own virtualenv and dependencies, and its own `targets/<name>.json`. That file holds the clone URL, test commands, baseline failures, Sonar project key, source and test globs, and rule allowlist. Targets today are `bottle` and `libtmux`.
+- The free SonarQube Cloud plan analyzes only the main branch and pull requests. Vigil therefore analyzes each patch as a pull request, tied to the exact patch sha.
+- Each target needs its own virtualenv and dependencies, and its own `targets/<name>.json`. That file holds the clone URL, test commands, baseline failures, Sonar project key, source and test globs, and rule allowlist. Targets today are `bottle`, `libtmux`, `bottle-cand` (a duplicate Sonar project on the bottle fork, kept for crash rehearsals) and `matrix` (its findings were false positives, so it is not used for qualifying runs).
 - Some upstream projects have contribution rules for AI-generated code. Bottle asks for an `[AI]` title prefix and a disclosure trailer. Vigil adds both through the target's `contribution` setting.
 - Vigil fixes correctness findings only. It does not touch code smells, style or coverage issues.
 
-## Licence
+## License
 
 MIT

@@ -10,7 +10,10 @@
   - Diff scope confined.
   - Sonar PR analysis tied to the patch sha shows the issue resolved with no new issues. The new-code coverage condition was waived and recorded.
 - PR: https://github.com/Keerthi-k6/bottle/pull/1
-- PR 2 covers the second S930 at line 3617.
+- PR 2 covers the second S930 at line 3617. PR 3 on the same fork repeats PR 2's DieselServer fix from the rehearsal's duplicate Sonar project (a rehearsal artifact).
+- The `kill -9` rehearsal passed all 10 crash points (details in `PROGRESS.md`).
+- Matrix findings are false positives. A live matrix round produced a speculative fix; its PR (Keerthi-k6/matrix#1) was closed with the reason, and matrix was dropped from the targets. The lesson is in `PROGRESS.md`.
+- The qualifying run is LIVE right now: started 2026-12-17T05:00:38Z via `tools/qualifying-run.sh` (target libtmux), ending about 11:00Z. Its first two libtmux findings were withheld by the agent as false positives. See `PROGRESS.md`.
 - Cost: about $1 per live finding, about $8 total for the debug runs.
 - Evidence: `runs/2026-12-16T22-51-32Z/` and `runs/tirion/`.
 
@@ -30,10 +33,9 @@
 
 ## Still to do before the deadline
 
-1. Rehearse and record the `kill -9` crash recovery. The script `tools/rehearse-recovery.sh` exists.
-2. Run the untouched qualifying run of at least 6 hours, only after a clean rehearsal.
-3. Record the deliberate kill-and-restart demo separately.
-4. Submit the entry: demo video, feedback form, and X and LinkedIn posts. These need your accounts.
+1. Let the qualifying run finish untouched (live now, started 05:00:38Z, ends about 11:00Z). Do not edit `runs/` or `.work/` while it runs. Progress: `runs/qualifying-live.log`.
+2. Record the deliberate kill-and-restart demo video separately. This is not done yet. The `kill -9` rehearsal itself is complete (all 10 crash points passed), and `tools/rehearse-recovery.sh` can be reused for the recording, but only after the qualifying run ends.
+3. Submit the entry: demo video, feedback form, and X and LinkedIn posts. These need your accounts.
 
 ## Where things are
 
