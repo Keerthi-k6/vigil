@@ -1,0 +1,19 @@
+=== Vigil deliberate kill -9 demo, 2026-12-17T05:25:47Z, target=bottle-cand ===
+
+[1/4] Fresh ledger for a clean demo...
+
+[2/4] Starting the pipeline; it will be SIGKILLed during the Tirion test step.
+      (VIGIL_CRASH_AT=tirion_test_started makes the process kill its own group)
+      pipeline killed, exit code 75 (75 = the self-kill safety exit, 137 = SIGKILL as seen by the shell)
+
+[3/4] State right after the kill (what a morning crash would look like):
+.work/bottle-cand/_repo/:
+AGENTS.md
+AUTHORS
+  git lockfiles: 0
+  orphan tirion processes: 0
+
+[4/4] Resuming. The same finding must finish with no duplicated PR.
+run=2026-12-17T05-25-48Z outcome=verified issue=AaKAqULUWlL2MjQrJyb0 reason=pr_not_configured spentUsd=1.00 prsOpened=0
+
+=== demo finished, 2026-12-17T05:27:37Z — evidence in runs/<latest>/ ===

@@ -1,89 +1,57 @@
 {
   "version": 1,
   "run": {
-    "id": "2026-12-17T05-00-39Z",
-    "budgetUsd": 15,
-    "spentUsd": 2,
+    "id": "2026-12-17T05-25-48Z",
+    "budgetUsd": 20,
+    "spentUsd": 1,
     "prsOpened": 0,
-    "maxPrs": 2
+    "maxPrs": 3
   },
   "entries": {
-    "AaKAoQlReYfQzW3YsBZ1": {
-      "issueKey": "AaKAoQlReYfQzW3YsBZ1",
-      "target": "libtmux",
-      "rule": "python:S5443",
-      "file": "src/libtmux/_internal/env.py",
-      "line": 54,
-      "message": "Make sure publicly writable directories are used safely here.",
-      "severity": "CRITICAL",
-      "branch": "vigil/libtmux/AaKAoQlReYfQzW3YsBZ1",
-      "worktree": ".work/libtmux/AaKAoQlReYfQzW3YsBZ1",
-      "state": "withheld",
+    "AaKAqULUWlL2MjQrJyb0": {
+      "issueKey": "AaKAqULUWlL2MjQrJyb0",
+      "target": "bottle-cand",
+      "rule": "python:S930",
+      "file": "bottle.py",
+      "line": 3617,
+      "message": "Add 1 missing arguments; 'depr' expects at least 4 positional arguments.",
+      "severity": "BLOCKER",
+      "branch": "vigil/bottle-cand/AaKAqULUWlL2MjQrJyb0",
+      "worktree": ".work/bottle-cand/AaKAqULUWlL2MjQrJyb0",
+      "state": "fix_ok",
       "attempts": 0,
       "history": [
         {
           "state": "candidate",
-          "at": "2026-12-17T05:00:40.337Z"
+          "at": "2026-12-17T05:25:50.097Z"
         },
         {
           "state": "scouted",
-          "at": "2026-12-17T05:00:40.348Z",
+          "at": "2026-12-17T05:25:50.107Z",
           "note": "chosen"
         },
         {
           "state": "worktree_ready",
-          "at": "2026-12-17T05:00:41.278Z"
+          "at": "2026-12-17T05:25:51.191Z"
         },
         {
-          "state": "withheld",
-          "at": "2026-12-17T05:01:02.984Z",
-          "note": "no_failing_test"
+          "state": "test_written",
+          "at": "2026-12-17T05:26:26.703Z"
+        },
+        {
+          "state": "fix_ok",
+          "at": "2026-12-17T05:26:54.675Z"
         }
       ],
-      "baseSha": "e15c1f6e175a7062ac2a93637bd9f5ceae4e780d",
+      "baseSha": "4bf4816ab20852a333c72a535b8b8579b4043522",
       "tirion": {
-        "sessionId": "sess_160dca997889555f",
-        "rounds": 0,
+        "sessionId": "sess_ea9a5634119bb65c",
+        "rounds": 1,
         "costUsd": 1
       },
-      "withheld": {
-        "reason": "no_failing_test",
-        "step": "test"
-      }
-    },
-    "AaKAoQm8eYfQzW3YsBZ2": {
-      "issueKey": "AaKAoQm8eYfQzW3YsBZ2",
-      "target": "libtmux",
-      "rule": "python:S1763",
-      "file": "src/libtmux/session.py",
-      "line": 758,
-      "message": "Delete this unreachable code or refactor the code to make it reachable.",
-      "severity": "MAJOR",
-      "branch": "vigil/libtmux/AaKAoQm8eYfQzW3YsBZ2",
-      "worktree": ".work/libtmux/AaKAoQm8eYfQzW3YsBZ2",
-      "state": "worktree_ready",
-      "attempts": 0,
-      "history": [
-        {
-          "state": "candidate",
-          "at": "2026-12-17T05:01:03.789Z"
-        },
-        {
-          "state": "scouted",
-          "at": "2026-12-17T05:01:03.801Z",
-          "note": "chosen"
-        },
-        {
-          "state": "worktree_ready",
-          "at": "2026-12-17T05:01:04.794Z"
-        }
-      ],
-      "baseSha": "e15c1f6e175a7062ac2a93637bd9f5ceae4e780d",
-      "tirion": {
-        "sessionId": "sess_fceb6e5db53b36d4",
-        "rounds": 0,
-        "costUsd": 1
-      }
+      "testSha": "0f9d94d851f80e69bd2c853711cf6aa5c84cbbf3",
+      "testFile": "test/test_diesel_server.py",
+      "patchSha": "3433934c0372cfb41363bfa5933ffe0a127a102e"
     }
   }
 }
