@@ -57,6 +57,21 @@ test('shipped bottle target carries the contribution settings', () => {
   assert.ok(t.singleTestCommand.includes('{testFile}'));
 });
 
+test('autoMerge is optional, defaults to absent (never merge) and must be a boolean', () => {
+  assert.equal(validateTarget(valid).autoMerge, undefined);
+  assert.equal(validateTarget({ ...valid, autoMerge: true }).autoMerge, true);
+  assert.equal(validateTarget({ ...valid, autoMerge: false }).autoMerge, false);
+  for (const bad of ['true', 1, 0, null, [], {}]) {
+    assert.deepEqual(problemsOf({ ...valid, autoMerge: bad }), ['autoMerge must be a boolean']);
+  }
+});
+
+test('shipped targets do not opt in to automatic merging', () => {
+  for (const name of ['libtmux', 'bottle']) {
+    assert.notEqual(loadTarget(new URL(`../targets/${name}.json`, import.meta.url).pathname).autoMerge, true);
+  }
+});
+
 test('contribution defaults to empty and is validated', () => {
   assert.deepEqual(validateTarget(valid).contribution, { titlePrefix: '', commitTrailers: [] });
   assert.deepEqual(validateTarget({ ...valid, contribution: { titlePrefix: '[x] ' } }).contribution, { titlePrefix: '[x] ', commitTrailers: [] });

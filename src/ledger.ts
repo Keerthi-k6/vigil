@@ -50,6 +50,15 @@ export interface BabysitRecord {
   updatedAt: string;
 }
 
+/**
+ * Where `src/merge.ts` merged a pull request: the merge commit and when. Data on the entry, not a state:
+ * the forward-only state machine is unchanged and entries without it stay valid.
+ */
+export interface MergeRecord {
+  sha: string;
+  mergedAt: string;
+}
+
 export interface LedgerEntry {
   issueKey: string;
   target: string;
@@ -72,6 +81,7 @@ export interface LedgerEntry {
   failure?: { reason: string; step: string; fromState: ProgressState };
   skipReason?: string;
   babysit?: BabysitRecord;
+  merge?: MergeRecord;
   attempts: number;
   history: HistoryItem[];
 }

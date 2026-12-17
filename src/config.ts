@@ -36,6 +36,8 @@ export interface Target {
   ruleAllowlist?: string[];
   /** False means the pipeline stops at `verified` (no push, no PR): rehearsal and demo targets. */
   openPr?: boolean;
+  /** Opt-in: `src/merge.ts` may merge a green, verified pull request of this target. Absent or false means never. */
+  autoMerge?: boolean;
 }
 
 export interface Env {
@@ -214,6 +216,10 @@ export function validateTarget(raw: unknown): Target {
   if (raw.openPr !== undefined) {
     if (typeof raw.openPr === 'boolean') target.openPr = raw.openPr;
     else problems.push('openPr must be a boolean');
+  }
+  if (raw.autoMerge !== undefined) {
+    if (typeof raw.autoMerge === 'boolean') target.autoMerge = raw.autoMerge;
+    else problems.push('autoMerge must be a boolean');
   }
   if (target.name && !/^[A-Za-z0-9._-]+$/.test(target.name)) {
     problems.push('name may only contain letters, digits, dot, underscore and dash');
