@@ -1,0 +1,5 @@
+tirion: session sess_3d178533a7a95ad2
+tirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session
+tirion: failed after 20s · no tool calls · claude-sonnet-5-5 · 417,148 input and 221 output tokens · $0.40 · session sess_3d178533a7a95ad2
+error: provider stream failed: Claude Code stopped before it answered · try again; try again
+  next: retry it in the session with `tirion --resume sess_3d178533a7a95ad2`
