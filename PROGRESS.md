@@ -104,3 +104,20 @@ and can never touch the fork. Transcript: `runs/demo-kill-restart.log`.
 - PR 2: https://github.com/Keerthi-k6/bottle/pull/2 — python:S930, `bottle.py:3617` (DieselServer), verified end to end.
 - PR 3: https://github.com/Keerthi-k6/bottle/pull/3 — rehearsal artifact on the duplicate `keerthi-k6_cand-bottle` project; same DieselServer fix as PR 2, disclosed as such.
 - matrix PR 1: https://github.com/Keerthi-k6/matrix/pull/1 — opened, then closed as a speculative fix on a false-positive finding, with the reason on the PR.
+
+## PRs merged, fork main rescanned (2026-12-17 05:50Z)
+
+- PR 1 (FapwsServer S930) and PR 2 (DieselServer S930) merged into Keerthi-k6/bottle main, keeping
+  their separate `test:` and `fix:` commits in history.
+- PR 3 closed as a duplicate of PR 2 (rehearsal artifact), reason on the PR.
+- Fork main rescanned (sha d312b79): 0 open python:S930 findings on main — the issues Sonar found are
+  the issues Vigil fixed, now visible as resolved in the SonarQube project.
+- Full bottle suite on merged main: 365 passed (363 upstream + 2 new vigil regression tests). One
+  first-run `test_ims` failure was a wall-clock flake (If-Modified-Since second boundary); it passes
+  on rerun and in the suite.
+- Open PRs on the author's forks: 0 (all merged or closed with reasons).
+
+Demo evidence pointers: `runs/2026-12-16T22-51-32Z/report.md` (morning report), its `receipts/`
+(the five-check receipt), PR 1/2 links above, `runs/demo-kill-restart.log` (kill -9 recovery
+transcript), `runs/2026-12-17T05-00-39Z/` (the qualifying run's withheld false positives with
+Tirion's written justifications in `tirion/*.json`).
