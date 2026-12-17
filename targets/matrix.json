@@ -1,0 +1,37 @@
+{
+  "name": "matrix",
+  "cloneUrl": "https://github.com/Keerthi-k6/matrix.git",
+  "baseBranch": "main",
+  "testCommand": [
+    "npx",
+    "vitest",
+    "run",
+    "--reporter=basic"
+  ],
+  "singleTestCommand": [
+    "npx",
+    "vitest",
+    "run",
+    "{testFile}",
+    "--reporter=basic",
+    "--root",
+    ".",
+    "--dir",
+    "src/__tests__"
+  ],
+  "baselineFailures": [],
+  "sonarProjectKey": "keerthi-k6_matrix",
+  "sourceGlobs": [
+    "src/**/*.js",
+    "src/*.js",
+    "*.js"
+  ],
+  "testGlobs": [
+    "src/__tests__/**/*.js"
+  ],
+  "limits": {
+    "testTimeoutSec": 300,
+    "tirionTimeoutSec": 900,
+    "maxFixRounds": 3
+  }
+}
