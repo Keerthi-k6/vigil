@@ -1,7 +1,7 @@
 {
   "version": 1,
   "run": {
-    "id": "2026-12-17T05-25-48Z",
+    "id": "2026-12-17T05-44-57Z",
     "budgetUsd": 20,
     "spentUsd": 1,
     "prsOpened": 0,
@@ -23,35 +23,35 @@
       "history": [
         {
           "state": "candidate",
-          "at": "2026-12-17T05:25:50.097Z"
+          "at": "2026-12-17T05:45:00.403Z"
         },
         {
           "state": "scouted",
-          "at": "2026-12-17T05:25:50.107Z",
+          "at": "2026-12-17T05:45:00.413Z",
           "note": "chosen"
         },
         {
           "state": "worktree_ready",
-          "at": "2026-12-17T05:25:51.191Z"
+          "at": "2026-12-17T05:45:01.779Z"
         },
         {
           "state": "test_written",
-          "at": "2026-12-17T05:26:26.703Z"
+          "at": "2026-12-17T05:45:35.894Z"
         },
         {
           "state": "fix_ok",
-          "at": "2026-12-17T05:26:54.675Z"
+          "at": "2026-12-17T05:45:47.034Z"
         }
       ],
       "baseSha": "4bf4816ab20852a333c72a535b8b8579b4043522",
       "tirion": {
-        "sessionId": "sess_ea9a5634119bb65c",
+        "sessionId": "sess_4ba778654cd02625",
         "rounds": 1,
         "costUsd": 1
       },
-      "testSha": "0f9d94d851f80e69bd2c853711cf6aa5c84cbbf3",
-      "testFile": "test/test_diesel_server.py",
-      "patchSha": "3433934c0372cfb41363bfa5933ffe0a127a102e"
+      "testSha": "ea3b391dc0497e1f6d83376eca1607573c5851b0",
+      "testFile": "test/test_diesel_server_depr.py",
+      "patchSha": "c0290f31963871a548533e1c199dec5af8abcc13"
     }
   }
 }

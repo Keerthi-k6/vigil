@@ -121,3 +121,14 @@ Demo evidence pointers: `runs/2026-12-16T22-51-32Z/report.md` (morning report), 
 (the five-check receipt), PR 1/2 links above, `runs/demo-kill-restart.log` (kill -9 recovery
 transcript), `runs/2026-12-17T05-00-39Z/` (the qualifying run's withheld false positives with
 Tirion's written justifications in `tirion/*.json`).
+
+## Qualifying run complete (2026-12-17 11:03Z)
+
+The untouched 6-hour run finished at 11:03:14Z (started 05:00:38Z; window 6h 2m 36s, 72 supervision
+ticks). Outcome: both libtmux findings withheld as false positives by the agent, with written
+justifications in `runs/2026-12-17T05-00Z/tirion/*.json`; $2 of the $15 budget spent; 0 PRs (none
+were warranted — that is the honest result for this target pool). Supervision loop evidence:
+`runs/qualifying/hold.log` and `runs/qualifying/rounds.log`. No human intervention during the window;
+the loop's `resume` attempts were no-ops.
+
+The deliberate kill-and-restart demo remains separate: `runs/demo-kill-restart.log`.
