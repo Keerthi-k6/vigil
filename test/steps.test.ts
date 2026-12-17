@@ -826,7 +826,6 @@ test('scout does not skip an issue whose leftover branch sits at base', async ()
   const { mkdtempSync } = await import('node:fs');
   const { join } = await import('node:path');
   const { runProcess } = await import('../src/procs.ts');
-  const { commitAs } = await import('../src/git.ts');
   mkdirSync(resolve('.work'), { recursive: true });
   const dir = join(mkdtempSync(join(resolve('.work'), 'scout-taken-')), '/');
   await runProcess({ command: ['git', 'init', '-q', '-b', 'main', dir], cwd: dir, timeoutMs: 10_000 });
