@@ -86,7 +86,7 @@ Safety caps:
 
 - A per-run PR cap: `--max-prs` (default 3) stops Vigil opening more PRs in that run. It counts PRs opened by the run, not PRs already open on the fork. The operator keeps the fork to at most 3 open PRs by hand.
 - No PRs to upstream.
-- No merges.
+- Vigil never merges. Merging is the operator's call (the two verified PRs on the bottle fork were merged by hand).
 - A per-run budget cap: `--budget-usd` (default $20) stops new Tirion calls once the run's recorded spend reaches it. A new run starts its count from zero.
 
 Tests: `npm test` (`node --test`, no network, no Tirion).
