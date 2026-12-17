@@ -16,6 +16,20 @@ Five steps, checkpointed after every one: scout → test → fix → verify → 
 - **Verify.** A deterministic verifier re-runs everything in fresh checkouts and writes an evidence receipt. No LLM is involved.
 - **PR.** Only if the receipt verdict is `pass`, Omega pushes the branch and opens a PR on the fork. Otherwise the finding is withheld with a stored reason.
 
+## Who does what
+
+Vigil has five roles. Only Tirion is a model agent. Omega runs every other role as a deterministic step. Roles never talk to each other directly: each one reads the ledger and the git branch left by the one before, and writes its result as one atomic checkpoint.
+
+| Role | Done by | Takes | Hands on |
+| --- | --- | --- | --- |
+| Scout | Omega step (code) | Open Sonar issues and the ledger | One `scouted` finding, recorded before any work starts |
+| Tester | Tirion, test mode | The finding and a fresh worktree | A committed test that fails as an assertion (`test_written`) |
+| Fixer | Tirion, fix mode, resumed from the test session | The failing test | A committed fix that passes it (`fix_ok`) |
+| Verifier | Omega step (code, no LLM) | Base sha and patch sha | An evidence receipt: `verified`, or `withheld` with a reason |
+| Opener | Omega step (`gh`) | A receipt whose verdict is `pass` | A pull request on the fork (`pr_opened`) |
+
+The hand-offs are enforced, not just conventional. The ledger rejects any state move except forward. The opener refuses to run without a passing receipt. Tirion has no credentials and no network, and a path guard reverts any file it touches outside the allowed globs. SonarQube is read twice: by the scout to find work, and by the verifier to confirm the fix on the exact patch sha.
+
 ## The morning report
 
 Each run writes `runs/<timestamp>/report.md`. It leads with **bugs you would have shipped**. For each verified finding it shows:
@@ -105,6 +119,8 @@ The pipeline checkpoints after every step. The ledger is written atomically (tem
 To rehearse this, set `VIGIL_CRASH_AT=<point>` and Vigil sends itself `SIGKILL` at that point. The points are `scouted`, `worktree_created`, `tirion_test_started`, `test_committed`, `fix_committed`, `ledger_midwrite`, `suite_started`, `patch_pushed`, `pr_created` and `checkpoint_saved`.
 
 `tools/rehearse-recovery.sh <target> [crash-point ...]` runs each point against its own finding, restarts with `resume`, and checks the invariants. These are no git lockfiles, no orphan Tirion or pytest processes, valid JSONL events with a `resume` event, and the PR cap respected. The rehearsal needs a target whose Sonar project still has several eligible findings.
+
+To run the pull-the-plug test yourself, with or without accounts, see [docs/JUDGES.md](docs/JUDGES.md).
 
 ## Evidence
 

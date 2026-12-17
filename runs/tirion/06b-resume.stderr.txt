@@ -1,0 +1,5 @@
+tirion: session sess_d29d79fd4ff02e04
+tirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session
+tirion: failed after 16s · no tool calls · claude-sonnet-5-5 · 189,509 input and 233 output tokens · $0.16 · session sess_d29d79fd4ff02e04
+error: provider stream failed: Claude Code stopped before it answered · try again; try again
+  next: retry it in the session with `tirion --resume sess_d29d79fd4ff02e04`

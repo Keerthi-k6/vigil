@@ -110,6 +110,112 @@ test('empty runs say so, entries without a passing receipt are not claimed, and 
   assert.match(renderReport({ ...input, entries: [entry('N', 'verified', { line: null })], receipts: new Map([['N', receipt('N', { failingOutput: ' ' })]]) }), /### python:S930 in `src\/a\.py`[\s\S]*\(no output\)/);
 });
 
+test('the one-line summary sits under the title and counts findings with correct plurals', () => {
+  const line = (md: string): string => md.split('\n')[2] as string;
+  const base = { runId: 'r3', receipts: new Map<string, Receipt>(), events: [] };
+  const zero = renderReport({ ...base, entries: [], run });
+  assert.equal(zero.split('\n')[1], '');
+  assert.equal(line(zero), 'Tonight in one line: 0 findings examined, 0 verified, 0 withheld or failed, $1.50 spent.');
+  assert.ok(zero.indexOf('Tonight in one line:') < zero.indexOf('## Bugs you would have shipped'));
+  assert.equal(line(renderReport({ ...base, entries: [entry('A', 'verified')], run })), 'Tonight in one line: 1 finding examined, 1 verified, 0 withheld or failed, $1.50 spent.');
+  assert.equal(line(renderReport({ ...base, entries: [entry('A', 'withheld')], run: { ...run, spentUsd: 0 } })), 'Tonight in one line: 1 finding examined, 0 verified, 1 withheld or failed, $0.00 spent.');
+  const many = renderReport({
+    ...base,
+    entries: [entry('A', 'verified'), entry('B', 'pr_opened'), entry('C', 'withheld'), entry('D', 'failed'), entry('E', 'skipped'), entry('F', 'candidate')],
+    run: { ...run, spentUsd: 12.345 },
+  });
+  assert.equal(line(many), 'Tonight in one line: 6 findings examined, 2 verified, 3 withheld or failed, $12.35 spent.');
+});
+
+test('what went wrong lists problem events in order, after withheld items and before spend', () => {
+  const md = renderReport({
+    runId: 'r4',
+    entries: [entry('W', 'withheld', { withheld: { reason: 'regression', step: 'verify' } })],
+    run,
+    receipts: new Map(),
+    events: [
+      { type: 'step.finished', step: 'fix', ms: 1 },
+      { type: 'step.error', step: 'fix', issueKey: 'K1', error: 'spawn failed' },
+      { type: 'sonar.check_error', issueKey: 'K2', name: 'Error', message: 'HTTP 500' },
+      { type: 'guard.violation', issueKey: 'K3', step: 'test', paths: ['a.ts', 'b.ts'] },
+      { type: 'test.sanity_failed', issueKey: 'K4', attempt: 1, excerpt: 'no failure seen' },
+      { type: 'step.fatal', step: 'scout', error: 'auth rejected' },
+      { type: 'pr.error', issueKey: 'K5', error: 'HttpError' },
+      { type: 'report.error', error: 'disk full' },
+      { type: 'run.aborted', error: 'boom' },
+      { type: 'cap.reached', cap: 'budget', skipped: ['X'] },
+      { type: 'cap.max_prs', issueKey: 'K6' },
+      { type: 'cap.budget', issueKey: 'K7', spentUsd: 20 },
+      { type: 'step.error', step: 7, issueKey: null },
+      { type: 'constructor' },
+      { type: 7 },
+    ],
+  });
+  const section = md.slice(md.indexOf('## What went wrong'), md.indexOf('## Spend and timings'));
+  assert.ok(md.indexOf('## Withheld items') < md.indexOf('## What went wrong'));
+  assert.ok(md.indexOf('## What went wrong') < md.indexOf('## Spend and timings'));
+  assert.equal(
+    section,
+    [
+      '## What went wrong',
+      '',
+      '- A step errored in fix for K1: spawn failed',
+      '- A Sonar check errored for K2: HTTP 500',
+      '- Edits outside the allowed paths were reverted in test for K3: a.ts, b.ts',
+      '- A new test failed its sanity check for K4: no failure seen',
+      '- A step failed fatally in scout: auth rejected',
+      '- Opening a pull request failed for K5: HttpError',
+      '- Writing the report errored: disk full',
+      '- The run was aborted: boom',
+      '- A run cap was reached: budget',
+      '- The pull request cap was reached for K6.',
+      '- The budget cap was reached for K7.',
+      '- A step errored.',
+      '',
+      '',
+    ].join('\n'),
+  );
+  assert.doesNotMatch(section, /regression|\bW\b/, 'withheld findings are not repeated');
+});
+
+test('what went wrong says so when the log recorded nothing', () => {
+  const input = { runId: 'r5', entries: [], run, receipts: new Map<string, Receipt>() };
+  const quiet = 'What went wrong\n\nNothing went wrong that the log recorded.\n\n## Spend and timings';
+  assert.ok(renderReport({ ...input, events: [] }).includes(quiet));
+  assert.ok(renderReport({ ...input, events: [{ type: 'step.finished', step: 'fix', ms: 1 }, { type: 'resume' }] }).includes(quiet));
+});
+
+test('what went wrong cuts long messages at 160 characters and collapses newlines', () => {
+  const md = renderReport({
+    runId: 'r6',
+    entries: [],
+    run,
+    receipts: new Map(),
+    events: [
+      { type: 'sonar.check_error', issueKey: 'L', message: 'x'.repeat(300) },
+      { type: 'step.error', step: 'fix', error: 'first line\n\n  second\r\n\tthird   fourth\n' },
+      { type: 'run.aborted', error: 'y'.repeat(160) },
+      { type: 'pr.error', error: ' \n ' },
+    ],
+  });
+  assert.ok(md.includes(`- A Sonar check errored for L: ${'x'.repeat(160)}\n`));
+  assert.ok(!md.includes('x'.repeat(161)));
+  assert.ok(md.includes('- A step errored in fix: first line second third fourth\n'));
+  assert.ok(md.includes(`- The run was aborted: ${'y'.repeat(160)}\n`));
+  assert.ok(md.includes('- Opening a pull request failed.\n'));
+});
+
+test('a secret in a problem event is still refused when the report is written', () => {
+  const cwd = join(root, 'ws3');
+  const runDir = join(cwd, 'runs', 'r1');
+  mkdirSync(runDir, { recursive: true });
+  writeFileSync(join(runDir, 'events.jsonl'), `${JSON.stringify({ type: 'step.error', step: 'fix', issueKey: 'K', error: 'leaked tok-9f8e7d6c5b4a' })}\n`);
+  assert.throws(() => writeReport({ runDir, cwd, runId: 'r1', entries: [], run, secrets: ['tok-9f8e7d6c5b4a'] }), /refusing to write/);
+  assert.equal(existsSync(join(runDir, 'report.md')), false);
+  const path = writeReport({ runDir, cwd, runId: 'r1', entries: [], run, secrets: [] });
+  assert.match(readFileSync(path, 'utf8'), /- A step errored in fix for K: leaked tok-9f8e7d6c5b4a/);
+});
+
 test('readEvents skips torn lines and a missing file', () => {
   const file = join(root, 'e.jsonl');
   writeFileSync(file, '{"type":"a"}\n\n{"type":"b"\n{"type":"c"}\n');

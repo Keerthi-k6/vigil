@@ -88,6 +88,60 @@ function spend(input: ReportInput): string[] {
   return [...out, ''];
 }
 
+const SUMMARY_PREFIX = 'Tonight in one line:';
+const MAX_DETAIL_CHARS = 160;
+
+function summary(entries: readonly LedgerEntry[], run: Readonly<RunCounters>): string {
+  const verified = entries.filter((e) => e.state === 'verified' || e.state === 'pr_opened').length;
+  const lost = entries.filter((e) => e.state === 'withheld' || e.state === 'failed' || e.state === 'skipped').length;
+  const examined = `${entries.length} finding${entries.length === 1 ? '' : 's'} examined`;
+  return `${SUMMARY_PREFIX} ${examined}, ${verified} verified, ${lost} withheld or failed, $${run.spentUsd.toFixed(2)} spent.`;
+}
+
+/** Plain-language names for the events that record a problem. */
+const PROBLEM_LABELS: ReadonlyMap<string, string> = new Map([
+  ['step.error', 'A step errored'],
+  ['step.fatal', 'A step failed fatally'],
+  ['sonar.check_error', 'A Sonar check errored'],
+  ['guard.violation', 'Edits outside the allowed paths were reverted'],
+  ['test.sanity_failed', 'A new test failed its sanity check'],
+  ['pr.error', 'Opening a pull request failed'],
+  ['report.error', 'Writing the report errored'],
+  ['run.aborted', 'The run was aborted'],
+  ['cap.reached', 'A run cap was reached'],
+  ['cap.max_prs', 'The pull request cap was reached'],
+  ['cap.budget', 'The budget cap was reached'],
+]);
+
+/** One line, at most 160 characters. */
+function oneLine(text: string): string {
+  return text.replace(/\s+/g, ' ').trim().slice(0, MAX_DETAIL_CHARS);
+}
+
+/** The event's message or reason: the first of `message`, `reason`, `error`, `excerpt`, `cap`, then the guarded `paths`. */
+function detailOf(ev: ReportEvent): string {
+  for (const field of ['message', 'reason', 'error', 'excerpt', 'cap']) {
+    const v = ev[field];
+    if (typeof v === 'string' && oneLine(v) !== '') return oneLine(v);
+  }
+  if (Array.isArray(ev.paths)) return oneLine(ev.paths.filter((p) => typeof p === 'string').join(', '));
+  return '';
+}
+
+function wentWrong(events: readonly ReportEvent[]): string[] {
+  const out = ['## What went wrong', ''];
+  const lines: string[] = [];
+  for (const ev of events) {
+    const label = typeof ev.type === 'string' ? PROBLEM_LABELS.get(ev.type) : undefined;
+    if (label === undefined) continue;
+    const step = typeof ev.step === 'string' && ev.step !== '' ? ` in ${ev.step}` : '';
+    const key = typeof ev.issueKey === 'string' && ev.issueKey !== '' ? ` for ${ev.issueKey}` : '';
+    const detail = detailOf(ev);
+    lines.push(`- ${label}${step}${key}${detail === '' ? '.' : `: ${detail}`}`);
+  }
+  return [...out, ...(lines.length > 0 ? lines : ['Nothing went wrong that the log recorded.']), ''];
+}
+
 /** Steps that started after each `resume` event, i.e. work redone or continued after a restart. */
 function retried(events: readonly ReportEvent[]): string[] {
   const out = ['## Steps retried after a restart', ''];
@@ -107,7 +161,17 @@ function retried(events: readonly ReportEvent[]): string[] {
 /** Pure: the same inputs always give the same markdown. */
 export function renderReport(input: ReportInput): string {
   const entries = [...input.entries].sort((a, b) => compareStrings(a.issueKey, b.issueKey));
-  return [`# Vigil morning report: ${input.runId}`, '', ...shipped(entries, input.receipts), ...withheld(entries), ...spend(input), ...retried(input.events)].join('\n');
+  return [
+    `# Vigil morning report: ${input.runId}`,
+    '',
+    summary(entries, input.run),
+    '',
+    ...shipped(entries, input.receipts),
+    ...withheld(entries),
+    ...wentWrong(input.events),
+    ...spend(input),
+    ...retried(input.events),
+  ].join('\n');
 }
 
 export function readEvents(file: string): ReportEvent[] {
