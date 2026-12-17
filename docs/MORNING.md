@@ -34,7 +34,7 @@
 ## Still to do before the deadline
 
 1. Let the qualifying run finish untouched (live now, started 05:00:38Z, ends about 11:00Z). Do not edit `runs/` or `.work/` while it runs. Progress: `runs/qualifying-live.log`.
-2. Record the deliberate kill-and-restart demo video separately. This is not done yet. The `kill -9` rehearsal itself is complete (all 10 crash points passed), and `tools/rehearse-recovery.sh` can be reused for the recording, but only after the qualifying run ends.
+2. Record the deliberate kill-and-restart demo video. The mechanics are done: `tools/demo-kill-restart.sh <target>` walks a finding, SIGKILLs the pipeline mid-flight, shows the clean post-kill state, and resumes to `verified` with no duplicated PR. A transcript already exists (`runs/demo-kill-restart.log`); recording the terminal while you run it gives you the video. Run it while the qualifying run holds or after it ends — it uses `bottle-cand`, which is configured `openPr: false`, so it never touches the fork. The full rehearsal script is `tools/rehearse-recovery.sh`.
 3. Submit the entry: demo video, feedback form, and X and LinkedIn posts. These need your accounts.
 
 ## Where things are
