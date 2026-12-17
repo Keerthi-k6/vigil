@@ -9,8 +9,10 @@
   - No new suite failures.
   - Diff scope confined.
   - Sonar PR analysis tied to the patch sha shows the issue resolved with no new issues. The new-code coverage condition was waived and recorded.
-- PR: https://github.com/Keerthi-k6/bottle/pull/1
-- PR 2 covers the second S930 at line 3617. PR 3 on the same fork repeats PR 2's DieselServer fix from the rehearsal's duplicate Sonar project (a rehearsal artifact).
+- PRs merged into Keerthi-k6/bottle main: https://github.com/Keerthi-k6/bottle/pull/1 (FapwsServer, `bottle.py:3548`) and https://github.com/Keerthi-k6/bottle/pull/2 (DieselServer, `bottle.py:3617`), each keeping its separate test and fix commits.
+- The fork's main was rescanned after the merge: 0 open python:S930 findings (sha d312b79).
+- PR 3 (https://github.com/Keerthi-k6/bottle/pull/3) is closed as a duplicate of PR 2 — the rehearsal artifact on the duplicate cand-bottle Sonar project, reason on the PR.
+- The bottle suite passes on merged main: 365 tests (363 upstream plus the 2 vigil regression tests).
 - The `kill -9` rehearsal passed all 10 crash points (details in `PROGRESS.md`).
 - Matrix findings are false positives. A live matrix round produced a speculative fix; its PR (Keerthi-k6/matrix#1) was closed with the reason, and matrix was dropped from the targets. The lesson is in `PROGRESS.md`.
 - The qualifying run is LIVE right now: started 2026-12-17T05:00:38Z via `tools/qualifying-run.sh` (target libtmux), ending about 11:00Z. Its first two libtmux findings were withheld by the agent as false positives. See `PROGRESS.md`.

@@ -27,11 +27,12 @@ Target length: 4 to 5 minutes. Seven shots. Every command and file below exists 
 - Viewer sees: `verdict: pass` and five checks (`testFailsOnBase`, `testPassesOnPatch`, `suiteNoNewFailures`, `diffScope`, `sonar`). Point at `analysisRevision` equal to `patchSha` (`bd267ee`), `issueResolved: true`, `newIssues: 0`, and `waivedGateConditions: ["new_coverage"]`.
 - Say: "No model judges this. Code checks it, and the Sonar analysis is tied to the exact patch sha. The one waived condition is coverage, and the receipt says so."
 
-## 4. The PR on the fork (about 25 seconds)
+## 4. The PR on the fork, merged (about 30 seconds)
 
-- Show: https://github.com/Keerthi-k6/bottle/pull/1, then the Commits tab, then Files changed.
-- Viewer sees: title "[AI] Fix python:S930 in bottle.py", two commits (a `test:` commit, then a `fix:` commit), an evidence body with five checks and an `ai-generated-with` trailer.
-- Say: "The test and the fix are separate commits, so a reviewer can run the test against the old code themselves. The [AI] prefix is what bottle's contribution rules ask for."
+- Show: https://github.com/Keerthi-k6/bottle/pull/1 (state: Merged), the Commits tab, then Files changed; then https://github.com/Keerthi-k6/bottle/pull/2 (also Merged).
+- Viewer sees: title "[AI] Fix python:S930 in bottle.py", two commits (a `test:` commit, then a `fix:` commit), an evidence body with five checks and an `ai-generated-with` trailer; both PRs merged into main with those commits preserved.
+- Say: "Both real fixes are merged on the fork, each keeping its test commit and fix commit. After the merge the fork's main was rescanned: zero open S930 findings. The Sonar issues Vigil found are the issues Vigil fixed."
+- Note: PR 3 (closed) is the rehearsal artifact — mention only if asked; the reason is on the PR.
 
 ## 5. Crash recovery, live (about 80 seconds on screen)
 
