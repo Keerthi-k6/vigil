@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { after, test } from 'node:test';
 import { SonarAuthError, SonarTimeoutError } from '../src/sonar.ts';
 import { commitAs } from '../src/git.ts';
@@ -169,7 +169,7 @@ test('scout reports no_candidate, honours caps, and skips attempted, taken and l
   }
 });
 
-test('scout skips a finding whose branch already exists in the local clone', async () => {
+test('scout skips a finding whose branch has commits, but not one left at base', async () => {
   const fx = fixture();
   const repo = join(fx.cwd, '.work', 'demo', '_repo');
   mkdirSync(join(fx.cwd, '.work', 'demo'), { recursive: true });
@@ -177,6 +177,15 @@ test('scout skips a finding whose branch already exists in the local clone', asy
   sh(repo, ['branch', 'vigil/demo/AXKEY1']);
   const h = makeHarness(fx);
   try {
+    // A leftover branch at the base commit is not work: the finding stays pickable.
+    assert.deepEqual(await scoutStep(h.deps), { status: 'ok', key: 'AXKEY1' });
+    h.runState.setCurrent(null);
+    h.ledger = h.ledger; // eslint-disable-line no-self-assign
+    h.ledger.withhold('AXKEY1', 'no_failing_test', 'test');
+    // Once worked on (commits), the branch means the finding is taken.
+    sh(repo, ['checkout', '-q', '-b', 'vigil/demo/AXKEY2']);
+    sh(repo, ['commit', '-q', '--allow-empty', '-m', 'work']);
+    sh(repo, ['checkout', '-q', 'origin/HEAD']);
     assert.deepEqual(await scoutStep(h.deps), { status: 'halted', reason: 'no_candidate' });
   } finally {
     h.close();
@@ -809,4 +818,27 @@ test('effectiveGateStatus waives only coverage conditions', async () => {
   assert.equal(effectiveGateStatus({ status: 'ERROR', failedConditions: ['new_coverage'] }), 'OK');
   assert.equal(effectiveGateStatus({ status: 'ERROR', failedConditions: ['new_coverage', 'new_security_rating'] }), 'ERROR');
   assert.equal(effectiveGateStatus({ status: 'ERROR', failedConditions: [] }), 'ERROR');
+});
+
+test('scout does not skip an issue whose leftover branch sits at base', async () => {
+  // Regression for the live-run pick surprise: a reset moved the ledger aside but left the
+  // local branch, and the scout treated the issue as taken. A branch at base is not work.
+  const { mkdtempSync } = await import('node:fs');
+  const { join } = await import('node:path');
+  const { runProcess } = await import('../src/procs.ts');
+  const { commitAs } = await import('../src/git.ts');
+  mkdirSync(resolve('.work'), { recursive: true });
+  const dir = join(mkdtempSync(join(resolve('.work'), 'scout-taken-')), '/');
+  await runProcess({ command: ['git', 'init', '-q', '-b', 'main', dir], cwd: dir, timeoutMs: 10_000 });
+  await runProcess({ command: ['git', '-C', dir, 'commit', '-q', '--allow-empty', '-m', 'init'], cwd: dir, timeoutMs: 10_000 });
+  const { branchHasCommits } = await import('../src/git.ts');
+  // At base: no commits between HEAD and main.
+  assert.equal(await branchHasCommits(dir, 'main', 'HEAD', runProcess), false);
+  await runProcess({ command: ['git', '-C', dir, 'commit', '-q', '--allow-empty', '-m', 'second'], cwd: dir, timeoutMs: 10_000 });
+  assert.equal(await branchHasCommits(dir, 'main', 'HEAD~1', runProcess), true);
+  assert.equal(await branchHasCommits(dir, 'main', 'HEAD', runProcess), false);
+  // A missing base ref cannot be answered; the safe side is taken.
+  assert.equal(await branchHasCommits(dir, 'main', 'origin/missing', runProcess), true);
+  const { rmSync } = await import('node:fs');
+  rmSync(dir, { recursive: true, force: true });
 });

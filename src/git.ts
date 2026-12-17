@@ -55,6 +55,19 @@ export async function revParse(cwd: string, ref: string, run: Run = runProcess):
   return (await git(cwd, ['rev-parse', '--verify', `${ref}^{commit}`], run)).trim();
 }
 
+/** True when `branch` exists and points anywhere other than `base` (a leftover at base is not work). */
+export async function branchHasCommits(cwd: string, branch: string, base: string, run: Run = runProcess): Promise<boolean> {
+  if (!(await branchExists(cwd, branch, run))) return false;
+  const result = await run({
+    command: ['git', 'rev-list', '--count', `${base}..${branch}`],
+    cwd,
+    env: gitEnv(),
+    timeoutMs: GIT_TIMEOUT_MS,
+  });
+  if (result.exitCode !== 0) return true; // cannot tell: treat as taken, the safe side
+  return Number(result.stdout.trim()) > 0;
+}
+
 export async function branchExists(cwd: string, branch: string, run: Run = runProcess): Promise<boolean> {
   const result = await run({
     command: ['git', 'show-ref', '--verify', '--quiet', `refs/heads/${branch}`],

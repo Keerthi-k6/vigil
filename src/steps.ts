@@ -7,6 +7,7 @@ import type { EventLog } from './events.ts';
 import {
   GitError,
   branchExists,
+  branchHasCommits,
   commitAs,
   diffNameStatus,
   diffNames,
@@ -265,8 +266,17 @@ export async function scoutStep(d: StepDeps): Promise<StepOutcome> {
     isAttempted: (k) => d.ledger.isAttempted(k),
     isTaken: async (i) => {
       const branch = entryFromIssue(i, d.target).branch;
-      if (existsSync(join(repo, '.git')) && (await branchExists(repo, branch, d.run))) return true;
-      return d.isTaken ? d.isTaken(branch) : false;
+      // A leftover local branch at the base commit is not work: the worktree step reuses it. Only a
+      // branch that actually has commits means someone already worked on this finding.
+      if (existsSync(join(repo, '.git')) && (await branchHasCommits(repo, branch, `origin/${d.target.baseBranch}`, d.run))) {
+        d.events.append('scout.skipped_taken', { issueKey: i.key, branch });
+        return true;
+      }
+      if (d.isTaken && (await d.isTaken(branch))) {
+        d.events.append('scout.skipped_taken', { issueKey: i.key, branch });
+        return true;
+      }
+      return false;
     },
   });
   if (!picked) return { status: 'halted', reason: 'no_candidate' };

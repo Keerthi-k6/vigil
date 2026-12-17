@@ -39,7 +39,8 @@ function problemsOf(raw: unknown): string[] {
 
 test('shipped libtmux target validates and matches the architecture doc', () => {
   const t = loadTarget(new URL('../targets/libtmux.json', import.meta.url).pathname);
-  assert.equal(t.baseBranch, 'master');
+  // The fork's default branch was renamed master -> main (Sonar PR analyses use base "main").
+  assert.equal(t.baseBranch, 'main');
   assert.equal(t.sonarProjectKey, 'keerthi-k6_libtmux');
   assert.deepEqual(t.limits, { testTimeoutSec: 300, tirionTimeoutSec: 900, maxFixRounds: 3 });
 });
