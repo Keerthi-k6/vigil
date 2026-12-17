@@ -37,6 +37,19 @@ export interface HistoryItem {
   note?: string;
 }
 
+/**
+ * Where the PR babysitter (`src/babysit.ts`) left a pull request. Data on the entry, not a state: the
+ * forward-only state machine is unchanged and entries without it stay valid.
+ */
+export interface BabysitRecord {
+  /** Repair rounds used so far, across nights. */
+  rounds: number;
+  lastObservedSha: string;
+  status: 'green' | 'pending' | 'repaired' | 'gave_up';
+  reason?: string;
+  updatedAt: string;
+}
+
 export interface LedgerEntry {
   issueKey: string;
   target: string;
@@ -58,6 +71,7 @@ export interface LedgerEntry {
   withheld?: { reason: string; step: string };
   failure?: { reason: string; step: string; fromState: ProgressState };
   skipReason?: string;
+  babysit?: BabysitRecord;
   attempts: number;
   history: HistoryItem[];
 }

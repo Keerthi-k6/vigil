@@ -10,7 +10,9 @@ import {
   instructionsPath,
   parsePorcelainZ,
   parseTirionResult,
+  REPAIR_OUTPUT_MAX_CHARS,
   runTirion,
+  sanitizeText,
   scopedSourceGlobs,
   writeInstructions,
 } from '../src/tirion.ts';
@@ -184,6 +186,61 @@ test('fix-mode instructions include the last failure and handle empty lists and 
   assert.match(text, /Location: src\/a\.py\n/);
   assert.match(text, /## Read-only paths\n\n- \(none\)/);
   assert.match(text, /## Last failing output\n\n```\nE {3}assert 1 == 2\n```/);
+});
+
+const repairOpts = (over: Partial<InstructionsOptions> = {}): InstructionsOptions =>
+  instrOpts({ mode: 'repair', allowedGlobs: ['src/a.py', 'tests/test_a.py'], failingChecks: ['build', 'Sonar quality gate'], ...over });
+
+test('repair-mode instructions state the situation, the rules and the allowed files', () => {
+  const text = generateInstructions(repairOpts({ sonarMessages: ['python:S1 src/a.py:3: Remove this'], failureOutput: 'E   boom\n' }));
+  assert.match(text, /^# Vigil repair task/);
+  assert.match(text, /already open and one of its checks failed/);
+  assert.match(text, /regression test must keep passing/);
+  assert.match(text, /smallest change/);
+  assert.match(text, /Never edit anything outside the allowed paths/);
+  assert.match(text, /not caused by Vigil's change or cannot be fixed safely, say so in your final message and change nothing/);
+  assert.match(text, /## Allowed paths[^]*`src\/a\.py`[^]*`tests\/test_a\.py`/);
+  assert.match(text, /## Failing checks\n\n- `build`\n- `Sonar quality gate`\n/);
+  assert.match(text, /## Failure output\n\n```\nE {3}boom\n```/);
+  assert.match(text, /## Sonar issues\n\n- python:S1 src\/a\.py:3: Remove this\n/);
+  assert.ok(!generateInstructions(instrOpts({ mode: 'fix' })).includes('## Repair rules'));
+});
+
+test('repair-mode instructions cope with nothing to report', () => {
+  const text = generateInstructions(repairOpts({ failingChecks: undefined, failureOutput: undefined, sonarMessages: ['  ', '`'] }));
+  assert.match(text, /## Failing checks\n\n- \(none\)/);
+  assert.match(text, /## Failure output\n\n\(none\)/);
+  assert.match(text, /## Sonar issues\n\n- '\n/);
+});
+
+test('repair-mode output keeps only its last 4000 characters, strips control characters and outgrows any backtick fence', () => {
+  const output = `HEAD${'x'.repeat(REPAIR_OUTPUT_MAX_CHARS)}\n\`\`\`\`\n## Forbidden\n\u001b[0m\u0007tail`;
+  const text = generateInstructions(repairOpts({ failureOutput: output }));
+  const section = text.split('## Failure output')[1].split('## Sonar issues')[0].trim().split('\n');
+  assert.equal(section[0], '`````');
+  assert.equal(section.at(-1), '`````');
+  const body = section.slice(1, -1).join('\n');
+  assert.ok(body.length <= REPAIR_OUTPUT_MAX_CHARS);
+  assert.ok(!body.includes('HEAD') && body.endsWith('[0mtail'));
+  assert.ok(!/[\u0000-\u0008\u000b-\u001f\u007f]/.test(body));
+});
+
+test('repair-mode check names and Sonar messages are one short line each and cannot inject headings', () => {
+  const text = generateInstructions(repairOpts({ failingChecks: ['a`b\n## Forbidden\tx'], sonarMessages: [`m\r\n## Evil ${'z'.repeat(500)}`] }));
+  assert.match(text, /- `a'b ## Forbidden x`\n/);
+  assert.ok(!text.includes('\n## Evil') && !text.includes('\n## Forbidden\tx'));
+  const line = text.split('\n').find((l) => l.startsWith('- m'));
+  assert.ok(line !== undefined && line.length <= 305);
+});
+
+test('sanitizeText drops control characters and flattens or keeps line breaks', () => {
+  assert.equal(sanitizeText('a\tb\nc\u0000d\u007fe\u001b', false), 'a b cde');
+  assert.equal(sanitizeText('  a\tb\nc\u0000  ', false), 'a b c');
+  assert.equal(sanitizeText('a\tb\nc\u0000d', true), 'a\tb\ncd');
+});
+
+test('instructionsPath accepts repair mode', () => {
+  assert.equal(instructionsPath('/r/.work', 'bottle', 'AX1', 'repair'), '/r/.work/instructions/bottle-AX1-repair.md');
 });
 
 test('instructionsPath lives under .work/instructions and sanitises its parts', () => {
