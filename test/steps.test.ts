@@ -829,11 +829,13 @@ test('scout does not skip an issue whose leftover branch sits at base', async ()
   mkdirSync(resolve('.work'), { recursive: true });
   const dir = join(mkdtempSync(join(resolve('.work'), 'scout-taken-')), '/');
   await runProcess({ command: ['git', 'init', '-q', '-b', 'main', dir], cwd: dir, timeoutMs: 10_000 });
-  await runProcess({ command: ['git', '-C', dir, 'commit', '-q', '--allow-empty', '-m', 'init'], cwd: dir, timeoutMs: 10_000 });
+  // CI runners have no global git identity; set it inline like the fixture helper does.
+  const who = ['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid'];
+  await runProcess({ command: ['git', ...who, '-C', dir, 'commit', '-q', '--allow-empty', '-m', 'init'], cwd: dir, timeoutMs: 10_000 });
   const { branchHasCommits } = await import('../src/git.ts');
   // At base: no commits between HEAD and main.
   assert.equal(await branchHasCommits(dir, 'main', 'HEAD', runProcess), false);
-  await runProcess({ command: ['git', '-C', dir, 'commit', '-q', '--allow-empty', '-m', 'second'], cwd: dir, timeoutMs: 10_000 });
+  await runProcess({ command: ['git', ...who, '-C', dir, 'commit', '-q', '--allow-empty', '-m', 'second'], cwd: dir, timeoutMs: 10_000 });
   assert.equal(await branchHasCommits(dir, 'main', 'HEAD~1', runProcess), true);
   assert.equal(await branchHasCommits(dir, 'main', 'HEAD', runProcess), false);
   // A missing base ref cannot be answered; the safe side is taken.
