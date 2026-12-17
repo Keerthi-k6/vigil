@@ -309,8 +309,13 @@ export async function openSession(o: WorkflowOptions, runId: string, once = fals
       estimatedTirionCostUsd: o.estimatedTirionCostUsd ?? 0.5,
       sonarDeadlineMs: o.sonarDeadlineMs ?? 600_000,
       isTaken: o.isTaken,
-      // Without an explicit hook, a GitHub fork gets the real opener; any other clone URL stops at `verified`.
-      openPr: o.openPr ?? (forkRepoFromUrl(o.target.cloneUrl) ? createPrOpener({ target: o.target, cwd: o.cwd, run: baseRun, env: o.env }) : undefined),
+      // Without an explicit hook, a GitHub fork gets the real opener; any other clone URL stops at
+      // `verified`, as does a target configured with "openPr": false (rehearsal and demo targets).
+      openPr:
+        o.openPr ??
+        (o.target.openPr === false || !forkRepoFromUrl(o.target.cloneUrl)
+          ? undefined
+          : createPrOpener({ target: o.target, cwd: o.cwd, run: baseRun, env: o.env })),
     };
 
     const cap = ledger.capsReached();

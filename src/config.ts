@@ -34,6 +34,8 @@ export interface Target {
   classification: Classification;
   /** Sonar rule keys worth fixing; when absent the default allowlist in `rules.ts` applies. */
   ruleAllowlist?: string[];
+  /** False means the pipeline stops at `verified` (no push, no PR): rehearsal and demo targets. */
+  openPr?: boolean;
 }
 
 export interface Env {
@@ -208,6 +210,10 @@ export function validateTarget(raw: unknown): Target {
     } else {
       problems.push('ruleAllowlist must be a non-empty array of non-empty strings');
     }
+  }
+  if (raw.openPr !== undefined) {
+    if (typeof raw.openPr === 'boolean') target.openPr = raw.openPr;
+    else problems.push('openPr must be a boolean');
   }
   if (target.name && !/^[A-Za-z0-9._-]+$/.test(target.name)) {
     problems.push('name may only contain letters, digits, dot, underscore and dash');

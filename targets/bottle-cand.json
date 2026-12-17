@@ -41,5 +41,6 @@
   },
   "ruleAllowlist": [
     "python:S930"
-  ]
+  ],
+  "openPr": false
 }
