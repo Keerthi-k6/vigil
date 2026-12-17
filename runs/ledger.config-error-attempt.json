@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "run": {
+    "id": "2026-12-17T04-52-13Z",
+    "budgetUsd": 15,
+    "spentUsd": 1,
+    "prsOpened": 0,
+    "maxPrs": 2
+  },
+  "entries": {
+    "AaKAoQm8eYfQzW3YsBZ2": {
+      "issueKey": "AaKAoQm8eYfQzW3YsBZ2",
+      "target": "libtmux",
+      "rule": "python:S1763",
+      "file": "src/libtmux/session.py",
+      "line": 758,
+      "message": "Delete this unreachable code or refactor the code to make it reachable.",
+      "severity": "MAJOR",
+      "branch": "vigil/libtmux/AaKAoQm8eYfQzW3YsBZ2",
+      "worktree": ".work/libtmux/AaKAoQm8eYfQzW3YsBZ2",
+      "state": "withheld",
+      "attempts": 0,
+      "history": [
+        {
+          "state": "candidate",
+          "at": "2026-12-17T04:52:14.394Z"
+        },
+        {
+          "state": "scouted",
+          "at": "2026-12-17T04:52:14.404Z",
+          "note": "chosen"
+        },
+        {
+          "state": "worktree_ready",
+          "at": "2026-12-17T04:52:22.243Z"
+        },
+        {
+          "state": "withheld",
+          "at": "2026-12-17T04:52:50.215Z",
+          "note": "no_failing_test"
+        }
+      ],
+      "baseSha": "e15c1f6e175a7062ac2a93637bd9f5ceae4e780d",
+      "tirion": {
+        "sessionId": "sess_ffb69ad8a77135cd",
+        "rounds": 0,
+        "costUsd": 1
+      },
+      "withheld": {
+        "reason": "no_failing_test",
+        "step": "test"
+      }
+    }
+  }
+}

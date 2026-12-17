@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "runId": "2026-12-17T03-48-15Z",
+  "target": "bottle",
+  "startedAt": "2026-12-17T03:48:15.337Z",
+  "once": true,
+  "status": "done",
+  "current": null,
+  "pids": [],
+  "resumes": 0
+}

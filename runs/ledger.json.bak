@@ -1,53 +1,86 @@
 {
   "version": 1,
   "run": {
-    "id": "2026-12-16T22-17-00Z",
-    "budgetUsd": 8,
-    "spentUsd": 1,
+    "id": "2026-12-17T05-00-39Z",
+    "budgetUsd": 15,
+    "spentUsd": 2,
     "prsOpened": 0,
-    "maxPrs": 1
+    "maxPrs": 2
   },
   "entries": {
-    "AaKArURfvAlXqgBRLgUn": {
-      "issueKey": "AaKArURfvAlXqgBRLgUn",
-      "target": "bottle",
-      "rule": "python:S930",
-      "file": "bottle.py",
-      "line": 3548,
-      "message": "Add 1 missing arguments; 'depr' expects at least 4 positional arguments.",
-      "severity": "BLOCKER",
-      "branch": "vigil/bottle/AaKArURfvAlXqgBRLgUn",
-      "worktree": ".work/bottle/AaKArURfvAlXqgBRLgUn",
-      "state": "worktree_ready",
-      "attempts": 1,
+    "AaKAoQlReYfQzW3YsBZ1": {
+      "issueKey": "AaKAoQlReYfQzW3YsBZ1",
+      "target": "libtmux",
+      "rule": "python:S5443",
+      "file": "src/libtmux/_internal/env.py",
+      "line": 54,
+      "message": "Make sure publicly writable directories are used safely here.",
+      "severity": "CRITICAL",
+      "branch": "vigil/libtmux/AaKAoQlReYfQzW3YsBZ1",
+      "worktree": ".work/libtmux/AaKAoQlReYfQzW3YsBZ1",
+      "state": "withheld",
+      "attempts": 0,
       "history": [
         {
           "state": "candidate",
-          "at": "2026-12-16T22:10:15.951Z"
+          "at": "2026-12-17T05:00:40.337Z"
         },
         {
           "state": "scouted",
-          "at": "2026-12-16T22:10:15.962Z",
+          "at": "2026-12-17T05:00:40.348Z",
           "note": "chosen"
         },
         {
-          "state": "failed",
-          "at": "2026-12-16T22:15:16.027Z",
-          "note": "GitError: git clone --quiet https://github.com/Keerthi-k6/bottle.git /Users/konkimk/oss/vigil/.work/bottle/_repo failed (exit null): fetch-pack: unexpected disconnect while reading sideband packet"
+          "state": "worktree_ready",
+          "at": "2026-12-17T05:00:41.278Z"
+        },
+        {
+          "state": "withheld",
+          "at": "2026-12-17T05:01:02.984Z",
+          "note": "no_failing_test"
+        }
+      ],
+      "baseSha": "e15c1f6e175a7062ac2a93637bd9f5ceae4e780d",
+      "tirion": {
+        "sessionId": "sess_160dca997889555f",
+        "rounds": 0,
+        "costUsd": 1
+      },
+      "withheld": {
+        "reason": "no_failing_test",
+        "step": "test"
+      }
+    },
+    "AaKAoQm8eYfQzW3YsBZ2": {
+      "issueKey": "AaKAoQm8eYfQzW3YsBZ2",
+      "target": "libtmux",
+      "rule": "python:S1763",
+      "file": "src/libtmux/session.py",
+      "line": 758,
+      "message": "Delete this unreachable code or refactor the code to make it reachable.",
+      "severity": "MAJOR",
+      "branch": "vigil/libtmux/AaKAoQm8eYfQzW3YsBZ2",
+      "worktree": ".work/libtmux/AaKAoQm8eYfQzW3YsBZ2",
+      "state": "worktree_ready",
+      "attempts": 0,
+      "history": [
+        {
+          "state": "candidate",
+          "at": "2026-12-17T05:01:03.789Z"
         },
         {
           "state": "scouted",
-          "at": "2026-12-16T22:17:00.959Z",
-          "note": "retry after GitError: git clone --quiet https://github.com/Keerthi-k6/bottle.git /Users/konkimk/oss/vigil/.work/bottle/_repo failed (exit null): fetch-pack: unexpected disconnect while reading sideband packet"
+          "at": "2026-12-17T05:01:03.801Z",
+          "note": "chosen"
         },
         {
           "state": "worktree_ready",
-          "at": "2026-12-16T22:17:01.871Z"
+          "at": "2026-12-17T05:01:04.794Z"
         }
       ],
-      "baseSha": "4bf4816ab20852a333c72a535b8b8579b4043522",
+      "baseSha": "e15c1f6e175a7062ac2a93637bd9f5ceae4e780d",
       "tirion": {
-        "sessionId": "sess_78a4e72e720ccf0d",
+        "sessionId": "sess_fceb6e5db53b36d4",
         "rounds": 0,
         "costUsd": 1
       }

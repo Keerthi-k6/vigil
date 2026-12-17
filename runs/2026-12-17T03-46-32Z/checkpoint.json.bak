@@ -1,0 +1,445 @@
+{
+  "version": 1,
+  "workflowId": "vigil.pipeline",
+  "runId": "2026-12-17T03-46-32Z",
+  "savedAt": "2026-12-17T03:47:58.331Z",
+  "checkpoint": {
+    "id": "workflow_checkpoint_a0132db9-8263-4ebc-8c15-82b8f7dad2f7",
+    "phase": "after_superstep",
+    "superstep": 7,
+    "createdAt": "2026-12-17T03:47:58.330Z",
+    "completedNodeIds": [
+      "in",
+      "scout",
+      "worktree",
+      "test",
+      "fix",
+      "verify",
+      "pr",
+      "out"
+    ],
+    "scheduledNodeIds": [
+      "in",
+      "scout",
+      "worktree",
+      "test",
+      "fix",
+      "verify",
+      "pr",
+      "out"
+    ],
+    "matchedEdgeIds": [
+      "e_in",
+      "e_scout_worktree",
+      "e_worktree_test",
+      "e_test_fix",
+      "e_fix_verify",
+      "e_verify_pr",
+      "e_pr_out"
+    ],
+    "nextNodeIds": [],
+    "state": {
+      "input": {
+        "target": "bottle",
+        "runId": "2026-12-17T03-46-32Z"
+      },
+      "nodes": {
+        "in": {
+          "target": "bottle",
+          "runId": "2026-12-17T03-46-32Z"
+        },
+        "scout": {
+          "id": "tool_call_3ba872c4-da73-47d4-8435-6db9fb1abbbe",
+          "name": "vigil_scout",
+          "ok": true,
+          "content": {
+            "status": "ok",
+            "key": "AaKArURfvAlXqgBRLgUo"
+          },
+          "metadata": {
+            "durationMs": 1
+          }
+        },
+        "worktree": {
+          "id": "tool_call_8f4e5638-b01c-4595-9317-8d4f19947d5f",
+          "name": "vigil_worktree",
+          "ok": true,
+          "content": {
+            "status": "ok",
+            "key": "AaKArURfvAlXqgBRLgUo"
+          },
+          "metadata": {
+            "durationMs": 904
+          }
+        },
+        "test": {
+          "id": "tool_call_ea11120a-413b-44cf-9265-527907eafbb8",
+          "name": "vigil_test",
+          "ok": true,
+          "content": {
+            "status": "ok",
+            "key": "AaKArURfvAlXqgBRLgUo"
+          },
+          "metadata": {
+            "durationMs": 23761
+          }
+        },
+        "fix": {
+          "id": "tool_call_685e792b-17cc-48ad-97bc-ffeafc54e550",
+          "name": "vigil_fix",
+          "ok": true,
+          "content": {
+            "status": "ok",
+            "key": "AaKArURfvAlXqgBRLgUo"
+          },
+          "metadata": {
+            "durationMs": 14253
+          }
+        },
+        "verify": {
+          "id": "tool_call_4bdd74e4-45d2-4051-92cd-8db1ee1c03e1",
+          "name": "vigil_verify",
+          "ok": true,
+          "content": {
+            "status": "ok",
+            "key": "AaKArURfvAlXqgBRLgUo"
+          },
+          "metadata": {
+            "durationMs": 38340
+          }
+        },
+        "pr": {
+          "id": "tool_call_48cf1776-c134-4e67-92ff-1fcf52978868",
+          "name": "vigil_pr",
+          "ok": true,
+          "content": {
+            "status": "ok",
+            "key": "AaKArURfvAlXqgBRLgUo"
+          },
+          "metadata": {
+            "durationMs": 6366
+          }
+        },
+        "out": {
+          "id": "tool_call_48cf1776-c134-4e67-92ff-1fcf52978868",
+          "name": "vigil_pr",
+          "ok": true,
+          "content": {
+            "status": "ok",
+            "key": "AaKArURfvAlXqgBRLgUo"
+          },
+          "metadata": {
+            "durationMs": 6366
+          }
+        }
+      },
+      "steps": [
+        {
+          "nodeId": "in",
+          "kind": "input",
+          "status": "succeeded",
+          "superstep": 0,
+          "startedAt": "2026-12-17T03:46:32.346Z",
+          "endedAt": "2026-12-17T03:46:32.347Z",
+          "input": {
+            "target": "bottle",
+            "runId": "2026-12-17T03-46-32Z"
+          },
+          "output": {
+            "target": "bottle",
+            "runId": "2026-12-17T03-46-32Z"
+          }
+        },
+        {
+          "nodeId": "scout",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 1,
+          "startedAt": "2026-12-17T03:46:34.631Z",
+          "endedAt": "2026-12-17T03:46:34.635Z",
+          "input": {
+            "target": "bottle",
+            "runId": "2026-12-17T03-46-32Z"
+          },
+          "output": {
+            "id": "tool_call_3ba872c4-da73-47d4-8435-6db9fb1abbbe",
+            "name": "vigil_scout",
+            "ok": true,
+            "content": {
+              "status": "ok",
+              "key": "AaKArURfvAlXqgBRLgUo"
+            },
+            "metadata": {
+              "durationMs": 1
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_3ba872c4-da73-47d4-8435-6db9fb1abbbe",
+            "name": "vigil_scout",
+            "ok": true,
+            "content": {
+              "status": "ok",
+              "key": "AaKArURfvAlXqgBRLgUo"
+            },
+            "metadata": {
+              "durationMs": 1
+            }
+          }
+        },
+        {
+          "nodeId": "worktree",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 2,
+          "startedAt": "2026-12-17T03:46:34.646Z",
+          "endedAt": "2026-12-17T03:46:35.551Z",
+          "input": {
+            "id": "tool_call_3ba872c4-da73-47d4-8435-6db9fb1abbbe",
+            "name": "vigil_scout",
+            "ok": true,
+            "content": {
+              "status": "ok",
+              "key": "AaKArURfvAlXqgBRLgUo"
+            },
+            "metadata": {
+              "durationMs": 1
+            }
+          },
+          "output": {
+            "id": "tool_call_8f4e5638-b01c-4595-9317-8d4f19947d5f",
+            "name": "vigil_worktree",
+            "ok": true,
+            "content": {
+              "status": "ok",
+              "key": "AaKArURfvAlXqgBRLgUo"
+            },
+            "metadata": {
+              "durationMs": 904
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_8f4e5638-b01c-4595-9317-8d4f19947d5f",
+            "name": "vigil_worktree",
+            "ok": true,
+            "content": {
+              "status": "ok",
+              "key": "AaKArURfvAlXqgBRLgUo"
+            },
+            "metadata": {
+              "durationMs": 904
+            }
+          }
+        },
+        {
+          "nodeId": "test",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 3,
+          "startedAt": "2026-12-17T03:46:35.561Z",
+          "endedAt": "2026-12-17T03:46:59.322Z",
+          "input": {
+            "id": "tool_call_8f4e5638-b01c-4595-9317-8d4f19947d5f",
+            "name": "vigil_worktree",
+            "ok": true,
+            "content": {
+              "status": "ok",
+              "key": "AaKArURfvAlXqgBRLgUo"
+            },
+            "metadata": {
+              "durationMs": 904
+            }
+          },
+          "output": {
+            "id": "tool_call_ea11120a-413b-44cf-9265-527907eafbb8",
+            "name": "vigil_test",
+            "ok": true,
+            "content": {
+              "status": "ok",
+              "key": "AaKArURfvAlXqgBRLgUo"
+            },
+            "metadata": {
+              "durationMs": 23761
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_ea11120a-413b-44cf-9265-527907eafbb8",
+            "name": "vigil_test",
+            "ok": true,
+            "content": {
+              "status": "ok",
+              "key": "AaKArURfvAlXqgBRLgUo"
+            },
+            "metadata": {
+              "durationMs": 23761
+            }
+          }
+        },
+        {
+          "nodeId": "fix",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 4,
+          "startedAt": "2026-12-17T03:46:59.332Z",
+          "endedAt": "2026-12-17T03:47:13.585Z",
+          "input": {
+            "id": "tool_call_ea11120a-413b-44cf-9265-527907eafbb8",
+            "name": "vigil_test",
+            "ok": true,
+            "content": {
+              "status": "ok",
+              "key": "AaKArURfvAlXqgBRLgUo"
+            },
+            "metadata": {
+              "durationMs": 23761
+            }
+          },
+          "output": {
+            "id": "tool_call_685e792b-17cc-48ad-97bc-ffeafc54e550",
+            "name": "vigil_fix",
+            "ok": true,
+            "content": {
+              "status": "ok",
+              "key": "AaKArURfvAlXqgBRLgUo"
+            },
+            "metadata": {
+              "durationMs": 14253
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_685e792b-17cc-48ad-97bc-ffeafc54e550",
+            "name": "vigil_fix",
+            "ok": true,
+            "content": {
+              "status": "ok",
+              "key": "AaKArURfvAlXqgBRLgUo"
+            },
+            "metadata": {
+              "durationMs": 14253
+            }
+          }
+        },
+        {
+          "nodeId": "verify",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 5,
+          "startedAt": "2026-12-17T03:47:13.595Z",
+          "endedAt": "2026-12-17T03:47:51.936Z",
+          "input": {
+            "id": "tool_call_685e792b-17cc-48ad-97bc-ffeafc54e550",
+            "name": "vigil_fix",
+            "ok": true,
+            "content": {
+              "status": "ok",
+              "key": "AaKArURfvAlXqgBRLgUo"
+            },
+            "metadata": {
+              "durationMs": 14253
+            }
+          },
+          "output": {
+            "id": "tool_call_4bdd74e4-45d2-4051-92cd-8db1ee1c03e1",
+            "name": "vigil_verify",
+            "ok": true,
+            "content": {
+              "status": "ok",
+              "key": "AaKArURfvAlXqgBRLgUo"
+            },
+            "metadata": {
+              "durationMs": 38340
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_4bdd74e4-45d2-4051-92cd-8db1ee1c03e1",
+            "name": "vigil_verify",
+            "ok": true,
+            "content": {
+              "status": "ok",
+              "key": "AaKArURfvAlXqgBRLgUo"
+            },
+            "metadata": {
+              "durationMs": 38340
+            }
+          }
+        },
+        {
+          "nodeId": "pr",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 6,
+          "startedAt": "2026-12-17T03:47:51.947Z",
+          "endedAt": "2026-12-17T03:47:58.313Z",
+          "input": {
+            "id": "tool_call_4bdd74e4-45d2-4051-92cd-8db1ee1c03e1",
+            "name": "vigil_verify",
+            "ok": true,
+            "content": {
+              "status": "ok",
+              "key": "AaKArURfvAlXqgBRLgUo"
+            },
+            "metadata": {
+              "durationMs": 38340
+            }
+          },
+          "output": {
+            "id": "tool_call_48cf1776-c134-4e67-92ff-1fcf52978868",
+            "name": "vigil_pr",
+            "ok": true,
+            "content": {
+              "status": "ok",
+              "key": "AaKArURfvAlXqgBRLgUo"
+            },
+            "metadata": {
+              "durationMs": 6366
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_48cf1776-c134-4e67-92ff-1fcf52978868",
+            "name": "vigil_pr",
+            "ok": true,
+            "content": {
+              "status": "ok",
+              "key": "AaKArURfvAlXqgBRLgUo"
+            },
+            "metadata": {
+              "durationMs": 6366
+            }
+          }
+        },
+        {
+          "nodeId": "out",
+          "kind": "output",
+          "status": "succeeded",
+          "superstep": 7,
+          "startedAt": "2026-12-17T03:47:58.328Z",
+          "endedAt": "2026-12-17T03:47:58.330Z",
+          "input": {
+            "id": "tool_call_48cf1776-c134-4e67-92ff-1fcf52978868",
+            "name": "vigil_pr",
+            "ok": true,
+            "content": {
+              "status": "ok",
+              "key": "AaKArURfvAlXqgBRLgUo"
+            },
+            "metadata": {
+              "durationMs": 6366
+            }
+          },
+          "output": {
+            "id": "tool_call_48cf1776-c134-4e67-92ff-1fcf52978868",
+            "name": "vigil_pr",
+            "ok": true,
+            "content": {
+              "status": "ok",
+              "key": "AaKArURfvAlXqgBRLgUo"
+            },
+            "metadata": {
+              "durationMs": 6366
+            }
+          }
+        }
+      ]
+    },
+    "graphFingerprint": "99aedfa6db019d6775af71d37b03be294108cc71188624c8727356943de8b9a6"
+  }
+}
