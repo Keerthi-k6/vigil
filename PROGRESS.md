@@ -88,3 +88,12 @@ Overnight tally of real work:
 - Matrix PR 1: opened, then closed as a speculative fix on a false-positive finding, with the reason on the PR.
 - 2 libtmux false positives withheld by the agent, each with a written justification.
 - 8 matrix S3403 findings documented as false positives.
+
+## Deliberate kill -9 demo recorded (2026-12-17 05:26Z)
+
+`tools/demo-kill-restart.sh bottle-cand` — recorded separately from the qualifying run, as the brief
+requires. The pipeline was killed mid-flight during the Tirion test step (self-SIGKILL of the whole
+process group, exit 75), the post-kill state showed 0 git lockfiles and 0 orphan processes, and
+`resume` finished the same finding to `verified` with no duplicated PR and no extra spend beyond the
+one Tirion call ($1). `bottle-cand` is configured `openPr: false`, so demo runs stop at `verified`
+and can never touch the fork. Transcript: `runs/demo-kill-restart.log`.
