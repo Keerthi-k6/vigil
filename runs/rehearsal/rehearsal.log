@@ -7,3 +7,9 @@ run=- outcome=nothing_to_resume spentUsd=0.00 prsOpened=0
 run=2026-12-17T04-21-44Z outcome=pr_opened issue=AaKAqULUWlL2MjQrJyb0 spentUsd=1.00 prsOpened=1
   fresh run exit 0, run dir 2026-12-17T04-21-44Z
 === rehearsal summary ===
+=== kill -9 recovery rehearsal: target=bottle-cand points=ledger_midwrite ===
+--- crash point: ledger_midwrite
+  crashed as planned (exit 137); resuming
+run=2026-12-17T05-44-57Z outcome=verified issue=AaKAqULUWlL2MjQrJyb0 reason=pr_not_configured spentUsd=1.00 prsOpened=0
+  resume exit 0, run dir 2026-12-17T05-44-57Z
+=== rehearsal summary ===
