@@ -25,8 +25,9 @@ Deadline: December 23, 2026, 23:59 IST. These steps need your own accounts.
 ## Have ready
 
 - Repo: https://github.com/Keerthi-k6/vigil
-- PR 1: https://github.com/Keerthi-k6/bottle/pull/1 (`bottle.py:3548`, python:S930)
-- PR 2: https://github.com/Keerthi-k6/bottle/pull/2 (`bottle.py:3617`, python:S930)
+- PR 1 (merged): https://github.com/Keerthi-k6/bottle/pull/1 (`bottle.py:3548`, python:S930)
+- PR 2 (merged): https://github.com/Keerthi-k6/bottle/pull/2 (`bottle.py:3617`, python:S930)
+- After the merges, the fork's main was rescanned: 0 open python:S930 findings. The bottle suite passes on merged main (365 tests, including the 2 vigil regression tests).
 - Report: https://github.com/Keerthi-k6/vigil/blob/main/runs/2026-12-16T22-51-32Z/report.md
 - Receipt: https://github.com/Keerthi-k6/vigil/blob/main/runs/2026-12-16T22-51-32Z/receipts/AaKArURfvAlXqgBRLgUn.json
 - PR 3 is a rehearsal duplicate of PR 2. Call it that if asked.
