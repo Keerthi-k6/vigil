@@ -232,6 +232,12 @@ export function generateInstructions(o: InstructionsOptions): string {
       '`self.fail(f"expected run() to start without error, got {type(exc).__name__}: {exc}")`, or use an',
       'assertion on the observed result. The test must pass once the bug is fixed.',
       '',
+      'The test must exercise real behaviour of the code as it is actually used: use inputs the',
+      'library itself produces through its public API. Do not monkeypatch accessors, do not',
+      'invent exotic input types (BigInt, Proxy, subclass overrides) to force the finding to be',
+      'real. If the finding looks like a false positive, write no test and say so in your final',
+      'message; the run will withhold the finding with that reason.',
+      '',
     );
   }
   if (o.lastFailure) lines.push('## Last failing output', '', '```', o.lastFailure.trimEnd(), '```', '');

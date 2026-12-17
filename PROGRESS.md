@@ -47,3 +47,17 @@ no duplicate PRs on the fork). Results in `runs/rehearsal/rehearsal.log` and `ru
   here).
 
 Total rehearsal spend: about $9 in Tirion calls (each resume round re-walked the same finding).
+
+## The matrix lesson (2026-12-17 04:50Z)
+
+A live matrix round "fixed" javascript:S3403 at `src/matrix.js:271` — one of the 8 findings earlier
+research called false positives (Sonar infers the throwing base-class `get()` as never returning, so
+`!== 0` looked always-true). The verifier's checks all passed honestly, but the fix was speculative:
+the test monkeypatched `get()` to return BigInt `0n` (so `0n !== 0` is true on base), and the fix
+wrapped the value in `Number()`, a no-op for the numbers the class actually yields. Evidence proves
+the chain; it does not prove the bug was real.
+
+Actions: PR closed on the fork with the reason (Keerthi-k6/matrix#1), the round kept as evidence
+(`runs/2026-12-17T04-45-26Z/`), test-mode instructions now forbid manufactured inputs and allow
+Tirion to declare a finding a false positive instead of forcing a test, and matrix was removed from
+the qualifying-run target list.

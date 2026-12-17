@@ -19,8 +19,9 @@ run_round() { # $1 = target, $2 = max-prs
 mkdir -p runs/qualifying
 # Phase 1: work the findings (libtmux has the real remaining findings; matrix supplies the
 # withheld-with-reason false positives that are the honest bulk of Sonar data).
+# Matrix findings are S3403 false positives (the first live round produced a speculative fix on
+# one, closed on the fork with the reason); they are deliberately NOT in the qualifying run.
 run_round libtmux 2
-run_round matrix 1
 run_round bottle-cand 0
 
 # Phase 2: hold the window. Resume any halted run (transient errors only); no new work once the
