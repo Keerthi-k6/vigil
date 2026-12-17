@@ -24,7 +24,7 @@ Code and docs refer to them as `vigilGate` and `targetAnalysis`. No module reads
 ## Non-goals
 
 - No LLM-based verification, scoring or PR approval.
-- No merging, no PRs to upstream, no pushes by Tirion.
+- No merging by default (an opt-in `autoMerge` target setting enables `merge`, see "Supervisor, follow-through and opt-in merge"), no PRs to upstream, no pushes by Tirion.
 - No fixes for code smells, style or coverage findings. Only BUG/VULNERABILITY correctness findings.
 - No multi-host scheduling or concurrency across findings in v1 (sequential, one worktree at a time).
 - No dashboard or UI beyond the markdown report.
@@ -50,6 +50,13 @@ src/
   verifier.ts   Deterministic checks and evidence receipt (no network, no LLM)
   pr.ts         Look-up-then-create PR on fork via gh/REST; PR cap enforcement
   report.ts     Morning report markdown from ledger + receipts + events
+  report-html.ts  The same report as one self-contained HTML page (written next to report.md)
+  watch.ts      Overnight supervisor: rounds over targets, caps, STOP file, heartbeat, night log
+  babysit.ts    Follow-through on open PRs: observe checks and Sonar, up to 2 verified repair rounds
+  merge.ts      Opt-in merge-when-green (target `autoMerge: true`), pinned to the verified head
+  notify.ts     Webhook message builder and sender (VIGIL_NOTIFY_URL); never throws
+  status.ts     Read-only status of ledger, run, spend, heartbeat and last events
+  cli.ts        Commands (run, resume, watch, babysit, merge, status), exit codes, wiring of the above
   events.ts     Append-only events.jsonl writer with redaction
   procs.ts      Child process spawn with process groups, timeout, orphan sweep
   config.ts     Load and validate targets/<name>.json and env
@@ -328,3 +335,35 @@ Written after the build, from the shipped code. Everything above is the original
 - **Six Omega nodes, not five.** Plan: scout, test, fix, verify, pr, with the worktree inside test. Shipped: `worktree` is its own node and step (`STEP_NAMES` in `src/workflow.ts`). Any step that returns a status other than `ok` takes a fallback edge to the output.
 - **Ledger entry and receipt gained fields.** Entries also carry `testSha`, `testFile`, `failure` and `skipReason`. The sonar check also carries `reason`, `error` and `waivedGateConditions`. Verifier checks run in order and stop at the first failure, with the rest recorded as not ok (`src/ledger.ts`, `src/verifier.ts`).
 - **Resumable runs.** `resume` takes no flags and continues the newest run whose `state.json` says `running`. A fatal error (for example Sonar 401 or 403) closes the run as `halted`, which `resume` does not pick up (`src/workflow.ts findResumableRun`, `guardedSession`).
+
+## Supervisor, follow-through and opt-in merge
+
+Added after the first version. The modules are pure and dependency-injected (clock, sleep, process runner, fetch, filesystem); `src/cli.ts` is the only place that builds the real ones.
+
+### Commands and wiring (`src/cli.ts`)
+
+- `watch` builds `runTarget` (`runAll` for that target with the caps that are left) and `resumeInterrupted` (`resume` of the newest `running` run) and calls `watch()`. `runAll` returns the running totals of its run in every summary, so the CLI turns them into per-summary increments before `watch()` adds them up. Every target must load before the first round.
+- `babysit` and `merge` read `runs/ledger.json` without a lock to find the targets that have `pr_opened` entries, then open the ledger. `babysit` starts its own run, `runs/<timestamp>-babysit/`, with its own counters, so `--budget-usd` caps its Tirion spend. `merge` spends nothing, so it reopens the run the ledger already holds and leaves the counters alone. Neither writes anything when there is no open pull request.
+- `status` is read-only: no lock, no file created, no credentials needed.
+- Every command accepts only its own flags. Output goes through the redaction helper. `VIGIL_NOTIFY_URL` is a secret: it is redacted from output and removed from the environment given to the work.
+- At the end of `run`, `resume`, `watch` and `babysit`, `notify.ts` posts a message if the variable is set. A failure prints one line and never changes the exit code.
+
+### Watch files
+
+Under `runs/watch/`: `night.log` (human lines), `night.jsonl` (events, redacted), `heartbeat.json` (temp file and rename at every step) and `STOP`. Creating `STOP` ends the night; it is checked before each target and after each sleep. `status` reads the heartbeat and marks it stale after three intervals (30 minutes when it records none).
+
+### New ledger fields
+
+Both are optional data on an entry. The state machine did not change, and entries without them stay valid. A merged entry is still `pr_opened`.
+
+```json
+"babysit": { "rounds": 1, "lastObservedSha": "<head>", "status": "green | pending | repaired | gave_up", "reason": "...", "updatedAt": "..." },
+"merge":   { "sha": "<merge commit>", "mergedAt": "..." }
+```
+
+- `babysit.rounds` counts repair rounds across nights; the cap is 2 (`MAX_REPAIR_ROUNDS`). A repair commit is pushed only after the deterministic verifier passes it, as a plain fast-forward. Receipts are `receipts/<key>-babysit-<round>.json`.
+- `merge` is written only after `gh pr merge <url> --merge --match-head-commit <sha>` and a second look show the pull request merged. The merge is refused unless the target has `autoMerge: true`, a passing receipt vouches for the current head, the pull request is open and mergeable, every check is green, and Sonar analyzed that head with the gate OK and no new issues. The refusal reasons are in `REFUSAL_REASONS` (`src/merge.ts`).
+
+### Report
+
+`writeReport` writes `report.md` and `report.html` in the same run directory, each atomically, after scanning both for secrets. The summary line of `run` and `resume` ends with `report=runs/<id>/report.html`.

@@ -32,7 +32,7 @@ The hand-offs are enforced, not just conventional. The ledger rejects any state 
 
 ## The morning report
 
-Each run writes `runs/<timestamp>/report.md`. It leads with **bugs you would have shipped**. For each verified finding it shows:
+Each run writes `runs/<timestamp>/report.md` and a `report.html` with the same content. It leads with **bugs you would have shipped**. For each verified finding it shows:
 
 - the one-line diff
 - the failing test, with expected and actual output
@@ -100,10 +100,72 @@ Safety caps:
 
 - A per-run PR cap: `--max-prs` (default 3) stops Vigil opening more PRs in that run. It counts PRs opened by the run, not PRs already open on the fork. The operator keeps the fork to at most 3 open PRs by hand.
 - No PRs to upstream.
-- Vigil never merges. Merging is the operator's call (the two verified PRs on the bottle fork were merged by hand).
+- Vigil does not merge unless a target sets `"autoMerge": true` and you run `merge` (see [Opt-in merge](#opt-in-merge)). The two verified PRs on the bottle fork were merged by hand.
 - A per-run budget cap: `--budget-usd` (default $20) stops new Tirion calls once the run's recorded spend reaches it. A new run starts its count from zero.
 
 Tests: `npm test` (`node --test`, no network, no Tirion).
+
+## Commands
+
+Run them with `bin/vigil-run <command>` (or `node src/cli.ts <command>`).
+
+| Command | What it does |
+| --- | --- |
+| `run --target <name> [--max-prs N] [--budget-usd N] [--once]` | Process findings of one target, one after another, until a cap, an empty queue or a stop. `--once` processes one finding. |
+| `resume` | Finish the newest run that a crash or `kill -9` left in the `running` state. |
+| `watch --targets <a,b> [--interval-min N] [--max-hours N] [--budget-usd N] [--max-prs N] [--max-rounds N]` | Supervise several targets through the night. See [Overnight supervisor](#overnight-supervisor). |
+| `babysit [--max-prs N] [--budget-usd N]` | Follow the pull requests Vigil opened. See [Follow-through on pull requests](#follow-through-on-pull-requests). |
+| `merge` | Merge verified, green pull requests of targets that opted in. Off by default. See [Opt-in merge](#opt-in-merge). |
+| `status` | Print the ledger counts, the run, spend, the watch heartbeat and the last events. Read-only; it needs no Sonar credentials and always exits 0. |
+
+Exit codes: `run`, `resume`, `watch`, `babysit` and `merge` exit 2 for a usage or configuration error and 1 for an unexpected error. `run` and `resume` also exit 1 when a finding was withheld or failed. `watch`, `babysit` and `merge` exit 0 otherwise, because a withheld finding or a refused merge is a normal result there; read their output lines.
+
+Every line the CLI prints goes through the redaction helper, so no token reaches the terminal.
+
+The summary line of `run` and `resume` ends with `report=runs/<id>/report.html`, next to the `report.md` of the same run.
+
+### Overnight supervisor
+
+`watch` runs the targets in `--targets` round-robin. Each target gets a `run` with the caps that are left. Before the first round it resumes an interrupted run, if there is one.
+
+- Defaults: a round every 20 minutes (`--interval-min`), 8 hours in total (`--max-hours`), $20 and 3 PRs for the whole night (`--budget-usd`, `--max-prs`, also settable with `VIGIL_BUDGET_USD` and `VIGIL_MAX_PRS`). `--max-rounds` is optional and mainly for rehearsals.
+- A round in which every run found nothing to do doubles the wait, up to four times the interval. A round in which some run did something else resets it.
+- A target that fails three times in a row is skipped for the rest of the night. A failure of one target never stops the others.
+- The night ends on the first of: the STOP file, the time limit, the budget, the PR cap, `--max-rounds`, or no active targets left. The last line says which (`stoppedBecause=`).
+- Files under `runs/watch/`: `night.log` (one human-readable line per step), `night.jsonl` (the same as events, redacted), `heartbeat.json` (rewritten at every step) and the `STOP` file you create to end the night. To stop it, run `touch runs/watch/STOP`. Vigil looks for it before each target and after each sleep, so a run that is in progress finishes first.
+- Every target file must load before the night starts. A typo is a configuration error (exit 2), not a night of failures.
+- `bin/vigil-run` puts one target virtualenv on `PATH` (`VIGIL_TARGET_VENV`, default `bottle`). A night over targets that need different virtualenvs needs a `PATH` that works for all of them.
+
+### Follow-through on pull requests
+
+`babysit` looks at the open pull requests Vigil opened (ledger state `pr_opened`, oldest first, at most `--max-prs` per target). It reads the checks and the Sonar analysis of the pull request's head.
+
+- Green: it records that and leaves the pull request alone.
+- Still running or not yet analyzed: it records that and tries again the next time.
+- A failing check or quality gate: it starts up to 2 Tirion repair rounds, counted across nights. Each repair commit goes through the same deterministic verifier as the original fix, and is pushed (plain fast-forward) only if the receipt passes. After that it gives up and says why.
+- It never merges, closes or force-pushes a pull request.
+- Progress is kept in the optional `babysit` field of the ledger entry. The state stays `pr_opened`.
+
+Each call starts its own run, `runs/<timestamp>-babysit/`, with its own spend counter and the `--budget-usd` cap (default $20). It prints one line: `babysit observed=N green=N pending=N repaired=N gaveUp=N spentUsd=X`. With no open pull request in the ledger it prints zeros and changes nothing.
+
+### Opt-in merge
+
+**Merging is off.** `merge` merges nothing unless the target file sets `"autoMerge": true`. Without it, every pull request of that target is refused with `auto_merge_disabled`, and that is all `merge` does.
+
+For a target that has opted in, a pull request is merged only when all of these hold, checked in this order. The first one that fails is recorded as the refusal:
+
+1. A passing receipt exists for the entry, and it vouches for the pull request's current head.
+2. The pull request is open in the fork and `mergeable`.
+3. Every check has finished and is green.
+4. Sonar analyzed exactly that head, the quality gate is OK (the coverage waiver applies) and there are no new issues.
+
+The merge is `gh pr merge <url> --merge --match-head-commit <sha>`: a merge commit, pinned to the verified head. There is no squash, no rebase, no `--admin` and no auto-merge. The result is stored in the optional `merge` field of the ledger entry, and the state stays `pr_opened`. `merge` prints one line per target: `merge target=<name> checked=N merged=N refused=<reason>:<count>,...`. It works inside the run the ledger already holds and does not change its counters.
+
+### Notifications
+
+When `VIGIL_NOTIFY_URL` is set to an `https` incoming-webhook URL (Slack or Discord style), Vigil posts a short plain-text message at the end of `run`, `resume`, `watch` and `babysit`: findings verified, withheld and failed, PRs opened, spend and the report path. Nothing is sent when there was nothing to do (nothing to resume, no pull request to follow). The `babysit` message carries no findings, so its first line shows zeros. It is there for the spend.
+
+A failed delivery never changes the exit code. It prints one line, `vigil: notification not sent: <reason>`, with the failure class only. The URL is a secret: it is redacted from everything Vigil prints and it is not passed to child processes.
 
 ## Crash recovery
 
@@ -128,7 +190,8 @@ Everything a run produces is kept under `runs/`:
 
 - `events.jsonl`: the append-only event log for each run, with secrets redacted before write
 - `receipts/`: one verification receipt per finding
-- `report.md`: the morning report
+- `report.md` and `report.html`: the morning report, as Markdown and as a single HTML page
+- `watch/`: the night log, event log, heartbeat and STOP file of `watch`
 - `ledger.json`: which findings were attempted, and their state
 - `runs/tirion/`: genuine Tirion session logs and costs (`*.result.json`, `*.stdout.txt`, `*.stderr.txt`) from the sessions that built Vigil itself
 

@@ -82,3 +82,13 @@ tools/rehearse-recovery.sh <yours> scouted    # one point
 It needs a target whose Sonar project still has enough eligible findings (one per point). After every restart it checks: no git lockfiles, no orphan Tirion or pytest processes, valid JSONL events with a `resume` event, the ledger caps respected, and no duplicate PRs.
 
 One honest detail: a crash before the first durable write (for example the very first `scouted` checkpoint on a brand-new ledger) leaves nothing to resume. Vigil recovers by starting that finding fresh, and the rehearsal asserts exactly that (`run.started`, not `resume`).
+
+## The watch supervisor
+
+`watch` supervises targets through the night (see the README). It is checked the same way as a single run, with two files that a judge can inspect and one they can create:
+
+- `runs/watch/heartbeat.json` is rewritten at every step with the time, round, status, spend and PRs opened. After a `kill -9` of the watch it stops changing. `bin/vigil-run status` prints its age and marks it `STALE` after three intervals (30 minutes when none is recorded).
+- `runs/watch/night.log` and `night.jsonl` record every round, target and sleep. After a kill, start `bin/vigil-run watch` again: the first `watch.resumed` line shows that the interrupted run was resumed before anything new started, and the ledger shows no duplicate branch or PR.
+- `runs/watch/STOP` is the plug you pull on purpose. Run `touch runs/watch/STOP` while a night is going: the watch finishes the target it is on, then ends with `stoppedBecause=stop_file`. Delete the file before the next night, or `watch` stops at once.
+
+Tests for these, with a fake clock and no real waiting, are in `test/watch.test.ts` and `test/cli.test.ts` (the `main watch` tests). Neither needs the network or Tirion.
