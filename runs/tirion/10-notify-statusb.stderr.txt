@@ -1,0 +1,12 @@
+tirion: session sess_4bad651761093a88
+tool: shell · git status --short; node --test --test-timeout=60000 > /tmp/vigil-all.txt 2>&1; echo exit $?; grep -E "^(not ok|# (tests|pass|fail|cancelled))" /tmp/vigil-all.txt
+tirion: provider retry 1 · stream reconnect · retrying in 0s
+tool: shell · grep -nE "cancelled|timed out|failureType|error:" /tmp/vigil-all.txt | head -20; grep -n -B2 -A12 "^not ok 15" /tmp/vigil-all.txt | head -50
+tool: shell · for f in steps workflow cli; do /usr/bin/time -p node --test --test-timeout=110000 test/$f.test.ts > /tmp/vigil-$f.txt 2>&1; echo $f exit $?; grep -E "^# (tests|pass|fail|cancelled)|^real" /tmp/vigil-$f.txt | tr '\n' ' '; echo; done
+tirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session
+warning: session finalization is waiting for 1 background task (#21 shell running — shell yielded its task handle after 120000 ms and is still running); no later turn can use its result, so it has 60s to finish before this run stops it and exits
+warning: 1 background task (#21 shell running — shell yielded its task handle after 120000 ms and is still running) still running after the 60s grace for work no later turn can use; requesting stop before this one-shot run exits
+warning: Background work stopped: stopped #21 shell after the answer because no later turn could use it
+tirion: failed after 4m 35s · 3 tool calls · 2 incomplete · claude-sonnet-5-5 · 580,824 input and 906 output tokens · $0.36 · session sess_4bad651761093a88
+error: provider stream failed: Claude Code stopped before it answered · try again; try again
+  next: retry it in the session with `tirion --resume sess_4bad651761093a88`
