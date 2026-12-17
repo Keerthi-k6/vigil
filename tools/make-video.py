@@ -149,7 +149,7 @@ def color_for(line):
 def main():
     A = lambda n: os.path.join(ROOT, 'audio', f'{n}.aiff')
     S = lambda n: os.path.join(ROOT, 'shots', n)
-    d = {n: dur(A(n)) for n in ['shot1', 'shot2', 'shot3', 'shot4', 'shot5a', 'shot5b', 'shot5c', 'shot5d', 'shot6', 'shot7']}
+    d = {n: dur(A(n)) for n in ['shot1', 'shot2', 'shot3', 'shot4', 'shot8', 'shot5a', 'shot5b', 'shot5c', 'shot5d', 'shot6', 'shot7']}
     clips = []
 
     # title + end cards
@@ -159,7 +159,7 @@ def main():
                        ('Scout, test, fix, verify, PR. No receipt, no PR.', 40, False, CYAN),
                        ('Built with Tirion and Omega. Evidence in runs/.', 30, False, DIM),
                        ('Narration is a synthesized voice (macOS say). Every screen is real output from the overnight run.', 26, False, DIM)])
-    out = os.path.join(OUT, 'c0.mp4'); still_clip([(S('title.png'), 1)], None, 3.0, out); clips.append(out)
+    out = os.path.join(OUT, 'c0.mp4'); still_clip([(S('title.png'), 1)], None, 2.5, out); clips.append(out)
 
     # shots 1-4, 7 (stills)
     plan = [
@@ -167,6 +167,7 @@ def main():
         ('c2', 'shot2', [(S('s2-report-a.png'), 1), (S('s2-report-b.png'), 2)]),
         ('c3', 'shot3', [(S('s3-receipt.png'), 1), (S('s3-receipt-b.png'), 1)]),
         ('c4', 'shot4', [(S('s4-pr1.png'), 3), (S('s4-pr1-commits.png'), 2), (S('s4-pr2.png'), 3)]),
+        ('c4b', 'shot8', [(S('s8-sonar.png'), 1), (S('s8-tirion.png'), 1)]),
     ]
     for name, shot, imgs in plan:
         out = os.path.join(OUT, name + '.mp4')
@@ -181,18 +182,19 @@ def main():
     phases = [log[idx[k]:(idx[k + 1] if k + 1 < len(idx) else len(log))] for k in range(4)]
     names = ['shot5a', 'shot5b', 'shot5c', 'shot5d']
     gap = 0.4
-    starts, t = [], 0.0
+    LEAD = 1.4
+    starts, t = [], LEAD
     for n in names:
         starts.append(t); t += d[n] + gap
     total5 = t + PAD
     ev = [(0.3, '$ tools/demo-kill-restart.sh bottle-cand', GREEN, 'type')]
-    ev.append((1.6, head[0], DIM, 'line'))
+    ev.append((1.1, head[0], DIM, 'line'))
     for k, ph in enumerate(phases):
         body = [l for l in ph if l.strip() != '' ]
         t0 = starts[k] + 0.2
         span = max(1.0, d[names[k]] * 0.55)
         for j, l in enumerate(body):
-            if k == 3 and l.startswith('run='):
+            if k == 3 and (l.startswith('run=') or l.startswith('===')):
                 continue  # revealed after the time-lapse
             ev.append((t0 + span * j / max(1, len(body)), l, color_for(l), 'line'))
     resume_start = starts[3] + 0.2 + d['shot5d'] * 0.25
@@ -212,6 +214,8 @@ def main():
     render_terminal(ev, total5, vid, 'vigil: kill -9 recovery demo (recorded transcript, runs/demo-kill-restart.log)', banner5)
     # audio: narration pieces with gaps
     wavs = []
+    lead = os.path.join(OUT, '_lead.wav')
+    run(['ffmpeg', '-y', '-f', 'lavfi', '-i', 'anullsrc=r=44100:cl=stereo', '-t', str(LEAD), lead]); wavs.append(lead)
     for n in names:
         w = os.path.join(OUT, f'_{n}.wav')
         run(['ffmpeg', '-y', '-i', A(n), '-ar', '44100', '-ac', '2', '-af', f'apad=pad_dur={gap}', w]); wavs.append(w)
@@ -226,15 +230,16 @@ def main():
     q1, q2 = tj('AaKAoQlReYfQzW3YsBZ1-test-2.json'), tj('AaKAoQm8eYfQzW3YsBZ2-test-2.json')
     total6 = d['shot6'] + PAD
     ev6 = [(0.3, '$ cat runs/qualifying/rounds.log', GREEN, 'type')]
+    T = total6
     for j, l in enumerate(rounds):
-        ev6.append((2.0 + j * 0.9, l, RED if 'LedgerLock' in l else (GREEN if 'finished' in l else FG), 'line'))
-    t_hold0 = 9.0
-    t_hold1 = 21.0
+        ev6.append((1.2 + j * 0.45, l, RED if 'LedgerLock' in l else (GREEN if 'finished' in l else FG), 'line'))
+    t_hold0 = 0.22 * T
+    t_hold1 = 0.50 * T
     ev6.append((t_hold0 - 0.5, '', FG, 'line'))
     ev6.append((t_hold0 - 0.4, '$ cat runs/qualifying/hold.log      # one tick every 5 minutes', GREEN, 'line'))
     for j, l in enumerate(hold):
         ev6.append((t_hold0 + (t_hold1 - t_hold0) * j / len(hold), l, DIM if j < len(hold) - 1 else GREEN, 'line'))
-    t_q = 24.0
+    t_q = 0.56 * T
     ev6.append((t_q, '', FG, 'line'))
     ev6.append((t_q + 0.1, 'Tirion, on libtmux S5443 (its own words):', CYAN, 'line'))
     def quote(src, frags):
@@ -246,7 +251,7 @@ def main():
                    "the constant mirrors tmux's own fallback, `/tmp/tmux-<euid>/<name>`, used when `$TMUX_TMPDIR` is unset.",
                    'it never creates, opens, writes or trusts anything in `/tmp`.'])
     ev6.append((t_q + 0.8, '"' + c + '"', FG, 'line'))
-    t_q2 = t_q + 9.5
+    t_q2 = t_q + 0.21 * T
     ev6.append((t_q2, '', FG, 'line'))
     ev6.append((t_q2 + 0.1, 'Tirion, on libtmux S1763 (its own words):', CYAN, 'line'))
     c = quote(q2, ['I wrote no test, because this finding is a false positive.',
@@ -266,7 +271,7 @@ def main():
     still_clip([(S('s7-lesson.png'), 3), (S('s7-matrix-pr.png'), 2)], A('shot7'), d['shot7'] + PAD, out); clips.append(out)
 
     # end card
-    out = os.path.join(OUT, 'c8.mp4'); still_clip([(S('end.png'), 1)], None, 6.0, out); clips.append(out)
+    out = os.path.join(OUT, 'c8.mp4'); still_clip([(S('end.png'), 1)], None, 4.0, out); clips.append(out)
 
     # concat (re-encode for uniform params)
     lst = os.path.join(OUT, '_final.txt'); open(lst, 'w').write(''.join(f"file '{c}'\n" for c in clips))
