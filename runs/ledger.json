@@ -1,64 +1,69 @@
 {
   "version": 1,
   "run": {
-    "id": "2026-12-16T22-17-00Z",
-    "budgetUsd": 8,
+    "id": "2026-12-17T04-21-44Z",
+    "budgetUsd": 6,
     "spentUsd": 1,
-    "prsOpened": 0,
+    "prsOpened": 1,
     "maxPrs": 1
   },
   "entries": {
-    "AaKArURfvAlXqgBRLgUn": {
-      "issueKey": "AaKArURfvAlXqgBRLgUn",
-      "target": "bottle",
+    "AaKAqULUWlL2MjQrJyb0": {
+      "issueKey": "AaKAqULUWlL2MjQrJyb0",
+      "target": "bottle-cand",
       "rule": "python:S930",
       "file": "bottle.py",
-      "line": 3548,
+      "line": 3617,
       "message": "Add 1 missing arguments; 'depr' expects at least 4 positional arguments.",
       "severity": "BLOCKER",
-      "branch": "vigil/bottle/AaKArURfvAlXqgBRLgUn",
-      "worktree": ".work/bottle/AaKArURfvAlXqgBRLgUn",
-      "state": "withheld",
-      "attempts": 1,
+      "branch": "vigil/bottle-cand/AaKAqULUWlL2MjQrJyb0",
+      "worktree": ".work/bottle-cand/AaKAqULUWlL2MjQrJyb0",
+      "state": "pr_opened",
+      "attempts": 0,
       "history": [
         {
           "state": "candidate",
-          "at": "2026-12-16T22:10:15.951Z"
+          "at": "2026-12-17T04:21:45.103Z"
         },
         {
           "state": "scouted",
-          "at": "2026-12-16T22:10:15.962Z",
+          "at": "2026-12-17T04:21:45.113Z",
           "note": "chosen"
         },
         {
-          "state": "failed",
-          "at": "2026-12-16T22:15:16.027Z",
-          "note": "GitError: git clone --quiet https://github.com/Keerthi-k6/bottle.git /Users/konkimk/oss/vigil/.work/bottle/_repo failed (exit null): fetch-pack: unexpected disconnect while reading sideband packet"
-        },
-        {
-          "state": "scouted",
-          "at": "2026-12-16T22:17:00.959Z",
-          "note": "retry after GitError: git clone --quiet https://github.com/Keerthi-k6/bottle.git /Users/konkimk/oss/vigil/.work/bottle/_repo failed (exit null): fetch-pack: unexpected disconnect while reading sideband packet"
-        },
-        {
           "state": "worktree_ready",
-          "at": "2026-12-16T22:17:01.871Z"
+          "at": "2026-12-17T04:21:46.118Z"
         },
         {
-          "state": "withheld",
-          "at": "2026-12-16T22:18:11.283Z",
-          "note": "no_failing_test"
+          "state": "test_written",
+          "at": "2026-12-17T04:22:27.669Z"
+        },
+        {
+          "state": "fix_ok",
+          "at": "2026-12-17T04:22:42.345Z"
+        },
+        {
+          "state": "verified",
+          "at": "2026-12-17T04:23:17.158Z"
+        },
+        {
+          "state": "pr_opened",
+          "at": "2026-12-17T04:23:17.854Z"
         }
       ],
       "baseSha": "4bf4816ab20852a333c72a535b8b8579b4043522",
       "tirion": {
-        "sessionId": "sess_78a4e72e720ccf0d",
-        "rounds": 0,
+        "sessionId": "sess_f56b6e918f6a7054",
+        "rounds": 1,
         "costUsd": 1
       },
-      "withheld": {
-        "reason": "no_failing_test",
-        "step": "test"
+      "testSha": "e5b8317abae9c85654f5b8abcab0c250a5763513",
+      "testFile": "test/test_diesel_server.py",
+      "patchSha": "8eb9f178832845bf1f98762b4e9f06eec29f4bee",
+      "receiptPath": "runs/2026-12-17T04-21-44Z/receipts/AaKAqULUWlL2MjQrJyb0.json",
+      "pr": {
+        "number": 3,
+        "url": "https://github.com/Keerthi-k6/bottle/pull/3"
       }
     }
   }

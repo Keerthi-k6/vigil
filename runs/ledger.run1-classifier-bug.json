@@ -1,0 +1,65 @@
+{
+  "version": 1,
+  "run": {
+    "id": "2026-12-16T22-17-00Z",
+    "budgetUsd": 8,
+    "spentUsd": 1,
+    "prsOpened": 0,
+    "maxPrs": 1
+  },
+  "entries": {
+    "AaKArURfvAlXqgBRLgUn": {
+      "issueKey": "AaKArURfvAlXqgBRLgUn",
+      "target": "bottle",
+      "rule": "python:S930",
+      "file": "bottle.py",
+      "line": 3548,
+      "message": "Add 1 missing arguments; 'depr' expects at least 4 positional arguments.",
+      "severity": "BLOCKER",
+      "branch": "vigil/bottle/AaKArURfvAlXqgBRLgUn",
+      "worktree": ".work/bottle/AaKArURfvAlXqgBRLgUn",
+      "state": "withheld",
+      "attempts": 1,
+      "history": [
+        {
+          "state": "candidate",
+          "at": "2026-12-16T22:10:15.951Z"
+        },
+        {
+          "state": "scouted",
+          "at": "2026-12-16T22:10:15.962Z",
+          "note": "chosen"
+        },
+        {
+          "state": "failed",
+          "at": "2026-12-16T22:15:16.027Z",
+          "note": "GitError: git clone --quiet https://github.com/Keerthi-k6/bottle.git /Users/konkimk/oss/vigil/.work/bottle/_repo failed (exit null): fetch-pack: unexpected disconnect while reading sideband packet"
+        },
+        {
+          "state": "scouted",
+          "at": "2026-12-16T22:17:00.959Z",
+          "note": "retry after GitError: git clone --quiet https://github.com/Keerthi-k6/bottle.git /Users/konkimk/oss/vigil/.work/bottle/_repo failed (exit null): fetch-pack: unexpected disconnect while reading sideband packet"
+        },
+        {
+          "state": "worktree_ready",
+          "at": "2026-12-16T22:17:01.871Z"
+        },
+        {
+          "state": "withheld",
+          "at": "2026-12-16T22:18:11.283Z",
+          "note": "no_failing_test"
+        }
+      ],
+      "baseSha": "4bf4816ab20852a333c72a535b8b8579b4043522",
+      "tirion": {
+        "sessionId": "sess_78a4e72e720ccf0d",
+        "rounds": 0,
+        "costUsd": 1
+      },
+      "withheld": {
+        "reason": "no_failing_test",
+        "step": "test"
+      }
+    }
+  }
+}

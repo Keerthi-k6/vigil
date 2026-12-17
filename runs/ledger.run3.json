@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "run": {
+    "id": "2026-12-16T22-27-40Z",
+    "budgetUsd": 8,
+    "spentUsd": 1.5,
+    "prsOpened": 0,
+    "maxPrs": 1
+  },
+  "entries": {
+    "AaKArURfvAlXqgBRLgUi": {
+      "issueKey": "AaKArURfvAlXqgBRLgUi",
+      "target": "bottle",
+      "rule": "python:S905",
+      "file": "bottle.py",
+      "line": 509,
+      "message": "Remove or refactor this statement; it has no side effects.",
+      "severity": "MAJOR",
+      "branch": "vigil/bottle/AaKArURfvAlXqgBRLgUi",
+      "worktree": ".work/bottle/AaKArURfvAlXqgBRLgUi",
+      "state": "withheld",
+      "attempts": 0,
+      "history": [
+        {
+          "state": "candidate",
+          "at": "2026-12-16T22:27:41.557Z"
+        },
+        {
+          "state": "scouted",
+          "at": "2026-12-16T22:27:41.566Z",
+          "note": "chosen"
+        },
+        {
+          "state": "worktree_ready",
+          "at": "2026-12-16T22:27:42.469Z"
+        },
+        {
+          "state": "test_written",
+          "at": "2026-12-16T22:28:19.104Z"
+        },
+        {
+          "state": "fix_ok",
+          "at": "2026-12-16T22:28:31.829Z"
+        },
+        {
+          "state": "withheld",
+          "at": "2026-12-16T22:28:33.680Z",
+          "note": "sonar_check_failed"
+        }
+      ],
+      "baseSha": "4bf4816ab20852a333c72a535b8b8579b4043522",
+      "tirion": {
+        "sessionId": "sess_b1a66c3e7131b619",
+        "rounds": 1,
+        "costUsd": 1.5
+      },
+      "testSha": "e9825fadaac986767403f8af7d5a3d143efd6ea8",
+      "testFile": "test/test_route.py",
+      "patchSha": "aa5add90149cfa0faa74c0b842bebb6d6a3cb410",
+      "receiptPath": "runs/2026-12-16T22-27-40Z/receipts/AaKArURfvAlXqgBRLgUi.json",
+      "withheld": {
+        "reason": "sonar_check_failed",
+        "step": "verify"
+      }
+    }
+  }
+}

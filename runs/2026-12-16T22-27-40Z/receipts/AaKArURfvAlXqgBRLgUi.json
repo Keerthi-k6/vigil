@@ -1,0 +1,47 @@
+{
+  "schema": "vigil.receipt/1",
+  "issueKey": "AaKArURfvAlXqgBRLgUi",
+  "target": "bottle",
+  "baseSha": "4bf4816ab20852a333c72a535b8b8579b4043522",
+  "patchSha": "aa5add90149cfa0faa74c0b842bebb6d6a3cb410",
+  "verdict": "fail",
+  "checks": {
+    "testFailsOnBase": {
+      "ok": true,
+      "exitCode": 1,
+      "kind": "assertion",
+      "excerpt": "E       AssertionError: unexpectedly None"
+    },
+    "testPassesOnPatch": {
+      "ok": true,
+      "exitCode": 0
+    },
+    "suiteNoNewFailures": {
+      "ok": true,
+      "baseline": 0,
+      "patched": 0,
+      "newFailures": []
+    },
+    "diffScope": {
+      "ok": true,
+      "files": [
+        "bottle.py",
+        "test/test_route.py"
+      ],
+      "violations": []
+    },
+    "sonar": {
+      "ok": false,
+      "reason": "sonar_error",
+      "error": "Error"
+    }
+  },
+  "oneLineDiff": "- \"\"\" Do all on-demand work immediately (useful for debugging).\"\"\" - self.call  + \"\"\" Do all on-demand work immediately (useful for debugging). + Returns the prepared callback. \"\"\" + return self.call",
+  "failingOutput": "....F....                                                                [100%]\n=================================== FAILURES ===================================\n_______________ TestRoute.test_prepare_returns_prepared_callback _______________\n\nself = <test.test_route.TestRoute testMethod=test_prepare_returns_prepared_callback>\n\n    def test_prepare_returns_prepared_callback(self):\n        # Route.prepare() evaluates `self.call` as a bare expression statement\n        # (python:S905) and discards the result. The prepared callback should\n        # be returned so the statement is not a no-op expression.\n        def func(): return 'ok'\n    \n        route = bottle.Route(bottle.Bottle(), '/', 'GET', func)\n        prepared = route.prepare()\n>       self.assertIsNotNone(prepared)\nE       AssertionError: unexpectedly None\n\ntest/test_route.py:126: AssertionError\n=========================== short test summary info ============================\nFAILED test/test_route.py::TestRoute::test_prepare_returns_prepared_callback\n1 failed, 8 passed in 0.08s",
+  "passingOutput": ".........                                                                [100%]\n9 passed in 0.07s",
+  "timings": {
+    "totalSec": 1
+  },
+  "costUsd": 1.5,
+  "createdAt": "2026-12-16T22:28:33.451Z"
+}

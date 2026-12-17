@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "run": {
+    "id": "2026-12-16T22-36-45Z",
+    "budgetUsd": 8,
+    "spentUsd": 1,
+    "prsOpened": 0,
+    "maxPrs": 1
+  },
+  "entries": {
+    "AaKArURfvAlXqgBRLgUn": {
+      "issueKey": "AaKArURfvAlXqgBRLgUn",
+      "target": "bottle",
+      "rule": "python:S930",
+      "file": "bottle.py",
+      "line": 3548,
+      "message": "Add 1 missing arguments; 'depr' expects at least 4 positional arguments.",
+      "severity": "BLOCKER",
+      "branch": "vigil/bottle/AaKArURfvAlXqgBRLgUn",
+      "worktree": ".work/bottle/AaKArURfvAlXqgBRLgUn",
+      "state": "withheld",
+      "attempts": 0,
+      "history": [
+        {
+          "state": "candidate",
+          "at": "2026-12-16T22:36:46.819Z"
+        },
+        {
+          "state": "scouted",
+          "at": "2026-12-16T22:36:46.828Z",
+          "note": "chosen"
+        },
+        {
+          "state": "worktree_ready",
+          "at": "2026-12-16T22:36:47.727Z"
+        },
+        {
+          "state": "test_written",
+          "at": "2026-12-16T22:37:18.187Z"
+        },
+        {
+          "state": "fix_ok",
+          "at": "2026-12-16T22:37:30.408Z"
+        },
+        {
+          "state": "withheld",
+          "at": "2026-12-16T22:37:45.363Z",
+          "note": "sonar_check_failed"
+        }
+      ],
+      "baseSha": "4bf4816ab20852a333c72a535b8b8579b4043522",
+      "tirion": {
+        "sessionId": "sess_007dec281b9db2cb",
+        "rounds": 1,
+        "costUsd": 1
+      },
+      "testSha": "81c9b0213caf2444ab5db47e8516027986affb0f",
+      "testFile": "test/test_fapws_server.py",
+      "patchSha": "e8f99b97d21e0f740821a70ce3a122f6bc9c1b5f",
+      "receiptPath": "runs/2026-12-16T22-36-45Z/receipts/AaKArURfvAlXqgBRLgUn.json",
+      "withheld": {
+        "reason": "sonar_check_failed",
+        "step": "verify"
+      }
+    }
+  }
+}

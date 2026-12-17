@@ -1,0 +1,47 @@
+{
+  "schema": "vigil.receipt/1",
+  "issueKey": "AaKArURfvAlXqgBRLgUn",
+  "target": "bottle",
+  "baseSha": "4bf4816ab20852a333c72a535b8b8579b4043522",
+  "patchSha": "e8f99b97d21e0f740821a70ce3a122f6bc9c1b5f",
+  "verdict": "fail",
+  "checks": {
+    "testFailsOnBase": {
+      "ok": true,
+      "exitCode": 1,
+      "kind": "assertion",
+      "excerpt": "E           AssertionError: expected FapwsServer.run() to emit its deprecation notice via depr(), got TypeError: depr() missing 1 required positional argument: 'fix'"
+    },
+    "testPassesOnPatch": {
+      "ok": true,
+      "exitCode": 0
+    },
+    "suiteNoNewFailures": {
+      "ok": true,
+      "baseline": 0,
+      "patched": 0,
+      "newFailures": []
+    },
+    "diffScope": {
+      "ok": true,
+      "files": [
+        "bottle.py",
+        "test/test_fapws_server.py"
+      ],
+      "violations": []
+    },
+    "sonar": {
+      "ok": false,
+      "reason": "sonar_error",
+      "error": "Error"
+    }
+  },
+  "oneLineDiff": "- depr(0, 13, \"fapws3 is not maintained and support will be dropped.\")  + depr(0, 13, \"fapws3 is not maintained and support will be dropped.\", + \"Use a different server adapter, e.g. wsgiref, waitres…",
+  "failingOutput": "F                                                                        [100%]\n=================================== FAILURES ===================================\n______ TestFapwsServerDeprecation.test_run_calls_depr_with_all_arguments _______\n\nself = <test.test_fapws_server.TestFapwsServerDeprecation testMethod=test_run_calls_depr_with_all_arguments>\n\n    def test_run_calls_depr_with_all_arguments(self):\n        \"\"\"FapwsServer.run() must call depr() with valid arguments.\n    \n        Expected: the deprecation notice is emitted without a TypeError\n        (a missing ``fix`` argument). Any later failure (e.g. fapws3 not\n        being installed) is irrelevant for this test.\n        \"\"\"\n        server = bottle.FapwsServer(host='127.0.0.1', port=0)\n        try:\n            with warnings.catch_warnings():\n                warnings.simplefilter('ignore')\n>               server.run(lambda environ, start_response: [])\n\ntest/test_fapws_server.py:20: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = FapwsServer()\nhandler = <function TestFapwsServerDeprecation.test_run_calls_depr_with_all_arguments.<locals>.<lambda> at 0x106d9d760>\n\n    def run(self, handler):  # pragma: no cover\n>       depr(0, 13, \"fapws3 is not maintained and support will be dropped.\")\nE       TypeError: depr() missing 1 required positional argument: 'fix'\n\nbottle.py:3548: TypeError\n\nDuring handling of the above exception, another exception occurred:\n\nself = <test.test_fapws_server.TestFapwsServerDeprecation testMethod=test_run_calls_depr_with_all_arguments>\n\n    def test_run_calls_depr_with_all_arguments(self):\n        \"\"\"FapwsServer.run() must call depr() with valid arguments.\n    \n        Expected: the deprecation notice is emitted without a TypeError\n        (a missing ``fix`` argument). Any later failure (e.g. fapws3 not\n        being installed) is irrelevant for this test.\n        \"\"\"\n        server = bottle.FapwsServer(host='127.0.0.1', port=0)\n        try:\n            with warnings.catch_warnings():\n                warnings.simplefilter('ignore')\n                server.run(lambda environ, start_response: [])\n        except TypeError as exc:\n>           self.fail(\"expected FapwsServer.run() to emit its deprecation \"\n                      \"notice via depr(), got %s: %s\" % (type(exc).__name__, exc))\nE           AssertionError: expected FapwsServer.run() to emit its deprecation notice via depr(), got TypeError: depr() missing 1 required positional argument: 'fix'\n\ntest/test_fapws_server.py:22: AssertionError\n=========================== short test summary info ============================\nFAILED test/test_fapws_server.py::TestFapwsServerDeprecation::test_run_calls_depr_with_all_arguments\n1 failed in 0.10s",
+  "passingOutput": ".                                                                        [100%]\n1 passed in 0.07s",
+  "timings": {
+    "totalSec": 14
+  },
+  "costUsd": 1,
+  "createdAt": "2026-12-16T22:37:45.176Z"
+}

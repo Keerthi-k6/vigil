@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "run": {
+    "id": "2026-12-16T22-22-26Z",
+    "budgetUsd": 8,
+    "spentUsd": 1,
+    "prsOpened": 0,
+    "maxPrs": 1
+  },
+  "entries": {
+    "AaKArURfvAlXqgBRLgUo": {
+      "issueKey": "AaKArURfvAlXqgBRLgUo",
+      "target": "bottle",
+      "rule": "python:S930",
+      "file": "bottle.py",
+      "line": 3617,
+      "message": "Add 1 missing arguments; 'depr' expects at least 4 positional arguments.",
+      "severity": "BLOCKER",
+      "branch": "vigil/bottle/AaKArURfvAlXqgBRLgUo",
+      "worktree": ".work/bottle/AaKArURfvAlXqgBRLgUo",
+      "state": "withheld",
+      "attempts": 0,
+      "history": [
+        {
+          "state": "candidate",
+          "at": "2026-12-16T22:22:27.537Z"
+        },
+        {
+          "state": "scouted",
+          "at": "2026-12-16T22:22:27.547Z",
+          "note": "chosen"
+        },
+        {
+          "state": "worktree_ready",
+          "at": "2026-12-16T22:22:28.441Z"
+        },
+        {
+          "state": "withheld",
+          "at": "2026-12-16T22:23:28.323Z",
+          "note": "no_failing_test"
+        }
+      ],
+      "baseSha": "4bf4816ab20852a333c72a535b8b8579b4043522",
+      "tirion": {
+        "sessionId": "sess_31bd209e825e1b94",
+        "rounds": 0,
+        "costUsd": 1
+      },
+      "withheld": {
+        "reason": "no_failing_test",
+        "step": "test"
+      }
+    }
+  }
+}
