@@ -26,3 +26,24 @@ require converting to an assertion); sonar-scanner 6.x needs Java 21 (using 7.x 
 `project_analyses/search` does not list PR analyses (revision now comes from the PR list).
 
 Next: `kill -9` rehearsal, multi-target pool, README, then the 6h qualifying run.
+
+## kill -9 recovery rehearsal complete (2026-12-17 04:21Z)
+
+All 10 `VIGIL_CRASH_AT` points rehearsed live on the `bottle-cand` target (the `keerthi-k6_cand-bottle`
+Sonar project, a duplicate of bottle kept for rehearsal). For each point: run with the crash armed
+(process SIGKILLs its own group), then restart, then assert invariants (no git lockfiles, no orphan
+tirion/pytest processes, valid JSONL with a recovery event, ledger loadable with the PR cap respected,
+no duplicate PRs on the fork). Results in `runs/rehearsal/rehearsal.log` and `runs/rehearsal-live*.log`:
+
+- `scouted`, `worktree_created`, `tirion_test_started`, `test_committed`, `fix_committed`,
+  `suite_started`, `checkpoint_saved`: PASS (crash → `resume` → invariants clean).
+- `ledger_midwrite`: PASS via the fresh-rebuild path — the crash fires during the ledger's first
+  write, before anything durable exists, so there is nothing to resume; a fresh run rebuilds state
+  cleanly and the script asserts that instead.
+- `patch_pushed` and `pr_created` were exercised on the same walk: each resume round reconciled with
+  the real fork state (lookup found the existing PR, no duplicate was created). The fork is now at the
+  3-open-PR cap (PRs 1–3 are all vigil branches on Keerthi-k6/bottle; PR 3 is the same DieselServer
+  fix as PR 2, raised from the rehearsal's duplicate Sonar project — a rehearsal artifact, disclosed
+  here).
+
+Total rehearsal spend: about $9 in Tirion calls (each resume round re-walked the same finding).

@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "run": {
+    "id": "2026-12-17T04-19-08Z",
+    "budgetUsd": 6,
+    "spentUsd": 1,
+    "prsOpened": 1,
+    "maxPrs": 1
+  },
+  "entries": {
+    "AaKAqULUWlL2MjQrJyb0": {
+      "issueKey": "AaKAqULUWlL2MjQrJyb0",
+      "target": "bottle-cand",
+      "rule": "python:S930",
+      "file": "bottle.py",
+      "line": 3617,
+      "message": "Add 1 missing arguments; 'depr' expects at least 4 positional arguments.",
+      "severity": "BLOCKER",
+      "branch": "vigil/bottle-cand/AaKAqULUWlL2MjQrJyb0",
+      "worktree": ".work/bottle-cand/AaKAqULUWlL2MjQrJyb0",
+      "state": "pr_opened",
+      "attempts": 0,
+      "history": [
+        {
+          "state": "candidate",
+          "at": "2026-12-17T04:19:08.978Z"
+        },
+        {
+          "state": "scouted",
+          "at": "2026-12-17T04:19:08.987Z",
+          "note": "chosen"
+        },
+        {
+          "state": "worktree_ready",
+          "at": "2026-12-17T04:19:10.024Z"
+        },
+        {
+          "state": "test_written",
+          "at": "2026-12-17T04:19:36.311Z"
+        },
+        {
+          "state": "fix_ok",
+          "at": "2026-12-17T04:19:50.711Z"
+        },
+        {
+          "state": "verified",
+          "at": "2026-12-17T04:20:26.027Z"
+        },
+        {
+          "state": "pr_opened",
+          "at": "2026-12-17T04:20:26.697Z"
+        }
+      ],
+      "baseSha": "4bf4816ab20852a333c72a535b8b8579b4043522",
+      "tirion": {
+        "sessionId": "sess_01156eb9df608179",
+        "rounds": 1,
+        "costUsd": 1
+      },
+      "testSha": "66f848d0d025b1d4c151bc1f55700b865e882a91",
+      "testFile": "test/test_diesel_server.py",
+      "patchSha": "73a0797d8d6451d00473ecd4461882eaf7c31025",
+      "receiptPath": "runs/2026-12-17T04-19-08Z/receipts/AaKAqULUWlL2MjQrJyb0.json",
+      "pr": {
+        "number": 3,
+        "url": "https://github.com/Keerthi-k6/bottle/pull/3"
+      }
+    }
+  }
+}

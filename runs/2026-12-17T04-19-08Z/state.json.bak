@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "runId": "2026-12-17T04-19-08Z",
+  "target": "bottle-cand",
+  "startedAt": "2026-12-17T04:19:08.237Z",
+  "once": true,
+  "status": "running",
+  "current": null,
+  "pids": [],
+  "resumes": 0
+}

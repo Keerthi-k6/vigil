@@ -147,7 +147,7 @@ function syncDir(dir: string): void {
  * Temp file in the same directory, fsync, keep the previous generation as `<path>.bak`, rename over
  * the target. A failure before the rename leaves the old file untouched.
  */
-export function atomicWriteJson(path: string, data: unknown, ops: AtomicOps = DEFAULT_ATOMIC_OPS): void {
+export function atomicWriteJson(path: string, data: unknown, ops: AtomicOps = DEFAULT_ATOMIC_OPS, midWrite?: () => void): void {
   const dir = dirname(path);
   mkdirSync(dir, { recursive: true });
   const tmp = `${path}.${process.pid}.tmp`;
@@ -155,6 +155,7 @@ export function atomicWriteJson(path: string, data: unknown, ops: AtomicOps = DE
     ops.writeTemp(tmp, `${JSON.stringify(data, null, 2)}\n`);
     // Never replace a good backup with a corrupt main file.
     if (existsSync(path) && isParsable(path)) copyFileSync(path, `${path}.bak`);
+    midWrite?.();
     ops.rename(tmp, path);
   } catch (err) {
     rmSync(tmp, { force: true });
@@ -255,6 +256,8 @@ export interface LedgerOptions extends LockOptions {
   maxPrs: number;
   now?: () => number;
   ops?: AtomicOps;
+  /** Fires between the ledger temp write and the rename (VIGIL_CRASH_AT=ledger_midwrite). */
+  onMidWrite?: () => void;
 }
 
 export type CapReason = 'budget' | 'max_prs';
@@ -278,11 +281,14 @@ export class Ledger {
   private readonly ops: AtomicOps;
   private readonly now: () => number;
   private readonly unlock: () => void;
+  /** VIGIL_CRASH_AT=ledger_midwrite fires here, between the temp write and the rename. */
+  private readonly onMidWrite?: () => void;
   /** Where the data came from when opened: a fresh file, the main file or its backup. */
   readonly loadedFrom: 'new' | 'main' | 'backup';
   readonly removedTemps: string[];
 
   private constructor(o: LedgerOptions) {
+    this.onMidWrite = o.onMidWrite;
     this.path = join(o.dir, 'ledger.json');
     this.lockPath = join(o.dir, 'ledger.lock');
     this.ops = o.ops ?? DEFAULT_ATOMIC_OPS;
@@ -313,7 +319,7 @@ export class Ledger {
   }
 
   private save(): void {
-    atomicWriteJson(this.path, this.data, this.ops);
+    atomicWriteJson(this.path, this.data, this.ops, this.onMidWrite);
   }
 
   private at(): string {

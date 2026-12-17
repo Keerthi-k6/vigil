@@ -1,0 +1,52 @@
+{
+  "schema": "vigil.receipt/1",
+  "issueKey": "AaKAqULUWlL2MjQrJyb0",
+  "target": "bottle-cand",
+  "baseSha": "4bf4816ab20852a333c72a535b8b8579b4043522",
+  "patchSha": "4cf84bdef09d6e5b29420925e57dbc74f60ccb26",
+  "verdict": "pass",
+  "checks": {
+    "testFailsOnBase": {
+      "ok": true,
+      "exitCode": 1,
+      "kind": "assertion",
+      "excerpt": "E                             AssertionError: expected DieselServer.run() to start the (fake) app after emitting a deprecation warning, got TypeError: depr() missing 1 required positional argument: 'fix'"
+    },
+    "testPassesOnPatch": {
+      "ok": true,
+      "exitCode": 0
+    },
+    "suiteNoNewFailures": {
+      "ok": true,
+      "baseline": 0,
+      "patched": 0,
+      "newFailures": []
+    },
+    "diffScope": {
+      "ok": true,
+      "files": [
+        "bottle.py",
+        "test/test_diesel_server.py"
+      ],
+      "violations": []
+    },
+    "sonar": {
+      "ok": true,
+      "analysisRevision": "4cf84bdef09d6e5b29420925e57dbc74f60ccb26",
+      "issueResolved": true,
+      "newIssues": 0,
+      "qualityGate": "OK",
+      "waivedGateConditions": [
+        "new_coverage"
+      ]
+    }
+  },
+  "oneLineDiff": "- depr(0, 13, \"Diesel is not tested or supported and will be removed.\")  + depr(0, 13, \"Diesel is not tested or supported and will be removed.\", + \"Use a different server adapter.\")",
+  "failingOutput": "F                                                                        [100%]\n=================================== FAILURES ===================================\n__________ TestDieselServerDeprecation.test_run_calls_depr_correctly ___________\n\nself = <test.test_diesel_server.TestDieselServerDeprecation testMethod=test_run_calls_depr_correctly>\n\n    def test_run_calls_depr_correctly(self):\n        started = []\n    \n        class FakeApp(object):\n            def __init__(self, handler, port=None):\n                self.port = port\n    \n            def run(self):\n                started.append(self.port)\n    \n        diesel = types.ModuleType('diesel')\n        protocols = types.ModuleType('diesel.protocols')\n        wsgi = types.ModuleType('diesel.protocols.wsgi')\n        wsgi.WSGIApplication = FakeApp\n        diesel.protocols = protocols\n        protocols.wsgi = wsgi\n        fakes = {'diesel': diesel, 'diesel.protocols': protocols,\n                 'diesel.protocols.wsgi': wsgi}\n        saved = dict((k, sys.modules.get(k)) for k in fakes)\n        sys.modules.update(fakes)\n        try:\n            server = bottle.DieselServer(port=12345)\n            with warnings.catch_warnings():\n                warnings.simplefilter('ignore')\n                try:\n>                   server.run(lambda environ, start_response: [])\n\ntest/test_diesel_server.py:36: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ \n\nself = DieselServer()\nhandler = <function TestDieselServerDeprecation.test_run_calls_depr_correctly.<locals>.<lambda> at 0x106b89800>\n\n    def run(self, handler):\n>       depr(0, 13, \"Diesel is not tested or supported and will be removed.\")\nE       TypeError: depr() missing 1 required positional argument: 'fix'\n\nbottle.py:3617: TypeError\n\nDuring handling of the above exception, another exception occurred:\n\nself = <test.test_diesel_server.TestDieselServerDeprecation testMethod=test_run_calls_depr_correctly>\n\n    def test_run_calls_depr_correctly(self):\n        started = []\n    \n        class FakeApp(object):\n            def __init__(self, handler, port=None):\n                self.port = port\n    \n            def run(self):\n                started.append(self.port)\n    \n        diesel = types.ModuleType('diesel')\n        protocols = types.ModuleType('diesel.protocols')\n        wsgi = types.ModuleType('diesel.protocols.wsgi')\n        wsgi.WSGIApplication = FakeApp\n        diesel.protocols = protocols\n        protocols.wsgi = wsgi\n        fakes = {'diesel': diesel, 'diesel.protocols': protocols,\n                 'diesel.protocols.wsgi': wsgi}\n        saved = dict((k, sys.modules.get(k)) for k in fakes)\n        sys.modules.update(fakes)\n        try:\n            server = bottle.DieselServer(port=12345)\n            with warnings.catch_warnings():\n                warnings.simplefilter('ignore')\n                try:\n                    server.run(lambda environ, start_response: [])\n                except Exception as exc:\n>                   self.fail(\"expected DieselServer.run() to start the \"\n                              \"(fake) app after emitting a deprecation \"\n                              \"warning, got %s: %s\" % (type(exc).__name__, exc))\nE                             AssertionError: expected DieselServer.run() to start the (fake) app after emitting a deprecation warning, got TypeError: depr() missing 1 required positional argument: 'fix'\n\ntest/test_diesel_server.py:38: AssertionError\n=========================== short test summary info ============================\nFAILED test/test_diesel_server.py::TestDieselServerDeprecation::test_run_calls_depr_correctly\n1 failed in 0.12s",
+  "passingOutput": ".                                                                        [100%]\n1 passed in 0.07s",
+  "timings": {
+    "totalSec": 36
+  },
+  "costUsd": 1,
+  "createdAt": "2026-12-17T04:15:37.005Z"
+}

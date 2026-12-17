@@ -1,0 +1,43 @@
+=== kill -9 recovery rehearsal: target=bottle-cand points=scouted worktree_created tirion_test_started test_committed fix_committed ledger_midwrite suite_started checkpoint_saved ===
+--- crash point: scouted
+  crashed as planned (exit 75); resuming
+  resume exit 0, run dir 2026-12-17T04-04-54Z
+PASS resume-after:scouted
+--- crash point: worktree_created
+  crashed as planned (exit 75); resuming
+  resume exit 0, run dir 2026-12-17T04-06-35Z
+PASS resume-after:worktree_created
+--- crash point: tirion_test_started
+  crashed as planned (exit 75); resuming
+  resume exit 0, run dir 2026-12-17T04-08-05Z
+PASS resume-after:tirion_test_started
+--- crash point: test_committed
+  crashed as planned (exit 75); resuming
+  resume exit 0, run dir 2026-12-17T04-09-42Z
+PASS resume-after:test_committed
+--- crash point: fix_committed
+  crashed as planned (exit 75); resuming
+  resume exit 0, run dir 2026-12-17T04-11-11Z
+PASS resume-after:fix_committed
+--- crash point: ledger_midwrite
+  crashed as planned (exit 75); resuming
+  resume exit 0, run dir 2026-12-17T04-11-11Z
+FAIL resume-after:ledger_midwrite: runs/ledger.json missing after recovery
+--- crash point: suite_started
+  crashed as planned (exit 75); resuming
+  resume exit 0, run dir 2026-12-17T04-12-44Z
+PASS resume-after:suite_started
+--- crash point: checkpoint_saved
+  crashed as planned (exit 75); resuming
+  resume exit 0, run dir 2026-12-17T04-14-10Z
+PASS resume-after:checkpoint_saved
+
+=== rehearsal summary ===
+PASS resume-after:scouted
+PASS resume-after:worktree_created
+PASS resume-after:tirion_test_started
+PASS resume-after:test_committed
+PASS resume-after:fix_committed
+FAIL resume-after:ledger_midwrite: runs/ledger.json missing after recovery
+PASS resume-after:suite_started
+PASS resume-after:checkpoint_saved

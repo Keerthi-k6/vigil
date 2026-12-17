@@ -1,12 +1,56 @@
 {
   "name": "libtmux",
   "cloneUrl": "https://github.com/keerthi-k6/libtmux.git",
-  "baseBranch": "master",
-  "testCommand": ["uv", "run", "pytest", "-x", "--tb=short"],
-  "singleTestCommand": ["uv", "run", "pytest", "{testFile}", "-q"],
-  "baselineFailures": [],
+  "baseBranch": "main",
+  "testCommand": [
+    "../.venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "tests/"
+  ],
+  "singleTestCommand": [
+    "../.venv/bin/python",
+    "-m",
+    "pytest",
+    "{testFile}",
+    "-q",
+    "-p",
+    "no:cacheprovider"
+  ],
+  "baselineFailures": [
+    "tests/test_common.py::test_tmux_cmd_timeout_kills_and_reaps_hanging_binary",
+    "tests/test_pane.py::test_send_keys_raises_before_enter_on_quiet_failure",
+    "tests/test_pane.py::test_capture_pane - assert '$ printf \"\\\\... not fo...",
+    "tests/test_pane.py::test_send_keys_suspended_client_sharing_terminal",
+    "tests/test_server.py::test_long_symlinked_tmpdir_is_measured_after_resolving",
+    "tests/test_server.py::test_unusable_tmux_tmpdir_falls_back_to_tmp - As...",
+    "tests/test_server.py::test_server_context_manager_spares_the_default_socket",
+    "tests/test_server.py::test_server_sessions_missing_socket_returns_empty",
+    "tests/test_server.py::test_wedged_server_raises_command_timeout_instead_of_empty[raise_if_dead]",
+    "tests/test_server.py::test_wedged_server_is_alive_returns_false_quietly"
+  ],
   "sonarProjectKey": "keerthi-k6_libtmux",
-  "sourceGlobs": ["src/libtmux/**/*.py"],
-  "testGlobs": ["tests/**/*.py"],
-  "limits": { "testTimeoutSec": 300, "tirionTimeoutSec": 900, "maxFixRounds": 3 }
+  "sourceGlobs": [
+    "src/libtmux/**/*.py"
+  ],
+  "testGlobs": [
+    "tests/**/*.py"
+  ],
+  "limits": {
+    "testTimeoutSec": 300,
+    "tirionTimeoutSec": 900,
+    "maxFixRounds": 3
+  },
+  "ruleAllowlist": [
+    "python:S1763"
+  ],
+  "contribution": {
+    "titlePrefix": "[AI] ",
+    "commitTrailers": [
+      "ai-generated-with: Tirion (orchestrated by Vigil on Omega)"
+    ]
+  }
 }

@@ -1,0 +1,45 @@
+{
+  "name": "bottle-cand",
+  "cloneUrl": "https://github.com/Keerthi-k6/bottle.git",
+  "baseBranch": "main",
+  "testCommand": [
+    "python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-x"
+  ],
+  "singleTestCommand": [
+    "python",
+    "-m",
+    "pytest",
+    "{testFile}",
+    "-q",
+    "-p",
+    "no:cacheprovider"
+  ],
+  "baselineFailures": [],
+  "sonarProjectKey": "keerthi-k6_cand-bottle",
+  "sourceGlobs": [
+    "bottle.py"
+  ],
+  "testGlobs": [
+    "test/**/*.py"
+  ],
+  "contribution": {
+    "titlePrefix": "[AI] ",
+    "commitTrailers": [
+      "ai-generated-with: Tirion (orchestrated by Vigil on Omega)"
+    ]
+  },
+  "limits": {
+    "testTimeoutSec": 300,
+    "tirionTimeoutSec": 900,
+    "maxFixRounds": 3
+  },
+  "ruleAllowlist": [
+    "python:S930"
+  ]
+}

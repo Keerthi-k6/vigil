@@ -253,6 +253,7 @@ export async function openSession(o: WorkflowOptions, runId: string, once = fals
     now,
     isAlive: o.isAlive,
     ops: o.ops,
+    onMidWrite: crashRequested === 'ledger_midwrite' ? () => fireCrashAt('ledger_midwrite', crashRequested) : undefined,
   });
   try {
     const { state, resumed } = RunState.openOrCreate(

@@ -1,0 +1,10 @@
+=== kill -9 recovery rehearsal: target=bottle-cand points=ledger_midwrite ===
+--- crash point: ledger_midwrite
+  crashed as planned (exit 75); resuming
+  resume exit 0, run dir 2026-12-17T04-19-08Z
+  nothing durable yet: proving a fresh run rebuilds
+  fresh run exit 0, run dir 2026-12-17T04-21-44Z
+PASS fresh-rebuild-after:ledger_midwrite
+
+=== rehearsal summary ===
+PASS fresh-rebuild-after:ledger_midwrite

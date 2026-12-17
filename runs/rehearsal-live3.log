@@ -1,0 +1,10 @@
+=== kill -9 recovery rehearsal: target=bottle-cand points=ledger_midwrite ===
+--- crash point: ledger_midwrite
+  crashed as planned (exit 75); resuming
+  resume exit 0, run dir 2026-12-17T04-14-10Z
+  nothing durable yet: proving a fresh run rebuilds
+  fresh run exit 0, run dir 2026-12-17T04-19-08Z
+FAIL resume-after:ledger_midwrite: no resume event in runs/2026-12-17T04-19-08Z/events.jsonl
+
+=== rehearsal summary ===
+FAIL resume-after:ledger_midwrite: no resume event in runs/2026-12-17T04-19-08Z/events.jsonl

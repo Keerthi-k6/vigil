@@ -1,0 +1,45 @@
+=== kill -9 recovery rehearsal: target=bottle points=scouted worktree_created tirion_test_started test_committed fix_committed ledger_midwrite suite_started patch_pushed pr_created checkpoint_saved ===
+--- crash point: scouted
+  crashed as planned (exit 75); resuming
+  resume exit 0, run dir 2026-12-17T03-46-32Z
+FAIL resume-after:scouted: lockfile: .work/bottle/.venv/.lock
+--- crash point: worktree_created
+  crash did not fire (exit 0) at worktree_created
+FAIL crash:worktree_created(exit0): lockfile: .work/bottle/.venv/.lock
+--- crash point: tirion_test_started
+  crash did not fire (exit 0) at tirion_test_started
+FAIL crash:tirion_test_started(exit0): lockfile: .work/bottle/.venv/.lock
+--- crash point: test_committed
+  crash did not fire (exit 0) at test_committed
+FAIL crash:test_committed(exit0): lockfile: .work/bottle/.venv/.lock
+--- crash point: fix_committed
+  crash did not fire (exit 0) at fix_committed
+FAIL crash:fix_committed(exit0): lockfile: .work/bottle/.venv/.lock
+--- crash point: ledger_midwrite
+  crash did not fire (exit 0) at ledger_midwrite
+FAIL crash:ledger_midwrite(exit0): lockfile: .work/bottle/.venv/.lock
+--- crash point: suite_started
+  crash did not fire (exit 0) at suite_started
+FAIL crash:suite_started(exit0): lockfile: .work/bottle/.venv/.lock
+--- crash point: patch_pushed
+  crash did not fire (exit 0) at patch_pushed
+FAIL crash:patch_pushed(exit0): lockfile: .work/bottle/.venv/.lock
+--- crash point: pr_created
+  crash did not fire (exit 0) at pr_created
+FAIL crash:pr_created(exit0): lockfile: .work/bottle/.venv/.lock
+--- crash point: checkpoint_saved
+  crashed as planned (exit 75); resuming
+  resume exit 0, run dir 2026-12-17T03-48-26Z
+FAIL resume-after:checkpoint_saved: lockfile: .work/bottle/.venv/.lock
+
+=== rehearsal summary ===
+FAIL resume-after:scouted: lockfile: .work/bottle/.venv/.lock
+FAIL crash:worktree_created(exit0): lockfile: .work/bottle/.venv/.lock
+FAIL crash:tirion_test_started(exit0): lockfile: .work/bottle/.venv/.lock
+FAIL crash:test_committed(exit0): lockfile: .work/bottle/.venv/.lock
+FAIL crash:fix_committed(exit0): lockfile: .work/bottle/.venv/.lock
+FAIL crash:ledger_midwrite(exit0): lockfile: .work/bottle/.venv/.lock
+FAIL crash:suite_started(exit0): lockfile: .work/bottle/.venv/.lock
+FAIL crash:patch_pushed(exit0): lockfile: .work/bottle/.venv/.lock
+FAIL crash:pr_created(exit0): lockfile: .work/bottle/.venv/.lock
+FAIL resume-after:checkpoint_saved: lockfile: .work/bottle/.venv/.lock
