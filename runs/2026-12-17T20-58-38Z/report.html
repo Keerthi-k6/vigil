@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Vigil morning report: 2026-12-17T20-58-38Z</title>
+<style>
+:root{color-scheme:dark light;--bg:#0f1419;--panel:#171d25;--line:#2a3340;--text:#e6e9ee;--muted:#98a2b3;--pass:#3fb950;--fail:#f85149;--warn:#d29922;--bar:#58a6ff}
+*{box-sizing:border-box}
+body{margin:0;padding:2rem;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:64rem;margin:0 auto}
+h1{margin:0 0 .25rem;font-size:1.6rem}
+h2{margin:2.25rem 0 .75rem;font-size:1.2rem;border-bottom:1px solid var(--line);padding-bottom:.3rem}
+h3{margin:0 0 .5rem;font-size:1rem}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.85rem}
+pre{margin:.5rem 0 0;padding:.75rem;overflow:auto;white-space:pre-wrap;word-break:break-word;background:#0b0f14;border:1px solid var(--line);border-radius:6px}
+a{color:var(--bar)}
+.muted{color:var(--muted)}
+.counters{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.75rem;margin:1rem 0}
+.counter{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.75rem 1rem}
+.counter b{display:block;font-size:2rem;line-height:1.1}
+.counter span{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem;margin:0 0 1rem}
+.badges{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0}
+.badge,.chip{display:inline-block;padding:.1rem .55rem;border-radius:999px;border:1px solid var(--line);font-size:.8rem}
+.badge.pass{color:var(--pass);border-color:var(--pass)}
+.badge.fail{color:var(--fail);border-color:var(--fail)}
+.chip{color:var(--warn);border-color:var(--warn)}
+.chip.state{color:var(--muted);border-color:var(--line)}
+details{margin-top:.5rem}
+summary{cursor:pointer;color:var(--muted)}
+ul.plain{padding-left:1.2rem}
+ol.timeline{list-style:none;padding:0;margin:0}
+.row{display:grid;grid-template-columns:minmax(8rem,16rem) 1fr 6rem;gap:.75rem;align-items:center;padding:.15rem 0}
+.row .label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .dur{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.track{display:block;height:.7rem;background:var(--panel);border-radius:4px;overflow:hidden}
+.bar{display:block;height:100%;background:var(--bar);border-radius:4px}
+.bar.cut{background:repeating-linear-gradient(45deg,var(--fail),var(--fail) 4px,transparent 4px,transparent 8px)}
+.restart{margin:.5rem 0;padding:.3rem .75rem;border-left:4px solid var(--warn);background:var(--panel);color:var(--warn)}
+table{width:100%;border-collapse:collapse;margin-top:.75rem}
+th,td{text-align:left;padding:.3rem .5rem;border-bottom:1px solid var(--line)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+@media print{
+:root{--bg:#fff;--panel:#f6f8fa;--line:#d0d7de;--text:#1f2328;--muted:#57606a;--pass:#1a7f37;--fail:#cf222e;--warn:#9a6700;--bar:#0969da}
+body{padding:0}
+pre{background:#fff}
+.card,.row,.restart{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Vigil morning report: 2026-12-17T20-58-38Z</h1>
+<p class="muted">Tonight in one line: 1 finding examined, 1 verified, 0 withheld or failed, $0.00 spent.</p>
+<div class="counters">
+<div class="counter"><b>1</b><span>Findings examined</span></div>
+<div class="counter"><b>1</b><span>Verified</span></div>
+<div class="counter"><b>0</b><span>Withheld or failed</span></div>
+<div class="counter"><b>$0.00 of $15.00</b><span>Spent of budget</span></div>
+<div class="counter"><b>0 of 1</b><span>PRs opened</span></div>
+</div>
+</header>
+<section>
+<h2>Bugs you would have shipped</h2>
+<article class="card">
+<h3>python:S930 in <code>bottle.py:3617</code></h3>
+<p>AaKAqULUWlL2MjQrJyb0. Add 1 missing arguments; &#39;depr&#39; expects at least 4 positional arguments.</p>
+<p class="muted">State: verified</p>
+<div class="badges"><span class="badge pass">✓ testFailsOnBase: pass</span><span class="badge pass">✓ testPassesOnPatch: pass</span><span class="badge pass">✓ suiteNoNewFailures: pass</span><span class="badge pass">✓ diffScope: pass</span><span class="badge pass">✓ sonar: pass</span></div>
+<p>One-line diff: <code>- depr(0, 13, &quot;Diesel is not tested or supported and will be removed.&quot;)  + depr(0, 13, &quot;Diesel is not tested or supported and will be removed.&quot;, + &quot;Use a different server adapter.&quot;)</code></p>
+<p>Expected/actual: E           AssertionError: expected DieselServer.run() to emit a DeprecationWarning, got TypeError: depr() missing 1 required positional argument: &#39;fix&#39;</p>
+<details><summary>Failing output on the base</summary><pre>F                                                                        [100%]
+=================================== FAILURES ===================================
+________ TestDieselServerDeprecation.test_run_emits_deprecation_warning ________
+
+self = &lt;test.test_diesel_server_depr.TestDieselServerDeprecation testMethod=test_run_emits_deprecation_warning&gt;
+
+    def test_run_emits_deprecation_warning(self):
+        &quot;&quot;&quot; DieselServer.run() must emit a DeprecationWarning, not crash in depr() &quot;&quot;&quot;
+        server = bottle.DieselServer()
+        error = None
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter(&quot;always&quot;)
+            try:
+                server.run(lambda environ, start_response: [])
+            except ImportError:
+                pass  # diesel itself may not be installed; that is fine.
+            except Exception as exc:
+                error = exc
+        if error is not None:
+&gt;           self.fail(&quot;expected DieselServer.run() to emit a DeprecationWarning, &quot;
+                      &quot;got %s: %s&quot; % (type(error).__name__, error))
+E           AssertionError: expected DieselServer.run() to emit a DeprecationWarning, got TypeError: depr() missing 1 required positional argument: &#39;fix&#39;
+
+test/test_diesel_server_depr.py:23: AssertionError
+=========================== short test summary info ============================
+FAILED test/test_diesel_server_depr.py::TestDieselServerDeprecation::test_run_emits_deprecation_warning
+1 failed in 0.08s</pre></details>
+<details><summary>Passing output on the patch</summary><pre>.                                                                        [100%]
+1 passed in 0.07s</pre></details>
+</article>
+</section>
+<section>
+<h2>Withheld items</h2>
+<p class="muted">None.</p>
+</section>
+<section>
+<h2>What went wrong</h2>
+<p class="muted">Nothing went wrong that the log recorded.</p>
+</section>
+<section>
+<h2>The night, step by step</h2>
+<ol class="timeline">
+<li class="row"><span class="label">scout</span><span class="track"><span class="bar" style="width:100.0%"></span></span><span class="dur">0.0s</span></li>
+<li class="row"><span class="label">worktree</span><span class="track"><span class="bar" style="width:1.0%"></span></span><span class="dur">0.0s</span></li>
+<li class="row"><span class="label">test</span><span class="track"><span class="bar" style="width:1.0%"></span></span><span class="dur">0.0s</span></li>
+<li class="row"><span class="label">fix</span><span class="track"><span class="bar" style="width:1.0%"></span></span><span class="dur">0.0s</span></li>
+<li class="row"><span class="label">verify</span><span class="track"><span class="bar" style="width:1.0%"></span></span><span class="dur">0.0s</span></li>
+<li class="row"><span class="label">pr</span><span class="track"><span class="bar" style="width:1.0%"></span></span><span class="dur">0.0s</span></li>
+</ol>
+</section>
+<section>
+<h2>Spend and timings</h2>
+<p>Spent $0.00 of $15.00. Pull requests opened: 0 of 1.</p>
+<span class="track"><span class="bar" style="width:0.0%"></span></span>
+<table>
+<thead><tr><th>Step</th><th class="num">Runs</th><th class="num">Total</th><th class="num">Average</th></tr></thead>
+<tbody>
+<tr><td>fix</td><td class="num">1</td><td class="num">0.0s</td><td class="num">0.0s</td></tr>
+<tr><td>pr</td><td class="num">1</td><td class="num">0.0s</td><td class="num">0.0s</td></tr>
+<tr><td>scout</td><td class="num">1</td><td class="num">0.0s</td><td class="num">0.0s</td></tr>
+<tr><td>test</td><td class="num">1</td><td class="num">0.0s</td><td class="num">0.0s</td></tr>
+<tr><td>verify</td><td class="num">1</td><td class="num">0.0s</td><td class="num">0.0s</td></tr>
+<tr><td>worktree</td><td class="num">1</td><td class="num">0.0s</td><td class="num">0.0s</td></tr>
+</tbody>
+</table>
+</section>
+</main>
+</body>
+</html>

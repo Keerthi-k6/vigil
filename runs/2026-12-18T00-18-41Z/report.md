@@ -1,0 +1,74 @@
+# Vigil morning report: 2026-12-18T00-18-41Z
+
+Tonight in one line: 1 finding examined, 1 verified, 0 withheld or failed, $0.00 spent.
+
+## Bugs you would have shipped
+
+### python:S930 in `bottle.py:3617`
+
+- Issue: AaKAqULUWlL2MjQrJyb0. Add 1 missing arguments; 'depr' expects at least 4 positional arguments.
+- State: verified
+- One-line diff: `- depr(0, 13, "Diesel is not tested or supported and will be removed.")  + depr(0, 13, "Diesel is not tested or supported and will be removed.", + "Use a different server adapter.")`
+- Expected/actual: E           AssertionError: expected DieselServer.run() to emit a DeprecationWarning, got TypeError: depr() missing 1 required positional argument: 'fix'
+
+Failing output on the base:
+
+```
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________ TestDieselServerDeprecation.test_run_emits_deprecation_warning ________
+
+self = <test.test_diesel_server_depr.TestDieselServerDeprecation testMethod=test_run_emits_deprecation_warning>
+
+    def test_run_emits_deprecation_warning(self):
+        """ DieselServer.run() must emit a DeprecationWarning, not crash in depr() """
+        server = bottle.DieselServer()
+        error = None
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            try:
+                server.run(lambda environ, start_response: [])
+            except ImportError:
+                pass  # diesel itself may not be installed; that is fine.
+            except Exception as exc:
+                error = exc
+        if error is not None:
+>           self.fail("expected DieselServer.run() to emit a DeprecationWarning, "
+                      "got %s: %s" % (type(error).__name__, error))
+E           AssertionError: expected DieselServer.run() to emit a DeprecationWarning, got TypeError: depr() missing 1 required positional argument: 'fix'
+
+test/test_diesel_server_depr.py:23: AssertionError
+=========================== short test summary info ============================
+FAILED test/test_diesel_server_depr.py::TestDieselServerDeprecation::test_run_emits_deprecation_warning
+1 failed in 0.08s
+```
+
+Passing output on the patch:
+
+```
+.                                                                        [100%]
+1 passed in 0.07s
+```
+
+## Withheld items
+
+None.
+
+## What went wrong
+
+Nothing went wrong that the log recorded.
+
+## Spend and timings
+
+- Spent: $0.00 of $15.00
+- Pull requests opened: 0 of 1
+- fix: 0.0s over 1 run
+- pr: 0.0s over 1 run
+- scout: 0.0s over 1 run
+- test: 0.0s over 1 run
+- verify: 0.0s over 1 run
+- worktree: 0.0s over 1 run
+
+## Steps retried after a restart
+
+None.
