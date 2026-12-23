@@ -1,0 +1,150 @@
+{
+  "version": 1,
+  "workflowId": "vigil.pipeline",
+  "runId": "2026-12-23T06-42-27Z",
+  "savedAt": "2026-12-23T06:42:27.652Z",
+  "checkpoint": {
+    "id": "workflow_checkpoint_1b05efc4-873b-491f-bcc9-bbd8fa6f02da",
+    "phase": "after_superstep",
+    "superstep": 2,
+    "createdAt": "2026-12-23T06:42:27.652Z",
+    "completedNodeIds": [
+      "in",
+      "scout",
+      "out"
+    ],
+    "scheduledNodeIds": [
+      "in",
+      "scout",
+      "out"
+    ],
+    "matchedEdgeIds": [
+      "e_in",
+      "e_scout_halt"
+    ],
+    "nextNodeIds": [],
+    "state": {
+      "input": {
+        "target": "matrix",
+        "runId": "2026-12-23T06-42-27Z"
+      },
+      "nodes": {
+        "in": {
+          "target": "matrix",
+          "runId": "2026-12-23T06-42-27Z"
+        },
+        "scout": {
+          "id": "tool_call_a8f1e47f-7d59-456a-8ad3-d1de15b8dce1",
+          "name": "vigil_scout",
+          "ok": true,
+          "content": {
+            "status": "halted",
+            "reason": "no_candidate"
+          },
+          "metadata": {
+            "durationMs": 473
+          }
+        },
+        "out": {
+          "id": "tool_call_a8f1e47f-7d59-456a-8ad3-d1de15b8dce1",
+          "name": "vigil_scout",
+          "ok": true,
+          "content": {
+            "status": "halted",
+            "reason": "no_candidate"
+          },
+          "metadata": {
+            "durationMs": 473
+          }
+        }
+      },
+      "steps": [
+        {
+          "nodeId": "in",
+          "kind": "input",
+          "status": "succeeded",
+          "superstep": 0,
+          "startedAt": "2026-12-23T06:42:27.159Z",
+          "endedAt": "2026-12-23T06:42:27.159Z",
+          "input": {
+            "target": "matrix",
+            "runId": "2026-12-23T06-42-27Z"
+          },
+          "output": {
+            "target": "matrix",
+            "runId": "2026-12-23T06-42-27Z"
+          }
+        },
+        {
+          "nodeId": "scout",
+          "kind": "tool",
+          "status": "succeeded",
+          "superstep": 1,
+          "startedAt": "2026-12-23T06:42:27.168Z",
+          "endedAt": "2026-12-23T06:42:27.641Z",
+          "input": {
+            "target": "matrix",
+            "runId": "2026-12-23T06-42-27Z"
+          },
+          "output": {
+            "id": "tool_call_a8f1e47f-7d59-456a-8ad3-d1de15b8dce1",
+            "name": "vigil_scout",
+            "ok": true,
+            "content": {
+              "status": "halted",
+              "reason": "no_candidate"
+            },
+            "metadata": {
+              "durationMs": 473
+            }
+          },
+          "toolResult": {
+            "id": "tool_call_a8f1e47f-7d59-456a-8ad3-d1de15b8dce1",
+            "name": "vigil_scout",
+            "ok": true,
+            "content": {
+              "status": "halted",
+              "reason": "no_candidate"
+            },
+            "metadata": {
+              "durationMs": 473
+            }
+          }
+        },
+        {
+          "nodeId": "out",
+          "kind": "output",
+          "status": "succeeded",
+          "superstep": 2,
+          "startedAt": "2026-12-23T06:42:27.651Z",
+          "endedAt": "2026-12-23T06:42:27.651Z",
+          "input": {
+            "id": "tool_call_a8f1e47f-7d59-456a-8ad3-d1de15b8dce1",
+            "name": "vigil_scout",
+            "ok": true,
+            "content": {
+              "status": "halted",
+              "reason": "no_candidate"
+            },
+            "metadata": {
+              "durationMs": 473
+            }
+          },
+          "output": {
+            "id": "tool_call_a8f1e47f-7d59-456a-8ad3-d1de15b8dce1",
+            "name": "vigil_scout",
+            "ok": true,
+            "content": {
+              "status": "halted",
+              "reason": "no_candidate"
+            },
+            "metadata": {
+              "durationMs": 473
+            }
+          }
+        }
+      ]
+    },
+    "graphFingerprint": "99aedfa6db019d6775af71d37b03be294108cc71188624c8727356943de8b9a6"
+  }
+}

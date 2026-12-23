@@ -1,9 +1,9 @@
 {
   "version": 1,
   "run": {
-    "id": "2026-12-17T05-44-57Z",
-    "budgetUsd": 20,
-    "spentUsd": 1,
+    "id": "2026-12-23T11-10-50Z",
+    "budgetUsd": 18.5,
+    "spentUsd": 0,
     "prsOpened": 0,
     "maxPrs": 3
   },
@@ -57,6 +57,735 @@
       "testFile": "test/test_diesel_server_depr.py",
       "patchSha": "c0290f31963871a548533e1c199dec5af8abcc13",
       "receiptPath": "runs/2026-12-17T05-44-57Z/receipts/AaKAqULUWlL2MjQrJyb0.json"
+    },
+    "AaKAg043eYfQzW3Yq49D": {
+      "issueKey": "AaKAg043eYfQzW3Yq49D",
+      "target": "matrix",
+      "rule": "javascript:S3403",
+      "file": "src/matrix.js",
+      "line": 287,
+      "message": "Remove this \"===\" check; it will always be false. Did you mean to use \"==\"?",
+      "severity": "MAJOR",
+      "branch": "vigil/matrix/AaKAg043eYfQzW3Yq49D",
+      "worktree": ".work/matrix/AaKAg043eYfQzW3Yq49D",
+      "state": "withheld",
+      "attempts": 0,
+      "history": [
+        {
+          "state": "candidate",
+          "at": "2026-12-23T06:29:03.268Z"
+        },
+        {
+          "state": "scouted",
+          "at": "2026-12-23T06:29:03.278Z",
+          "note": "chosen"
+        },
+        {
+          "state": "worktree_ready",
+          "at": "2026-12-23T06:29:04.501Z"
+        },
+        {
+          "state": "withheld",
+          "at": "2026-12-23T06:29:37.151Z",
+          "note": "no_failing_test"
+        }
+      ],
+      "baseSha": "da8f1f605ba315613f53de179cdb960b1bef5747",
+      "tirion": {
+        "sessionId": "sess_ecc5fb033fd988bd",
+        "rounds": 0,
+        "costUsd": 1
+      },
+      "withheld": {
+        "reason": "no_failing_test",
+        "step": "test"
+      }
+    },
+    "AaKAg043eYfQzW3Yq49E": {
+      "issueKey": "AaKAg043eYfQzW3Yq49E",
+      "target": "matrix",
+      "rule": "javascript:S3403",
+      "file": "src/matrix.js",
+      "line": 289,
+      "message": "Remove this \"===\" check; it will always be false. Did you mean to use \"==\"?",
+      "severity": "MAJOR",
+      "branch": "vigil/matrix/AaKAg043eYfQzW3Yq49E",
+      "worktree": ".work/matrix/AaKAg043eYfQzW3Yq49E",
+      "state": "withheld",
+      "attempts": 0,
+      "history": [
+        {
+          "state": "candidate",
+          "at": "2026-12-23T06:29:38.436Z"
+        },
+        {
+          "state": "scouted",
+          "at": "2026-12-23T06:29:38.447Z",
+          "note": "chosen"
+        },
+        {
+          "state": "worktree_ready",
+          "at": "2026-12-23T06:29:39.480Z"
+        },
+        {
+          "state": "withheld",
+          "at": "2026-12-23T06:30:29.447Z",
+          "note": "no_failing_test"
+        }
+      ],
+      "baseSha": "da8f1f605ba315613f53de179cdb960b1bef5747",
+      "tirion": {
+        "sessionId": "sess_05902a92ba0fad56",
+        "rounds": 0,
+        "costUsd": 1
+      },
+      "withheld": {
+        "reason": "no_failing_test",
+        "step": "test"
+      }
+    },
+    "AaKAg043eYfQzW3Yq49F": {
+      "issueKey": "AaKAg043eYfQzW3Yq49F",
+      "target": "matrix",
+      "rule": "javascript:S3403",
+      "file": "src/matrix.js",
+      "line": 312,
+      "message": "Remove this \"===\" check; it will always be false. Did you mean to use \"==\"?",
+      "severity": "MAJOR",
+      "branch": "vigil/matrix/AaKAg043eYfQzW3Yq49F",
+      "worktree": ".work/matrix/AaKAg043eYfQzW3Yq49F",
+      "state": "withheld",
+      "attempts": 0,
+      "history": [
+        {
+          "state": "candidate",
+          "at": "2026-12-23T06:30:31.146Z"
+        },
+        {
+          "state": "scouted",
+          "at": "2026-12-23T06:30:31.172Z",
+          "note": "chosen"
+        },
+        {
+          "state": "worktree_ready",
+          "at": "2026-12-23T06:30:32.521Z"
+        },
+        {
+          "state": "withheld",
+          "at": "2026-12-23T06:31:06.679Z",
+          "note": "no_failing_test"
+        }
+      ],
+      "baseSha": "da8f1f605ba315613f53de179cdb960b1bef5747",
+      "tirion": {
+        "sessionId": "sess_46a5ac12e8c5abc2",
+        "rounds": 0,
+        "costUsd": 1
+      },
+      "withheld": {
+        "reason": "no_failing_test",
+        "step": "test"
+      }
+    },
+    "AaKAg043eYfQzW3Yq49G": {
+      "issueKey": "AaKAg043eYfQzW3Yq49G",
+      "target": "matrix",
+      "rule": "javascript:S3403",
+      "file": "src/matrix.js",
+      "line": 314,
+      "message": "Remove this \"===\" check; it will always be false. Did you mean to use \"==\"?",
+      "severity": "MAJOR",
+      "branch": "vigil/matrix/AaKAg043eYfQzW3Yq49G",
+      "worktree": ".work/matrix/AaKAg043eYfQzW3Yq49G",
+      "state": "withheld",
+      "attempts": 0,
+      "history": [
+        {
+          "state": "candidate",
+          "at": "2026-12-23T06:31:07.999Z"
+        },
+        {
+          "state": "scouted",
+          "at": "2026-12-23T06:31:08.011Z",
+          "note": "chosen"
+        },
+        {
+          "state": "worktree_ready",
+          "at": "2026-12-23T06:31:09.038Z"
+        },
+        {
+          "state": "withheld",
+          "at": "2026-12-23T06:32:20.171Z",
+          "note": "no_failing_test"
+        }
+      ],
+      "baseSha": "da8f1f605ba315613f53de179cdb960b1bef5747",
+      "tirion": {
+        "sessionId": "sess_21e1e685ed74dde1",
+        "rounds": 0,
+        "costUsd": 1
+      },
+      "withheld": {
+        "reason": "no_failing_test",
+        "step": "test"
+      }
+    },
+    "AaKAg043eYfQzW3Yq49H": {
+      "issueKey": "AaKAg043eYfQzW3Yq49H",
+      "target": "matrix",
+      "rule": "javascript:S3403",
+      "file": "src/matrix.js",
+      "line": 323,
+      "message": "Remove this \"!==\" check; it will always be true. Did you mean to use \"!=\"?",
+      "severity": "MAJOR",
+      "branch": "vigil/matrix/AaKAg043eYfQzW3Yq49H",
+      "worktree": ".work/matrix/AaKAg043eYfQzW3Yq49H",
+      "state": "withheld",
+      "attempts": 0,
+      "history": [
+        {
+          "state": "candidate",
+          "at": "2026-12-23T06:32:21.265Z"
+        },
+        {
+          "state": "scouted",
+          "at": "2026-12-23T06:32:21.274Z",
+          "note": "chosen"
+        },
+        {
+          "state": "worktree_ready",
+          "at": "2026-12-23T06:32:22.373Z"
+        },
+        {
+          "state": "test_written",
+          "at": "2026-12-23T06:33:14.139Z"
+        },
+        {
+          "state": "fix_ok",
+          "at": "2026-12-23T06:33:45.604Z"
+        },
+        {
+          "state": "withheld",
+          "at": "2026-12-23T06:35:05.796Z",
+          "note": "sonar_check_failed"
+        }
+      ],
+      "baseSha": "da8f1f605ba315613f53de179cdb960b1bef5747",
+      "tirion": {
+        "sessionId": "sess_b9b1e29c0feb9588",
+        "rounds": 1,
+        "costUsd": 1
+      },
+      "testSha": "7cc9eb9cf48963633f1ce37c113633991ea85ff1",
+      "testFile": "src/__tests__/matrix/reduced_echelon_form_regression.test.js",
+      "patchSha": "1572a09747a9cbad29191e17402cef563421182c",
+      "receiptPath": "runs/2026-12-23T06-29-02Z/receipts/AaKAg043eYfQzW3Yq49H.json",
+      "withheld": {
+        "reason": "sonar_check_failed",
+        "step": "verify"
+      }
+    },
+    "AaKAg043eYfQzW3Yq49O": {
+      "issueKey": "AaKAg043eYfQzW3Yq49O",
+      "target": "matrix",
+      "rule": "javascript:S3403",
+      "file": "src/matrix.js",
+      "line": 915,
+      "message": "Remove this \"===\" check; it will always be false. Did you mean to use \"==\"?",
+      "severity": "MAJOR",
+      "branch": "vigil/matrix/AaKAg043eYfQzW3Yq49O",
+      "worktree": ".work/matrix/AaKAg043eYfQzW3Yq49O",
+      "state": "withheld",
+      "attempts": 0,
+      "history": [
+        {
+          "state": "candidate",
+          "at": "2026-12-23T06:35:06.361Z"
+        },
+        {
+          "state": "scouted",
+          "at": "2026-12-23T06:35:06.373Z",
+          "note": "chosen"
+        },
+        {
+          "state": "worktree_ready",
+          "at": "2026-12-23T06:35:08.102Z"
+        },
+        {
+          "state": "withheld",
+          "at": "2026-12-23T06:35:37.329Z",
+          "note": "no_failing_test"
+        }
+      ],
+      "baseSha": "da8f1f605ba315613f53de179cdb960b1bef5747",
+      "tirion": {
+        "sessionId": "sess_a210f7f8987d9cc8",
+        "rounds": 0,
+        "costUsd": 1
+      },
+      "withheld": {
+        "reason": "no_failing_test",
+        "step": "test"
+      }
+    },
+    "AaKAg043eYfQzW3Yq49P": {
+      "issueKey": "AaKAg043eYfQzW3Yq49P",
+      "target": "matrix",
+      "rule": "javascript:S3403",
+      "file": "src/matrix.js",
+      "line": 953,
+      "message": "Remove this \"===\" check; it will always be false. Did you mean to use \"==\"?",
+      "severity": "MAJOR",
+      "branch": "vigil/matrix/AaKAg043eYfQzW3Yq49P",
+      "worktree": ".work/matrix/AaKAg043eYfQzW3Yq49P",
+      "state": "withheld",
+      "attempts": 0,
+      "history": [
+        {
+          "state": "candidate",
+          "at": "2026-12-23T06:35:38.642Z"
+        },
+        {
+          "state": "scouted",
+          "at": "2026-12-23T06:35:38.657Z",
+          "note": "chosen"
+        },
+        {
+          "state": "worktree_ready",
+          "at": "2026-12-23T06:35:39.786Z"
+        },
+        {
+          "state": "withheld",
+          "at": "2026-12-23T06:36:20.354Z",
+          "note": "no_failing_test"
+        }
+      ],
+      "baseSha": "da8f1f605ba315613f53de179cdb960b1bef5747",
+      "tirion": {
+        "sessionId": "sess_9767495c5f745737",
+        "rounds": 0,
+        "costUsd": 1
+      },
+      "withheld": {
+        "reason": "no_failing_test",
+        "step": "test"
+      }
+    },
+    "AaKAoQlReYfQzW3YsBZ1": {
+      "issueKey": "AaKAoQlReYfQzW3YsBZ1",
+      "target": "libtmux",
+      "rule": "python:S5443",
+      "file": "src/libtmux/_internal/env.py",
+      "line": 54,
+      "message": "Make sure publicly writable directories are used safely here.",
+      "severity": "CRITICAL",
+      "branch": "vigil/libtmux/AaKAoQlReYfQzW3YsBZ1",
+      "worktree": ".work/libtmux/AaKAoQlReYfQzW3YsBZ1",
+      "state": "withheld",
+      "attempts": 0,
+      "history": [
+        {
+          "state": "candidate",
+          "at": "2026-12-23T06:36:22.949Z"
+        },
+        {
+          "state": "scouted",
+          "at": "2026-12-23T06:36:22.982Z",
+          "note": "chosen"
+        },
+        {
+          "state": "worktree_ready",
+          "at": "2026-12-23T06:36:24.402Z"
+        },
+        {
+          "state": "withheld",
+          "at": "2026-12-23T06:36:45.506Z",
+          "note": "no_failing_test"
+        }
+      ],
+      "baseSha": "e15c1f6e175a7062ac2a93637bd9f5ceae4e780d",
+      "tirion": {
+        "sessionId": "sess_729df5470a92693e",
+        "rounds": 0,
+        "costUsd": 1
+      },
+      "withheld": {
+        "reason": "no_failing_test",
+        "step": "test"
+      }
+    },
+    "AaKAoQm8eYfQzW3YsBZ2": {
+      "issueKey": "AaKAoQm8eYfQzW3YsBZ2",
+      "target": "libtmux",
+      "rule": "python:S1763",
+      "file": "src/libtmux/session.py",
+      "line": 758,
+      "message": "Delete this unreachable code or refactor the code to make it reachable.",
+      "severity": "MAJOR",
+      "branch": "vigil/libtmux/AaKAoQm8eYfQzW3YsBZ2",
+      "worktree": ".work/libtmux/AaKAoQm8eYfQzW3YsBZ2",
+      "state": "withheld",
+      "attempts": 0,
+      "history": [
+        {
+          "state": "candidate",
+          "at": "2026-12-23T06:36:46.870Z"
+        },
+        {
+          "state": "scouted",
+          "at": "2026-12-23T06:36:46.907Z",
+          "note": "chosen"
+        },
+        {
+          "state": "worktree_ready",
+          "at": "2026-12-23T06:36:48.167Z"
+        },
+        {
+          "state": "withheld",
+          "at": "2026-12-23T06:37:24.527Z",
+          "note": "no_failing_test"
+        }
+      ],
+      "baseSha": "e15c1f6e175a7062ac2a93637bd9f5ceae4e780d",
+      "tirion": {
+        "sessionId": "sess_3923764f925875f4",
+        "rounds": 0,
+        "costUsd": 1
+      },
+      "withheld": {
+        "reason": "no_failing_test",
+        "step": "test"
+      }
+    },
+    "AaKh0OVYvH-HVFCbYsVk": {
+      "issueKey": "AaKh0OVYvH-HVFCbYsVk",
+      "target": "httplib2",
+      "rule": "python:S3827",
+      "file": "httplib2/__init__.py",
+      "line": 756,
+      "message": "auth is used before it is defined. Move the definition before.",
+      "severity": "BLOCKER",
+      "branch": "vigil/httplib2/AaKh0OVYvH-HVFCbYsVk",
+      "worktree": ".work/httplib2/AaKh0OVYvH-HVFCbYsVk",
+      "state": "withheld",
+      "attempts": 0,
+      "history": [
+        {
+          "state": "candidate",
+          "at": "2026-12-23T07:48:20.850Z"
+        },
+        {
+          "state": "scouted",
+          "at": "2026-12-23T07:48:20.860Z",
+          "note": "chosen"
+        },
+        {
+          "state": "worktree_ready",
+          "at": "2026-12-23T07:48:21.963Z"
+        },
+        {
+          "state": "test_written",
+          "at": "2026-12-23T07:48:55.654Z"
+        },
+        {
+          "state": "fix_ok",
+          "at": "2026-12-23T07:49:07.155Z"
+        },
+        {
+          "state": "withheld",
+          "at": "2026-12-23T07:49:07.522Z",
+          "note": "no_failing_test"
+        }
+      ],
+      "baseSha": "b4e03b7ddb64bb69281e742a6c1cd4bd8be91e9d",
+      "tirion": {
+        "sessionId": "sess_fcc4e6d5ee33b454",
+        "rounds": 1,
+        "costUsd": 1
+      },
+      "testSha": "d1409e307001491bf48ed0d78328d283e418adc9",
+      "testFile": "tests/test_auth.py",
+      "patchSha": "730455fbd47614771f39b71f346c401accf440c8",
+      "receiptPath": "runs/2026-12-23T07-48-19Z/receipts/AaKh0OVYvH-HVFCbYsVk.json",
+      "withheld": {
+        "reason": "no_failing_test",
+        "step": "verify"
+      }
+    },
+    "AaKh0oH_kguuLLD4Ke2X": {
+      "issueKey": "AaKh0oH_kguuLLD4Ke2X",
+      "target": "dateutil",
+      "rule": "python:S5779",
+      "file": "src/dateutil/parser/_parser.py",
+      "line": 1451,
+      "message": "Don't use assert inside a try-except that catches AssertionError.",
+      "severity": "CRITICAL",
+      "branch": "vigil/dateutil/AaKh0oH_kguuLLD4Ke2X",
+      "worktree": ".work/dateutil/AaKh0oH_kguuLLD4Ke2X",
+      "state": "withheld",
+      "attempts": 0,
+      "history": [
+        {
+          "state": "candidate",
+          "at": "2026-12-23T07:49:09.183Z"
+        },
+        {
+          "state": "scouted",
+          "at": "2026-12-23T07:49:09.197Z",
+          "note": "chosen"
+        },
+        {
+          "state": "worktree_ready",
+          "at": "2026-12-23T07:49:10.163Z"
+        },
+        {
+          "state": "test_written",
+          "at": "2026-12-23T07:50:32.222Z"
+        },
+        {
+          "state": "fix_ok",
+          "at": "2026-12-23T07:50:56.124Z"
+        },
+        {
+          "state": "withheld",
+          "at": "2026-12-23T07:50:56.742Z",
+          "note": "no_failing_test"
+        }
+      ],
+      "baseSha": "b06a4e661a5439e7214497413363c81686d8e1e0",
+      "tirion": {
+        "sessionId": "sess_4641e77118aeaf35",
+        "rounds": 1,
+        "costUsd": 1.5
+      },
+      "testSha": "0cfd4984cec0eec3595107139e71197fff14fa55",
+      "testFile": "tests/test_tzstr_optimized.py",
+      "patchSha": "d602e6c4ecbc411ef2b57f74f107dac6ca7ea702",
+      "receiptPath": "runs/2026-12-23T07-49-08Z/receipts/AaKh0oH_kguuLLD4Ke2X.json",
+      "withheld": {
+        "reason": "no_failing_test",
+        "step": "verify"
+      }
+    },
+    "AaKh0oH_kguuLLD4Ke2Y": {
+      "issueKey": "AaKh0oH_kguuLLD4Ke2Y",
+      "target": "dateutil",
+      "rule": "python:S5779",
+      "file": "src/dateutil/parser/_parser.py",
+      "line": 1517,
+      "message": "Don't use assert inside a try-except that catches AssertionError.",
+      "severity": "CRITICAL",
+      "branch": "vigil/dateutil/AaKh0oH_kguuLLD4Ke2Y",
+      "worktree": ".work/dateutil/AaKh0oH_kguuLLD4Ke2Y",
+      "state": "withheld",
+      "attempts": 0,
+      "history": [
+        {
+          "state": "candidate",
+          "at": "2026-12-23T07:50:57.973Z"
+        },
+        {
+          "state": "scouted",
+          "at": "2026-12-23T07:50:57.991Z",
+          "note": "chosen"
+        },
+        {
+          "state": "worktree_ready",
+          "at": "2026-12-23T07:50:59.022Z"
+        },
+        {
+          "state": "test_written",
+          "at": "2026-12-23T07:51:47.004Z"
+        },
+        {
+          "state": "fix_ok",
+          "at": "2026-12-23T07:52:08.323Z"
+        },
+        {
+          "state": "withheld",
+          "at": "2026-12-23T07:52:08.695Z",
+          "note": "no_failing_test"
+        }
+      ],
+      "baseSha": "b06a4e661a5439e7214497413363c81686d8e1e0",
+      "tirion": {
+        "sessionId": "sess_2405b4c7fc6fa922",
+        "rounds": 1,
+        "costUsd": 1
+      },
+      "testSha": "85c1b5a7122ec35cbf25dd471442f97cf883aff5",
+      "testFile": "tests/test_tzstr_assert_stripped.py",
+      "patchSha": "eb5e6443ca626f0491c5ea199d73217a157a3bb0",
+      "receiptPath": "runs/2026-12-23T07-49-08Z/receipts/AaKh0oH_kguuLLD4Ke2Y.json",
+      "withheld": {
+        "reason": "no_failing_test",
+        "step": "verify"
+      }
+    },
+    "AaKh0oH_kguuLLD4Ke2Z": {
+      "issueKey": "AaKh0oH_kguuLLD4Ke2Z",
+      "target": "dateutil",
+      "rule": "python:S5779",
+      "file": "src/dateutil/parser/_parser.py",
+      "line": 1525,
+      "message": "Don't use assert inside a try-except that catches AssertionError.",
+      "severity": "CRITICAL",
+      "branch": "vigil/dateutil/AaKh0oH_kguuLLD4Ke2Z",
+      "worktree": ".work/dateutil/AaKh0oH_kguuLLD4Ke2Z",
+      "state": "withheld",
+      "attempts": 0,
+      "history": [
+        {
+          "state": "candidate",
+          "at": "2026-12-23T07:52:09.905Z"
+        },
+        {
+          "state": "scouted",
+          "at": "2026-12-23T07:52:09.916Z",
+          "note": "chosen"
+        },
+        {
+          "state": "worktree_ready",
+          "at": "2026-12-23T07:52:10.908Z"
+        },
+        {
+          "state": "test_written",
+          "at": "2026-12-23T07:52:48.504Z"
+        },
+        {
+          "state": "fix_ok",
+          "at": "2026-12-23T07:53:08.603Z"
+        },
+        {
+          "state": "withheld",
+          "at": "2026-12-23T07:53:08.962Z",
+          "note": "no_failing_test"
+        }
+      ],
+      "baseSha": "b06a4e661a5439e7214497413363c81686d8e1e0",
+      "tirion": {
+        "sessionId": "sess_01c08267b0c5858e",
+        "rounds": 1,
+        "costUsd": 1
+      },
+      "testSha": "2f9a190c5b702996ed326ec0546bff8e61d09284",
+      "testFile": "tests/test_tzstr_asserts.py",
+      "patchSha": "cae2307b7fd9b69c9e206878feebbf2d69abbd76",
+      "receiptPath": "runs/2026-12-23T07-49-08Z/receipts/AaKh0oH_kguuLLD4Ke2Z.json",
+      "withheld": {
+        "reason": "no_failing_test",
+        "step": "verify"
+      }
+    },
+    "AaKh0oH_kguuLLD4Ke2a": {
+      "issueKey": "AaKh0oH_kguuLLD4Ke2a",
+      "target": "dateutil",
+      "rule": "python:S5779",
+      "file": "src/dateutil/parser/_parser.py",
+      "line": 1562,
+      "message": "Don't use assert inside a try-except that catches AssertionError.",
+      "severity": "CRITICAL",
+      "branch": "vigil/dateutil/AaKh0oH_kguuLLD4Ke2a",
+      "worktree": ".work/dateutil/AaKh0oH_kguuLLD4Ke2a",
+      "state": "withheld",
+      "attempts": 0,
+      "history": [
+        {
+          "state": "candidate",
+          "at": "2026-12-23T07:53:10.230Z"
+        },
+        {
+          "state": "scouted",
+          "at": "2026-12-23T07:53:10.242Z",
+          "note": "chosen"
+        },
+        {
+          "state": "worktree_ready",
+          "at": "2026-12-23T07:53:11.474Z"
+        },
+        {
+          "state": "test_written",
+          "at": "2026-12-23T07:53:58.171Z"
+        },
+        {
+          "state": "fix_ok",
+          "at": "2026-12-23T07:54:23.381Z"
+        },
+        {
+          "state": "withheld",
+          "at": "2026-12-23T07:54:23.747Z",
+          "note": "no_failing_test"
+        }
+      ],
+      "baseSha": "b06a4e661a5439e7214497413363c81686d8e1e0",
+      "tirion": {
+        "sessionId": "sess_6c2c731a42457df8",
+        "rounds": 1,
+        "costUsd": 1
+      },
+      "testSha": "5406cbb7044bd4f6c2a95c746269aca25dd1260a",
+      "testFile": "tests/test_tzstr_optimized.py",
+      "patchSha": "ffaaafba9f00ca8f0a0e676231c1bdcf2d96a736",
+      "receiptPath": "runs/2026-12-23T07-49-08Z/receipts/AaKh0oH_kguuLLD4Ke2a.json",
+      "withheld": {
+        "reason": "no_failing_test",
+        "step": "verify"
+      }
+    },
+    "AaKh0oH_kguuLLD4Ke2b": {
+      "issueKey": "AaKh0oH_kguuLLD4Ke2b",
+      "target": "dateutil",
+      "rule": "python:S5779",
+      "file": "src/dateutil/parser/_parser.py",
+      "line": 1566,
+      "message": "Don't use assert inside a try-except that catches AssertionError.",
+      "severity": "CRITICAL",
+      "branch": "vigil/dateutil/AaKh0oH_kguuLLD4Ke2b",
+      "worktree": ".work/dateutil/AaKh0oH_kguuLLD4Ke2b",
+      "state": "withheld",
+      "attempts": 0,
+      "history": [
+        {
+          "state": "candidate",
+          "at": "2026-12-23T07:54:25.041Z"
+        },
+        {
+          "state": "scouted",
+          "at": "2026-12-23T07:54:25.055Z",
+          "note": "chosen"
+        },
+        {
+          "state": "worktree_ready",
+          "at": "2026-12-23T07:54:26.297Z"
+        },
+        {
+          "state": "test_written",
+          "at": "2026-12-23T07:55:02.947Z"
+        },
+        {
+          "state": "fix_ok",
+          "at": "2026-12-23T07:55:24.219Z"
+        },
+        {
+          "state": "withheld",
+          "at": "2026-12-23T07:55:24.728Z",
+          "note": "no_failing_test"
+        }
+      ],
+      "baseSha": "b06a4e661a5439e7214497413363c81686d8e1e0",
+      "tirion": {
+        "sessionId": "sess_89f25b243f2fe1b9",
+        "rounds": 1,
+        "costUsd": 1
+      },
+      "testSha": "784d4d8e80892c3fafdd8ec4edb9c40bca3582ad",
+      "testFile": "tests/test_internals.py",
+      "patchSha": "4359a8ce5c73d97f917fc1abbc4cc9ff548d59e3",
+      "receiptPath": "runs/2026-12-23T07-49-08Z/receipts/AaKh0oH_kguuLLD4Ke2b.json",
+      "withheld": {
+        "reason": "no_failing_test",
+        "step": "verify"
+      }
     }
   }
 }

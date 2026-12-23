@@ -1,0 +1,40 @@
+{
+  "schema": "vigil.receipt/1",
+  "issueKey": "AaKh0OVYvH-HVFCbYsVk",
+  "target": "httplib2",
+  "baseSha": "b4e03b7ddb64bb69281e742a6c1cd4bd8be91e9d",
+  "patchSha": "730455fbd47614771f39b71f346c401accf440c8",
+  "verdict": "fail",
+  "checks": {
+    "testFailsOnBase": {
+      "ok": false,
+      "exitCode": null,
+      "kind": "crash",
+      "excerpt": "spawn failed: spawn ../.venv/bin/python ENOENT"
+    },
+    "testPassesOnPatch": {
+      "ok": false,
+      "missing": true
+    },
+    "suiteNoNewFailures": {
+      "ok": false,
+      "missing": true
+    },
+    "diffScope": {
+      "ok": false,
+      "missing": true
+    },
+    "sonar": {
+      "ok": false,
+      "missing": true
+    }
+  },
+  "oneLineDiff": "- auth = dict(Email=credentials[0], Passwd=credentials[1], service=service, source=headers[\"user-agent\"],) - body=urlencode(auth),  + auth_params = dict(Email=credentials[0], Passwd=credentials[1], s…",
+  "failingOutput": "spawn failed: spawn ../.venv/bin/python ENOENT",
+  "passingOutput": "",
+  "timings": {
+    "totalSec": 0
+  },
+  "costUsd": 1,
+  "createdAt": "2026-12-23T07:49:07.397Z"
+}

@@ -1,0 +1,2 @@
+watch stoppedBecause=time rounds=18 spentUsd=0.00 prsOpened=0
+target=bottle-cand runs=18 failures=0 skipped=false

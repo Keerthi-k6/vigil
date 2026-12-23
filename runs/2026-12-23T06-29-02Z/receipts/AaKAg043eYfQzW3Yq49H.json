@@ -1,0 +1,52 @@
+{
+  "schema": "vigil.receipt/1",
+  "issueKey": "AaKAg043eYfQzW3Yq49H",
+  "target": "matrix",
+  "baseSha": "da8f1f605ba315613f53de179cdb960b1bef5747",
+  "patchSha": "1572a09747a9cbad29191e17402cef563421182c",
+  "verdict": "fail",
+  "checks": {
+    "testFailsOnBase": {
+      "ok": true,
+      "exitCode": 1,
+      "kind": "assertion",
+      "excerpt": "AssertionError: expected false to be true // Object.is equality"
+    },
+    "testPassesOnPatch": {
+      "ok": true,
+      "exitCode": 0
+    },
+    "suiteNoNewFailures": {
+      "ok": true,
+      "baseline": 0,
+      "patched": 0,
+      "newFailures": []
+    },
+    "diffScope": {
+      "ok": true,
+      "files": [
+        "src/__tests__/matrix/reduced_echelon_form_regression.test.js",
+        "src/matrix.js"
+      ],
+      "violations": []
+    },
+    "sonar": {
+      "ok": false,
+      "analysisRevision": "1572a09747a9cbad29191e17402cef563421182c",
+      "issueResolved": false,
+      "newIssues": 1,
+      "qualityGate": "ERROR",
+      "waivedGateConditions": [
+        "new_coverage"
+      ]
+    }
+  },
+  "oneLineDiff": "- for (let k = j + 1; k < this.rows; k++) { - if (this.get(i, k) !== 0) { - isReducedEchelonForm = false;  + if (isReducedEchelonForm && j < this.columns) { + // a leading 1 must be the only nonzero …",
+  "failingOutput": "RUN  v3.2.7 /Users/konkimk/oss/vigil/.work/matrix/_verify/AaKAg043eYfQzW3Yq49H/base\n\n ❯ src/__tests__/matrix/reduced_echelon_form_regression.test.js (1 test | 1 failed) 4ms\n   × isReducedEchelonForm on non-square matrices > accepts a tall matrix already in reduced echelon form 4ms\n     → expected false to be true // Object.is equality\n\n\n Test Files  1 failed (1)\n      Tests  1 failed (1)\n   Start at  12:03:46\n   Duration  494ms (transform 79ms, setup 0ms, collect 124ms, tests 4ms, environment 0ms, prepare 90ms)\n\n\n DEPRECATED  'basic' reporter is deprecated and will be removed in Vitest v3.\nRemove 'basic' from 'reporters' option. To match 'basic' reporter 100%, use configuration:\n{\n  \"test\": {\n    \"reporters\": [\n      [\n        \"default\",\n        {\n          \"summary\": false\n        }\n      ]\n    ]\n  }\n}\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/__tests__/matrix/reduced_echelon_form_regression.test.js > isReducedEchelonForm on non-square matrices > accepts a tall matrix already in reduced echelon form\nAssertionError: expected false to be true // Object.is equality\n\n\u001b[32m- Expected\u001b[39m\n\u001b[31m+ Received\u001b[39m\n\n\u001b[32m- true\u001b[39m\n\u001b[31m+ false\u001b[39m\n\n ❯ src/__tests__/matrix/reduced_echelon_form_regression.test.js:12:43\n     10|       [0, 0],\n     11|     ]);\n     12|     expect(matrix.isReducedEchelonForm()).toBe(true);\n       |                                           ^\n     13|   });\n     14| });\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯",
+  "passingOutput": "RUN  v3.2.7 /Users/konkimk/oss/vigil/.work/matrix/_verify/AaKAg043eYfQzW3Yq49H/patch\n\n ✓ src/__tests__/matrix/reduced_echelon_form_regression.test.js (1 test) 1ms\n\n\n Test Files  1 passed (1)\n      Tests  1 passed (1)\n   Start at  12:03:49\n   Duration  442ms (transform 76ms, setup 0ms, collect 131ms, tests 1ms, environment 0ms, prepare 63ms)\n\n\n DEPRECATED  'basic' reporter is deprecated and will be removed in Vitest v3.\nRemove 'basic' from 'reporters' option. To match 'basic' reporter 100%, use configuration:\n{\n  \"test\": {\n    \"reporters\": [\n      [\n        \"default\",\n        {\n          \"summary\": false\n        }\n      ]\n    ]\n  }\n}",
+  "timings": {
+    "totalSec": 80
+  },
+  "costUsd": 1,
+  "createdAt": "2026-12-23T06:35:05.615Z"
+}

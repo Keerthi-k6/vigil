@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "runId": "2026-12-23T06-52-30Z-1",
+  "target": "libtmux",
+  "startedAt": "2026-12-23T06:52:30.890Z",
+  "once": false,
+  "status": "done",
+  "current": null,
+  "pids": [],
+  "resumes": 0
+}

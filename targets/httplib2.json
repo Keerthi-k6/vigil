@@ -1,0 +1,54 @@
+{
+  "name": "httplib2",
+  "cloneUrl": "https://github.com/Keerthi-k6/httplib2.git",
+  "baseBranch": "master",
+  "testCommand": [
+    "../.venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-o",
+    "addopts=",
+    "--ignore=tests/_TODO_legacy",
+    "--deselect",
+    "tests/test_http.py::test_unknown_server",
+    "--deselect",
+    "tests/test_other.py::test_connection_proxy_info_attribute_error",
+    "tests/"
+  ],
+  "singleTestCommand": [
+    "../.venv/bin/python",
+    "-m",
+    "pytest",
+    "{testFile}",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "-o",
+    "addopts="
+  ],
+  "baselineFailures": [],
+  "sonarProjectKey": "keerthi-k6_httplib2",
+  "sourceGlobs": [
+    "httplib2/**/*.py"
+  ],
+  "testGlobs": [
+    "tests/**/*.py"
+  ],
+  "limits": {
+    "testTimeoutSec": 300,
+    "tirionTimeoutSec": 900,
+    "maxFixRounds": 3
+  },
+  "ruleAllowlist": [
+    "python:S3827"
+  ],
+  "contribution": {
+    "titlePrefix": "[AI] ",
+    "commitTrailers": [
+      "ai-generated-with: Tirion (orchestrated by Vigil on Omega)"
+    ]
+  }
+}

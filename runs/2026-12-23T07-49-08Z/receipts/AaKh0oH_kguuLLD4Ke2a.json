@@ -1,0 +1,40 @@
+{
+  "schema": "vigil.receipt/1",
+  "issueKey": "AaKh0oH_kguuLLD4Ke2a",
+  "target": "dateutil",
+  "baseSha": "b06a4e661a5439e7214497413363c81686d8e1e0",
+  "patchSha": "ffaaafba9f00ca8f0a0e676231c1bdcf2d96a736",
+  "verdict": "fail",
+  "checks": {
+    "testFailsOnBase": {
+      "ok": false,
+      "exitCode": null,
+      "kind": "crash",
+      "excerpt": "spawn failed: spawn ../.venv/bin/python ENOENT"
+    },
+    "testPassesOnPatch": {
+      "ok": false,
+      "missing": true
+    },
+    "suiteNoNewFailures": {
+      "ok": false,
+      "missing": true
+    },
+    "diffScope": {
+      "ok": false,
+      "missing": true
+    },
+    "sonar": {
+      "ok": false,
+      "missing": true
+    }
+  },
+  "oneLineDiff": "- assert l[i] == ',' - assert l[i] in ('-', '.') - assert l[i] in ('-', '.') - assert i == len_l or l[i] == ',' - assert i >= len_l - except (IndexError, ValueError, AssertionError):  + if l[i] != ',…",
+  "failingOutput": "spawn failed: spawn ../.venv/bin/python ENOENT",
+  "passingOutput": "",
+  "timings": {
+    "totalSec": 0
+  },
+  "costUsd": 1,
+  "createdAt": "2026-12-23T07:54:23.625Z"
+}

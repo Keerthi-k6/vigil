@@ -1,0 +1,3 @@
+watch stoppedBecause=time rounds=12 spentUsd=6.50 prsOpened=0
+target=httplib2 runs=12 failures=0 skipped=false
+target=dateutil runs=12 failures=0 skipped=false

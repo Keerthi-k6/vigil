@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Vigil morning report: 2026-12-23T08-30-30Z</title>
+<style>
+:root{color-scheme:light;--sky:#cfdbe7;--paper:#fbfcfd;--ink:#14202b;--text:#1c2a36;--muted:#566574;--line:#c3cfdb;--lamp:#e8a317;--lamp-ink:#8a5a00;--pass:#2f7d57;--fail:#b3402f;--link:#0a5ba6;--display:"Avenir Next Condensed","Arial Narrow","Roboto Condensed","Helvetica Neue",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;padding:2.5rem 2rem 4rem;color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#cfdbe7 0,#e4ebf1 340px,#f4f7f9 760px) no-repeat,#f4f7f9;min-height:100vh}
+main{max-width:72rem;margin:0 auto}
+h1{margin:0 0 .4rem;font:700 2.7rem/1 var(--display);letter-spacing:-.005em;color:var(--ink)}
+h2{margin:3rem 0 1rem;padding-top:.7rem;border-top:3px solid var(--ink);font:700 1.7rem/1.1 var(--display);color:var(--ink)}
+h3{margin:0 0 .5rem;font-size:1.08rem;color:var(--ink)}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em}
+code{background:#e9eff4;padding:.05rem .3rem;border-radius:3px}
+pre{margin:.5rem 0 0;padding:.8rem;overflow:auto;white-space:pre-wrap;word-break:break-word;background:#eef2f6;border:1px solid var(--line);border-radius:3px}
+pre code{background:none;padding:0}
+a{color:var(--link)}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.muted{color:var(--muted)}
+.counters{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.9rem;margin:1.3rem 0}
+.counter{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--ink);padding:.7rem 1rem}
+.counter b{display:block;font:700 2.3rem/1.1 var(--display);color:var(--ink)}
+.counter span{color:var(--muted);font-size:.85rem}
+.card{background:var(--paper);border:1px solid var(--line);border-left:6px solid var(--pass);border-radius:2px;padding:1.1rem 1.3rem;margin:0 0 1.2rem}
+.key{display:inline-block;margin-left:.4rem;padding:0 .45rem;border:1px solid var(--line);border-radius:3px;color:var(--muted);font:.74rem/1.6 ui-monospace,Menlo,monospace}
+.badges{display:grid;gap:.15rem;margin:.7rem 0}
+.badge,.chip{display:inline-block;font-size:.9rem}
+.badge{padding:0}
+.badge.pass{color:var(--pass);font-weight:600}
+.badge.fail{color:var(--fail);font-weight:600}
+.chip{padding:.05rem .55rem;border:1px solid var(--lamp);border-radius:3px;color:var(--lamp-ink);background:#fff7e3}
+.chip.state{color:var(--muted);border-color:var(--line);background:none}
+details{margin-top:.5rem}
+summary{cursor:pointer;color:var(--muted)}
+ul.plain{padding-left:1.2rem}
+ol.timeline{list-style:none;padding:0;margin:0}
+.row{display:grid;grid-template-columns:minmax(8rem,16rem) 1fr 6rem;gap:.75rem;align-items:center;padding:.2rem 0;font-size:.92rem}
+.row .label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .dur{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.track{display:block;height:.65rem;background:#dbe4ec;border-radius:1px;overflow:hidden}
+.bar{display:block;height:100%;background:var(--ink)}
+.bar.cut{background:repeating-linear-gradient(45deg,var(--fail),var(--fail) 4px,transparent 4px,transparent 8px)}
+.restart{margin:.6rem 0;padding:.4rem .8rem;border-left:4px solid var(--lamp);background:#fff7e3;color:var(--lamp-ink)}
+table{width:100%;border-collapse:collapse;margin-top:.75rem}
+th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:.85rem}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+@media print{
+body{padding:0;background:#fff}
+.card,.row,.restart{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Vigil morning report: 2026-12-23T08-30-30Z</h1>
+<p class="muted">Tonight in one line: 16 findings examined, 1 verified, 15 withheld or failed, $0.00 spent.</p>
+<div class="counters">
+<div class="counter"><b>16</b><span>Findings examined</span></div>
+<div class="counter"><b>1</b><span>Verified</span></div>
+<div class="counter"><b>15</b><span>Withheld or failed</span></div>
+<div class="counter"><b>$0.00 of $18.50</b><span>Spent of budget</span></div>
+<div class="counter"><b>0 of 3</b><span>PRs opened</span></div>
+</div>
+</header>
+<section>
+<h2>Bugs you would have shipped</h2>
+<article class="card">
+<h3>python:S930 in <code>bottle.py:3617</code></h3>
+<p>Add 1 missing arguments; &#39;depr&#39; expects at least 4 positional arguments. <span class="key">issue AaKAqULUWlL2MjQrJyb0</span></p>
+<p class="muted">State: verified</p>
+<div class="badges"><span class="badge pass">✓ testFailsOnBase: pass</span><span class="badge pass">✓ testPassesOnPatch: pass</span><span class="badge pass">✓ suiteNoNewFailures: pass</span><span class="badge pass">✓ diffScope: pass</span><span class="badge pass">✓ sonar: pass</span></div>
+<p>One-line diff: <code>- depr(0, 13, &quot;Diesel is not tested or supported and will be removed.&quot;)  + depr(0, 13, &quot;Diesel is not tested or supported and will be removed.&quot;, + &quot;Use a different server adapter.&quot;)</code></p>
+<p>Expected/actual: E           AssertionError: expected DieselServer.run() to emit a DeprecationWarning, got TypeError: depr() missing 1 required positional argument: &#39;fix&#39;</p>
+<details><summary>Failing output on the base</summary><pre>F                                                                        [100%]
+=================================== FAILURES ===================================
+________ TestDieselServerDeprecation.test_run_emits_deprecation_warning ________
+
+self = &lt;test.test_diesel_server_depr.TestDieselServerDeprecation testMethod=test_run_emits_deprecation_warning&gt;
+
+    def test_run_emits_deprecation_warning(self):
+        &quot;&quot;&quot; DieselServer.run() must emit a DeprecationWarning, not crash in depr() &quot;&quot;&quot;
+        server = bottle.DieselServer()
+        error = None
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter(&quot;always&quot;)
+            try:
+                server.run(lambda environ, start_response: [])
+            except ImportError:
+                pass  # diesel itself may not be installed; that is fine.
+            except Exception as exc:
+                error = exc
+        if error is not None:
+&gt;           self.fail(&quot;expected DieselServer.run() to emit a DeprecationWarning, &quot;
+                      &quot;got %s: %s&quot; % (type(error).__name__, error))
+E           AssertionError: expected DieselServer.run() to emit a DeprecationWarning, got TypeError: depr() missing 1 required positional argument: &#39;fix&#39;
+
+test/test_diesel_server_depr.py:23: AssertionError
+=========================== short test summary info ============================
+FAILED test/test_diesel_server_depr.py::TestDieselServerDeprecation::test_run_emits_deprecation_warning
+1 failed in 0.08s</pre></details>
+<details><summary>Passing output on the patch</summary><pre>.                                                                        [100%]
+1 passed in 0.07s</pre></details>
+</article>
+</section>
+<section>
+<h2>Withheld items</h2>
+<ul class="plain">
+<li>AaKAg043eYfQzW3Yq49D (javascript:S3403, <code>src/matrix.js</code>) <span class="chip state">withheld</span> <span class="chip">no_failing_test</span> <span class="chip">at test</span></li>
+<li>AaKAg043eYfQzW3Yq49E (javascript:S3403, <code>src/matrix.js</code>) <span class="chip state">withheld</span> <span class="chip">no_failing_test</span> <span class="chip">at test</span></li>
+<li>AaKAg043eYfQzW3Yq49F (javascript:S3403, <code>src/matrix.js</code>) <span class="chip state">withheld</span> <span class="chip">no_failing_test</span> <span class="chip">at test</span></li>
+<li>AaKAg043eYfQzW3Yq49G (javascript:S3403, <code>src/matrix.js</code>) <span class="chip state">withheld</span> <span class="chip">no_failing_test</span> <span class="chip">at test</span></li>
+<li>AaKAg043eYfQzW3Yq49H (javascript:S3403, <code>src/matrix.js</code>) <span class="chip state">withheld</span> <span class="chip">sonar_check_failed</span> <span class="chip">at verify</span></li>
+<li>AaKAg043eYfQzW3Yq49O (javascript:S3403, <code>src/matrix.js</code>) <span class="chip state">withheld</span> <span class="chip">no_failing_test</span> <span class="chip">at test</span></li>
+<li>AaKAg043eYfQzW3Yq49P (javascript:S3403, <code>src/matrix.js</code>) <span class="chip state">withheld</span> <span class="chip">no_failing_test</span> <span class="chip">at test</span></li>
+<li>AaKAoQlReYfQzW3YsBZ1 (python:S5443, <code>src/libtmux/_internal/env.py</code>) <span class="chip state">withheld</span> <span class="chip">no_failing_test</span> <span class="chip">at test</span></li>
+<li>AaKAoQm8eYfQzW3YsBZ2 (python:S1763, <code>src/libtmux/session.py</code>) <span class="chip state">withheld</span> <span class="chip">no_failing_test</span> <span class="chip">at test</span></li>
+<li>AaKh0OVYvH-HVFCbYsVk (python:S3827, <code>httplib2/__init__.py</code>) <span class="chip state">withheld</span> <span class="chip">no_failing_test</span> <span class="chip">at verify</span></li>
+<li>AaKh0oH_kguuLLD4Ke2X (python:S5779, <code>src/dateutil/parser/_parser.py</code>) <span class="chip state">withheld</span> <span class="chip">no_failing_test</span> <span class="chip">at verify</span></li>
+<li>AaKh0oH_kguuLLD4Ke2Y (python:S5779, <code>src/dateutil/parser/_parser.py</code>) <span class="chip state">withheld</span> <span class="chip">no_failing_test</span> <span class="chip">at verify</span></li>
+<li>AaKh0oH_kguuLLD4Ke2Z (python:S5779, <code>src/dateutil/parser/_parser.py</code>) <span class="chip state">withheld</span> <span class="chip">no_failing_test</span> <span class="chip">at verify</span></li>
+<li>AaKh0oH_kguuLLD4Ke2a (python:S5779, <code>src/dateutil/parser/_parser.py</code>) <span class="chip state">withheld</span> <span class="chip">no_failing_test</span> <span class="chip">at verify</span></li>
+<li>AaKh0oH_kguuLLD4Ke2b (python:S5779, <code>src/dateutil/parser/_parser.py</code>) <span class="chip state">withheld</span> <span class="chip">no_failing_test</span> <span class="chip">at verify</span></li>
+</ul>
+</section>
+<section>
+<h2>What went wrong</h2>
+<p class="muted">Nothing went wrong that the log recorded.</p>
+</section>
+<section>
+<h2>The night, step by step</h2>
+<ol class="timeline">
+<li class="row"><span class="label">scout</span><span class="track"><span class="bar" style="width:100.0%"></span></span><span class="dur">1.5s</span></li>
+</ol>
+</section>
+<section>
+<h2>Spend and timings</h2>
+<p>Spent $0.00 of $18.50. Pull requests opened: 0 of 3.</p>
+<span class="track"><span class="bar" style="width:0.0%"></span></span>
+<table>
+<thead><tr><th>Step</th><th class="num">Runs</th><th class="num">Total</th><th class="num">Average</th></tr></thead>
+<tbody>
+<tr><td>scout</td><td class="num">1</td><td class="num">1.5s</td><td class="num">1.5s</td></tr>
+</tbody>
+</table>
+</section>
+</main>
+</body>
+</html>
