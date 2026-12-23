@@ -625,6 +625,7 @@ const REASONS: ReadonlyMap<string, readonly [string, string]> = new Map([
   ['sonar_timeout', ['Sonar did not finish its analysis in time.', 'Run Vigil again later; nothing needs fixing.']],
   ['flaky', ['The new test passed and failed on repeated runs, so it proves nothing.', 'Make the test deterministic by hand, or drop the finding.']],
   ['verification_failed', ['The verifier rejected the fix without naming a check.', 'Read the receipt for the details.']],
+  ['reviewer_veto', ['A second, read-only agent reviewed the verified patch and objected, so a person should look before it ships.', 'Read the reviewer reasons on this card, then the diff on the work branch: fix it by hand, drop the finding, or run Vigil again.']],
   ['branch_has_commits', ['The work branch already had commits that Vigil did not make.', 'Inspect the branch. Delete it if it is stale, then run Vigil again.']],
   ['unexpected_commits', ['The work branch held commits Vigil did not expect.', 'Inspect the branch. Delete it if it is stale, then run Vigil again.']],
   ['out_of_scope', ['The agent edited files outside the allowed paths and Vigil reverted the edits.', 'Run Vigil again, or make the change by hand.']],

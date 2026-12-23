@@ -5,11 +5,13 @@ import { after, test } from 'node:test';
 import { SonarAuthError, SonarTimeoutError } from '../src/sonar.ts';
 import { commitAs } from '../src/git.ts';
 import { runProcess } from '../src/procs.ts';
+import type { ProcResult } from '../src/procs.ts';
 import {
   FatalError,
   fixStep,
   prStep,
   repoDir,
+  reviewStep,
   scoutStep,
   testStep,
   verifyStep,
@@ -33,8 +35,10 @@ function fixture(raw: Record<string, unknown> = {}): Fixture {
   return fx;
 }
 
-type Stage = 'scout' | 'worktree' | 'test' | 'fix' | 'verify' | 'pr';
-const STAGES: Stage[] = ['scout', 'worktree', 'test', 'fix', 'verify', 'pr'];
+type Stage = 'scout' | 'worktree' | 'test' | 'fix' | 'verify' | 'review' | 'pr';
+const STAGES: Stage[] = ['scout', 'worktree', 'test', 'fix', 'verify', 'review', 'pr'];
+const OK_PROC: ProcResult = { exitCode: 0, signal: null, timedOut: false, stdout: '', stderr: '', truncated: false };
+const safeSep = '/';
 
 /** Drive the steps up to and including `upTo`; every one must succeed. Returns the issue key. */
 async function through(h: Harness, upTo: Stage): Promise<string> {
@@ -44,7 +48,7 @@ async function through(h: Harness, upTo: Stage): Promise<string> {
     const out =
       stage === 'scout'
         ? await scoutStep(d)
-        : await { worktree: worktreeStep, test: testStep, fix: fixStep, verify: verifyStep, pr: prStep }[stage](h.ledger.require(key), d);
+        : await { worktree: worktreeStep, test: testStep, fix: fixStep, verify: verifyStep, review: reviewStep, pr: prStep }[stage](h.ledger.require(key), d);
     assert.equal(out.status, 'ok', `${stage}: ${out.reason}`);
     if (stage === 'scout') key = out.key as string;
   }
@@ -843,4 +847,101 @@ test('scout does not skip an issue whose leftover branch sits at base', async ()
   assert.equal(await branchHasCommits(dir, 'main', 'origin/missing', runProcess), false);
   const { rmSync } = await import('node:fs');
   rmSync(dir, { recursive: true, force: true });
+});
+
+// ---------------------------------------------------------------------------------------------
+// Review step
+// ---------------------------------------------------------------------------------------------
+
+test('review step: disabled by default it proceeds without calling Tirion', async () => {
+  const fx = createFixture('review-off');
+  const h = makeHarness(fx);
+  try {
+    const key = await through(h, 'verify');
+    const calls = fx.tirionCalls.length;
+    const out = await reviewStep(h.ledger.require(key), h.deps);
+    assert.equal(out.status, 'ok');
+    assert.equal(out.reason, 'reviewer_disabled');
+    assert.equal(fx.tirionCalls.length, calls, 'no reviewer call when the policy is off');
+    const ev = readEvents(join(h.runDir, 'events.jsonl'));
+    assert.ok(!ev.some((e) => e.type === 'review.finished'));
+  } finally {
+    h.close();
+  }
+});
+
+test('review step: a veto withholds with reviewer_veto, a no-concerns verdict proceeds', async () => {
+  for (const reply of ['{"verdict":"concerns","reasons":["the test does not reach the branch"],"suspectsSpeculativeFix":true}', '{"verdict":"no_concerns","reasons":[],"suspectsSpeculativeFix":false}']) {
+    const fx = createFixture('review-on', { reviewer: { enabled: true } });
+    const original = fx.tirion;
+    fx.tirion = async (o) => {
+      if (String(o.resultFile).includes(`${safeSep}review${safeSep}`)) {
+        writeFileSync(o.resultFile as string, JSON.stringify({ session_id: 'sess-r', outcome: 'success', text: reply, usage: { cost_usd: 0.4 } }), 'utf8');
+        return { proc: OK_PROC, result: { sessionId: 'sess-r', outcome: 'success', succeeded: true, costUsd: 0.4 }, parseError: null };
+      }
+      return original(o);
+    };
+    const h = makeHarness(fx);
+    try {
+      const key = await through(h, 'verify');
+      const out = await reviewStep(h.ledger.require(key), h.deps);
+      const veto = JSON.parse(reply).verdict === 'concerns';
+      assert.equal(out.status, veto ? 'halted' : 'ok', reply);
+      if (veto) {
+        assert.equal(out.reason, 'reviewer_veto');
+        assert.equal(h.ledger.require(key).state, 'withheld');
+      }
+      const ev = readEvents(join(h.runDir, 'events.jsonl')).filter((e) => e.type === 'review.finished');
+      assert.equal(ev.length, 1, 'one review event');
+      assert.equal(ev[0].costUsd, 0.4, 'reviewer cost is recorded');
+      assert.equal(ev[0].verdict, veto ? 'concerns' : 'no_concerns');
+      if (veto) assert.match(JSON.stringify(ev[0].reasons), /the test does not reach the branch/);
+      else assert.deepEqual(ev[0].reasons, []);
+      assert.ok(existsSync(join(h.runDir, 'review')), 'the review prompt is kept as evidence');
+    } finally {
+      h.close();
+    }
+  }
+});
+
+test('review step: malformed reviewer output is a no-verdict proceed and never vetoes', async () => {
+  const fx = createFixture('review-bad', { reviewer: { enabled: true } });
+  const original = fx.tirion;
+  fx.tirion = async (o) => {
+    if (String(o.resultFile).includes(`${safeSep}review${safeSep}`)) {
+      writeFileSync(o.resultFile as string, JSON.stringify({ session_id: 'sess-r', outcome: 'success', text: 'I refuse to answer in JSON' }), 'utf8');
+      return { proc: OK_PROC, result: { sessionId: 'sess-r', outcome: 'success', succeeded: true, costUsd: 0.1 }, parseError: null };
+    }
+    return original(o);
+  };
+  const h = makeHarness(fx);
+  try {
+    const key = await through(h, 'verify');
+    const out = await reviewStep(h.ledger.require(key), h.deps);
+    assert.equal(out.status, 'ok', 'malformed output never vetoes');
+    const ev = readEvents(join(h.runDir, 'events.jsonl')).filter((e) => e.type === 'review.finished');
+    assert.equal(ev[0].verdict, 'no_verdict');
+  } finally {
+    h.close();
+  }
+});
+
+test('review step: a thrown Tirion error is a no-verdict proceed, never a crash', async () => {
+  const fx = createFixture('review-err', { reviewer: { enabled: true } });
+  const original = fx.tirion;
+  fx.tirion = async (o) => {
+    if (String(o.resultFile).includes(`${safeSep}review${safeSep}`)) throw new Error('provider stream failed');
+    return original(o);
+  };
+  const h = makeHarness(fx);
+  try {
+    const key = await through(h, 'verify');
+    const out = await reviewStep(h.ledger.require(key), h.deps);
+    assert.equal(out.status, 'ok');
+    const ev = readEvents(join(h.runDir, 'events.jsonl')).filter((e) => e.type === 'review.finished');
+    assert.equal(ev[0].verdict, 'no_verdict');
+    assert.match(String(ev[0].reasons), /reviewer error/);
+  } finally {
+    h.close();
+  }
 });

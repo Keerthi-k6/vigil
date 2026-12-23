@@ -11,7 +11,7 @@ import type { LedgerEntry } from '../src/ledger.ts';
 import type { ProcResult, Run } from '../src/procs.ts';
 import { SonarAuthError, SonarUnavailableError } from '../src/sonar.ts';
 import type { SonarIssue } from '../src/sonar.ts';
-import { fixStep, prStep, repoDir, scoutStep, testStep, verifyStep, worktreeStep } from '../src/steps.ts';
+import { fixStep, prStep, repoDir, reviewStep, scoutStep, testStep, verifyStep, worktreeStep } from '../src/steps.ts';
 import type { SonarLike, TirionRunner } from '../src/steps.ts';
 import { buildReceipt } from '../src/verifier.ts';
 import { ISSUE, createFixture, makeHarness, readEvents, sh } from './fixtures/pipeline.ts';
@@ -92,11 +92,11 @@ async function makeWorld(raw: Record<string, unknown> = {}, harnessOver: { budge
   fixtures.push(fx);
   const h = makeHarness(fx, { openPr: async () => ({ number: 7, url: PR_URL }), ...harnessOver });
   let key = '';
-  for (const stage of ['scout', 'worktree', 'test', 'fix', 'verify', 'pr'] as const) {
+  for (const stage of ['scout', 'worktree', 'test', 'fix', 'verify', 'review', 'pr'] as const) {
     const out =
       stage === 'scout'
         ? await scoutStep(h.deps)
-        : await { worktree: worktreeStep, test: testStep, fix: fixStep, verify: verifyStep, pr: prStep }[stage](h.ledger.require(key), h.deps);
+        : await { worktree: worktreeStep, test: testStep, fix: fixStep, verify: verifyStep, review: reviewStep, pr: prStep }[stage](h.ledger.require(key), h.deps);
     assert.equal(out.status, 'ok', `${stage}: ${out.reason}`);
     if (stage === 'scout') key = out.key as string;
   }

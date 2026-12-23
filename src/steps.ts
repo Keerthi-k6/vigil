@@ -27,6 +27,8 @@ import { buildScannerArgs, parseReportTask, SonarAuthError } from './sonar.ts';
 import type { SonarClient } from './sonar.ts';
 import { guardPaths, scopedSourceGlobs, writeInstructions } from './tirion.ts';
 import type { RunTirionOutcome, TirionCommandOptions } from './tirion.ts';
+import { REVIEWER_VETO, runReview } from './reviewer.ts';
+import type { ReviewerPolicy, ReviewInput } from './reviewer.ts';
 import { classifyRun, expandCommand, firstFailedCheck, oneLineDiff, runVerification } from './verifier.ts';
 import type { CheckName, Receipt, SonarEvidence, VerifyContext } from './verifier.ts';
 
@@ -657,6 +659,60 @@ export async function verifyStep(entry: LedgerEntry, d: StepDeps): Promise<StepO
 // ---------------------------------------------------------------------------------------------
 // PR
 // ---------------------------------------------------------------------------------------------
+
+/** `verified → pr_opened`, but a veto-only reviewer pass runs first when the target enables it. It can only withhold. */
+export async function reviewStep(entry: LedgerEntry, d: StepDeps): Promise<StepOutcome> {
+  const e = d.ledger.require(entry.issueKey);
+  const skip = gate(e, 'verified', 'pr_opened');
+  if (skip) return skip;
+  const policy: ReviewerPolicy = d.target.reviewer ?? { enabled: false };
+  const reviewDir = join(d.runDir, 'review');
+  const promptFile = join(reviewDir, `${safeName(e.issueKey)}.md`);
+  const resultFile = join(reviewDir, `${safeName(e.issueKey)}.result.json`);
+  const runTirion = async (promptText: string) => {
+    mkdirSync(reviewDir, { recursive: true });
+    writeFileSync(promptFile, promptText, 'utf8');
+    const outcome = await d.tirion({
+      promptFile,
+      cwd: d.cwd,
+      resultFile,
+      timeoutSec: d.target.limits.tirionTimeoutSec,
+      model: d.model,
+      env: childEnv(d),
+    });
+    // The reviewer's reply is the result JSON's text-ish field; tolerant of spelling, like parseTirionResult.
+    let text = '';
+    try {
+      const j = JSON.parse(readFileSync(resultFile, 'utf8')) as Record<string, unknown>;
+      text = [j.text, j.message, j.result, j.summary, j.content].find((v): v is string => typeof v === 'string') ?? '';
+    } catch {
+      text = '';
+    }
+    const costUsd = outcome.result?.costUsd ?? 0;
+    return { text, costUsd };
+  };
+  const receipt = existingReceipt(d, e)?.receipt;
+  const input: ReviewInput = {
+    issue: { rule: e.rule, file: e.file, line: e.line, message: e.message },
+    diff: receipt?.oneLineDiff ?? '',
+    testSource: '',
+    receipt: { checks: (receipt?.checks ?? {}) as ReviewInput['receipt']['checks'] },
+  };
+  if (!policy.enabled) return { status: 'ok', key: e.issueKey, reason: 'reviewer_disabled' };
+  const review = await runReview({ runTirion, now: d.now, secrets: collectSecrets(d.env) }, input, policy);
+  d.events.append('review.finished', {
+    issueKey: e.issueKey,
+    verdict: review.verdict.ok ? review.verdict.verdict : 'no_verdict',
+    action: review.decision.action,
+    costUsd: review.costUsd,
+    reasons: review.verdict.ok ? review.verdict.reasons : [review.verdict.error],
+  });
+  if (review.decision.action === 'withhold') {
+    d.ledger.withhold(e.issueKey, REVIEWER_VETO, 'review');
+    return halted(e, REVIEWER_VETO);
+  }
+  return { status: 'ok', key: e.issueKey, reason: 'review_proceeded' };
+}
 
 /** `verified → pr_opened`, only through the injected `openPr` and only for a passing receipt that matches the branch head. */
 export async function prStep(entry: LedgerEntry, d: StepDeps): Promise<StepOutcome> {

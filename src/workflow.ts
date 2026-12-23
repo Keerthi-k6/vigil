@@ -16,13 +16,13 @@ import type { KillGroupFn, Run } from './procs.ts';
 import { createPrOpener, forkRepoFromUrl } from './pr.ts';
 import { writeReport } from './report.ts';
 import { SonarAuthError, SonarUnavailableError } from './sonar.ts';
-import { fixStep, FatalError, prStep, scoutStep, testStep, verifyStep, worktreeStep } from './steps.ts';
+import { FatalError, fixStep, prStep, reviewStep, scoutStep, testStep, verifyStep, worktreeStep } from './steps.ts';
 import type { PrResult, SonarLike, StepDeps, StepOutcome, TirionRunner } from './steps.ts';
 import { runTirion } from './tirion.ts';
 import { compareStrings } from './util.ts';
 import type { Receipt } from './verifier.ts';
 
-export const STEP_NAMES = ['scout', 'worktree', 'test', 'fix', 'verify', 'pr'] as const;
+export const STEP_NAMES = ['scout', 'worktree', 'test', 'fix', 'verify', 'review', 'pr'] as const;
 export type StepName = (typeof STEP_NAMES)[number];
 
 export const WORKFLOW_ID = 'vigil.pipeline';
@@ -147,6 +147,7 @@ const STEP_FNS: Record<Exclude<StepName, 'scout'>, (e: LedgerEntry, d: StepDeps)
   test: testStep,
   fix: fixStep,
   verify: verifyStep,
+  review: reviewStep,
   pr: prStep,
 };
 

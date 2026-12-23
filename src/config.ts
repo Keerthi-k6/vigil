@@ -38,6 +38,8 @@ export interface Target {
   openPr?: boolean;
   /** Opt-in: `src/merge.ts` may merge a green, verified pull request of this target. Absent or false means never. */
   autoMerge?: boolean;
+  /** Opt-in: a read-only, veto-only reviewer pass on the verified patch before the PR step. Never approves anything. */
+  reviewer?: { enabled: boolean };
 }
 
 export interface Env {
@@ -220,6 +222,11 @@ export function validateTarget(raw: unknown): Target {
   if (raw.autoMerge !== undefined) {
     if (typeof raw.autoMerge === 'boolean') target.autoMerge = raw.autoMerge;
     else problems.push('autoMerge must be a boolean');
+  }
+  if (raw.reviewer !== undefined) {
+    const r = raw.reviewer as { enabled?: unknown };
+    if (typeof r === 'object' && r !== null && typeof r.enabled === 'boolean') target.reviewer = { enabled: r.enabled };
+    else problems.push('reviewer must be an object with a boolean "enabled"');
   }
   if (target.name && !/^[A-Za-z0-9._-]+$/.test(target.name)) {
     problems.push('name may only contain letters, digits, dot, underscore and dash');
