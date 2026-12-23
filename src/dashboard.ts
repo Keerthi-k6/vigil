@@ -877,7 +877,7 @@ function receipt(m: Model): string {
     ['Closed after review', c.closed === null ? 'n/a' : String(c.closed)],
     ['Withheld', String(c.withheld)],
     ['Longest unattended run', formatMinutes(c.longestMinutes)],
-    ['Crash points rehearsed', String(c.crashPoints)],
+    ['Crash points rehearsed', `${c.crashSurvived} of ${c.crashPoints} clean`],
     ['Total recorded spend', usd(c.totalUsd)],
   ];
   return [

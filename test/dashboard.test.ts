@@ -254,7 +254,7 @@ test('counters and the headline are computed from the evidence', () => {
   assert.equal(counterValue(html, 'Closed after review'), '1');
   assert.equal(counterValue(html, 'Withheld'), '2');
   assert.equal(counterValue(html, 'Longest unattended run'), '6h 02m');
-  assert.equal(counterValue(html, 'Crash points rehearsed'), '4', 'distinct points across all four logs');
+  assert.equal(counterValue(html, 'Crash points rehearsed'), '2 of 4 clean', 'distinct points across all four logs, verified count first');
   assert.equal(counterValue(html, 'Total recorded spend'), '$3.25');
   assert.match(html, /\$0\.75 building Vigil with Tirion plus \$2\.50 across the findings/);
   assert.match(section(html, 'glance'), /runs\/ledger\.\*\.json<\/code> \(3 files\)/);
