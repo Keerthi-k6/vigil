@@ -84,7 +84,7 @@ test('one verified finding gets a card with badges, the diff, expected/actual an
     }),
   );
   assert.match(html, /<h3>python:S930 in <code>src\/a\.py:3<\/code><\/h3>/);
-  assert.match(html, /<p>P\. wrong arg count<\/p>/);
+  assert.match(html, /<p>wrong arg count <span class="key">issue P<\/span><\/p>/);
   assert.match(html, /State: pr_opened <a href="https:\/\/github\.com\/o\/r\/pull\/2" rel="noopener noreferrer">PR #2<\/a>/);
   for (const name of ['testFailsOnBase', 'testPassesOnPatch', 'suiteNoNewFailures', 'diffScope', 'sonar']) {
     assert.ok(html.includes(`<span class="badge pass">✓ ${name}: pass</span>`), name);
@@ -146,7 +146,7 @@ test('every kind of dynamic text is escaped, including <script>, quotes and ampe
   );
   assert.doesNotMatch(html, /<script/i);
   assert.ok(!html.includes('alert("x&y")'));
-  assert.ok(html.includes(`<p>P. ${escaped}</p>`), 'issue message');
+  assert.ok(html.includes(`<p>${escaped} <span class="key">issue P</span></p>`), 'issue message');
   assert.ok(html.includes(`<code>a&quot;${escaped}.py:3</code>`), 'file name');
   assert.ok(html.includes(`<pre>FAIL ${escaped}</pre>`), 'failing output');
   assert.ok(html.includes(`<pre>ok ${escaped}</pre>`), 'passing output');
@@ -282,7 +282,7 @@ test('rendering is deterministic and independent of entry order', () => {
   const html = renderReportHtml(input);
   assert.equal(renderReportHtml(input), html);
   assert.equal(renderReportHtml({ ...input, entries: [...input.entries].reverse() }), html);
-  assert.ok(html.indexOf('<p>A. ') < html.indexOf('<p>B. '));
+  assert.ok(html.indexOf('issue A<') < html.indexOf('issue B<'));
 });
 
 test('writeReport writes report.html next to report.md, atomically, and a secret stops both', () => {

@@ -12,7 +12,7 @@ Deadline: December 23, 2026, 23:59 IST. These steps need your own accounts.
 ## Before you submit
 
 - [ ] Wait for the qualifying run to finish. Check that `runs/qualifying/rounds.log` ends with `=== qualifying run finished ===`.
-- [x] Demo video made: `~/Desktop/vigil-demo.mp4`, 2:47 (the rules cap it at 3:00). It shows all four qualifying items: built with Tirion, SonarQube connected with the gate passing on main, the 6 h run log, and the pull-the-plug test, plus watch, status and the HTML report. Built by `tools/make-video.py` from the recorded evidence; the voice is synthesized.
+- [x] Demo video made: `~/Desktop/vigil-demo.mp4`, 2:53 (the rules cap it at 3:00), with burned-in captions and a .srt. It shows all four qualifying items: built with Tirion, SonarQube connected with the gate passing on main, the 6 h run log, and the pull-the-plug test, plus watch, status and the HTML report. Built by `tools/make-video.py` from the recorded evidence; the voice is synthesized.
 - [ ] Watch it once with sound, then upload it.
 - [ ] Upload the video and put its link on the repo README or the submission form.
 - [ ] Rotate the tokens listed in `docs/MORNING.md` (the Artifactory npm token, the Sonar token and the gateway key header) before sharing any session transcript.
