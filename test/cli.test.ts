@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { after, test } from 'node:test';
 import { DEFAULT_BUDGET_USD, DEFAULT_MAX_PRS, UsageError, USAGE, exitCodeFor, formatSummary, main, parseCli, sleepMs } from '../src/cli.ts';
@@ -747,5 +748,36 @@ test('main babysit and merge: a missing target file is a configuration error', a
     assert.equal(code, 2, command);
     assert.match(t.err.join('\n'), /no such target[\s\S]*usage:/);
     assert.deepEqual(readdirSync(join(w.cwd, 'runs')).filter((n) => n.includes('-babysit')), []);
+  }
+});
+
+test('dashboard: writes docs/index.html from runs/ and reports the path', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'vigil-dash-'));
+  try {
+    mkdirSync(join(dir, 'runs'), { recursive: true });
+    writeFileSync(join(dir, 'runs', 'ledger.json'), JSON.stringify({ version: 1, run: {}, entries: {} }));
+    const lines: string[] = [];
+    const code = await main(['dashboard'], {}, { out: (l) => lines.push(l), err: (l) => lines.push(l) }, { cwd: dir });
+    assert.equal(code, 0);
+    assert.match(lines.join('\n'), /dashboard written to/);
+    assert.ok(existsSync(join(dir, 'docs', 'index.html')), 'default output path');
+    const html = readFileSync(join(dir, 'docs', 'index.html'), 'utf8');
+    assert.ok(!html.includes('<script'), 'no scripts in the dashboard');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('dashboard: --out chooses the file and a stray flag is a usage error', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'vigil-dash-'));
+  try {
+    const bad = await main(['dashboard', '--max-prs', '2'], {}, { out: () => {}, err: () => {} }, { cwd: dir });
+    assert.equal(bad, 2);
+    const lines: string[] = [];
+    const code = await main(['dashboard', '--out', join(dir, 'd.html')], {}, { out: (l) => lines.push(l), err: (l) => lines.push(l) }, { cwd: dir });
+    assert.equal(code, 0);
+    assert.ok(existsSync(join(dir, 'd.html')), 'custom output path');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 });

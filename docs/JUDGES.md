@@ -92,3 +92,8 @@ One honest detail: a crash before the first durable write (for example the very 
 - `runs/watch/STOP` is the plug you pull on purpose. Run `touch runs/watch/STOP` while a night is going: the watch finishes the target it is on, then ends with `stoppedBecause=stop_file`. Delete the file before the next night, or `watch` stops at once.
 
 Tests for these, with a fake clock and no real waiting, are in `test/watch.test.ts` and `test/cli.test.ts` (the `main watch` tests). Neither needs the network or Tirion.
+
+## Where Vigil fits the rubric
+
+- **Omega and tools working together (roles).** The optional Reviewer is a read-only, veto-only second agent between verify and pr. It can block a finding (`reviewer_veto`) but never approves one, and a missing or malformed verdict is not approval. The deterministic verifier remains the only authority that allows a PR. See the README "Reviewer" section.
+- **Morning report (bonus).** Besides `report.md` and `report.html`, `bin/vigil-run dashboard` writes a static HTML dashboard (`docs/index.html`) from the evidence under `runs/`: no JavaScript, strict CSP, a receipt-style tally and a case-file card per PR. It reports crash rehearsal honestly as 8 of 10 clean; two crash points need a re-run.

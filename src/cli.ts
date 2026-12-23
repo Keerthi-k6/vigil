@@ -1,9 +1,10 @@
 import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { babysit } from './babysit.ts';
 import type { BabysitSummary } from './babysit.ts';
 import { ConfigError, loadEnv, loadTarget, resolveTargetPath } from './config.ts';
+import { writeDashboard } from './dashboard.ts';
 import type { Target } from './config.ts';
 import { collectSecrets, createEventLog, redactString } from './events.ts';
 import type { Author } from './git.ts';
@@ -38,6 +39,7 @@ export const USAGE = `usage:
   node src/cli.ts babysit [--max-prs N] [--budget-usd N]
   node src/cli.ts merge
   node src/cli.ts status
+  node src/cli.ts dashboard [--out <file>]
 environment: SONAR_ORG, SONAR_TOKEN (required, except for status); VIGIL_MAX_PRS, VIGIL_BUDGET_USD, VIGIL_MODEL, VIGIL_NOTIFY_URL (optional)`;
 
 export type CliCommand =
@@ -54,7 +56,8 @@ export type CliCommand =
     }
   | { kind: 'babysit'; maxPrs: number; budgetUsd: number }
   | { kind: 'merge' }
-  | { kind: 'status' };
+  | { kind: 'status' }
+  | { kind: 'dashboard'; out: string };
 
 export class UsageError extends Error {
   constructor(message: string) {
@@ -71,6 +74,7 @@ const COMMAND_FLAGS: Readonly<Record<string, readonly string[]>> = {
   babysit: ['max-prs', 'budget-usd'],
   merge: [],
   status: [],
+  dashboard: ['out'],
 };
 
 function positive(raw: string | undefined, fallback: number, name: string, integer: boolean): number {
@@ -102,6 +106,7 @@ export function parseCli(argv: readonly string[], env: Record<string, string | u
         'interval-min': { type: 'string' },
         'max-hours': { type: 'string' },
         'max-rounds': { type: 'string' },
+        out: { type: 'string' },
         once: { type: 'boolean' },
       },
     });
@@ -124,6 +129,8 @@ export function parseCli(argv: readonly string[], env: Record<string, string | u
     case 'merge':
     case 'status':
       return { kind: command };
+    case 'dashboard':
+      return { kind: 'dashboard', out: v.out ?? 'docs/index.html' };
     case 'babysit':
       return { kind: 'babysit', maxPrs: maxPrs(), budgetUsd: budgetUsd() };
     case 'watch': {
@@ -413,6 +420,13 @@ export async function main(argv: readonly string[], env: Record<string, string |
     if (cmd.kind === 'status') {
       // Read-only, and it needs no credentials.
       emit(io.out, formatStatus(collectStatus(deps.cwd, { env })));
+      return 0;
+    }
+    if (cmd.kind === 'dashboard') {
+      // Offline: reads only files under runs/, writes one HTML page, no credentials.
+      const out = resolve(deps.cwd, cmd.out);
+      writeDashboard({ root: deps.cwd, outFile: out, env });
+      emit(io.out, `vigil: dashboard written to ${relative(deps.cwd, out)}`);
       return 0;
     }
     const read = deps.loadTarget ?? ((p: string) => loadTarget(p));

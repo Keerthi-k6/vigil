@@ -8,7 +8,7 @@ Omega orchestrates the run and is the only authority for progress. Tirion writes
 
 ## How it works
 
-Five steps, checkpointed after every one: scout → test → fix → verify → pr.
+Five steps, checkpointed after every one: scout → test → fix → verify → pr. An optional Reviewer pass sits between verify and pr (see [Reviewer](#reviewer)).
 
 - **Scout.** Queries SonarQube Cloud for open BUG and VULNERABILITY issues on the target fork. It keeps only files in the target's `sourceGlobs` and rules in its `ruleAllowlist`, skips anything already attempted, and picks one finding deterministically.
 - **Test.** Creates a worktree and has Tirion write a regression test for the finding. The test must fail on the current code, and it must fail as an assertion. A test that crashes or passes is rejected.
@@ -39,6 +39,12 @@ Each run writes `runs/<timestamp>/report.md` and a `report.html` with the same c
 - the same test passing on the fix
 
 After that come the withheld findings with their reasons, spend and per-step timings, and any steps that were retried after a restart.
+
+The morning dashboard is one static HTML page (no JavaScript) built offline from the evidence files under `runs/`. `bin/vigil-run dashboard` writes it to `docs/index.html`. It reports crash rehearsal as 8 of 10 clean; two crash points need a re-run.
+
+## Reviewer
+
+Optional and off by default. A target opts in with `reviewer: { enabled: true }` in `targets/<name>.json`. A second, read-only Tirion pass then reviews the verified patch: the diff, the regression test and the receipt checks. It can only veto. A `concerns` verdict withholds the finding with reason `reviewer_veto` and records the reasons. `no_concerns` means "no objection" and never approves anything, and malformed output or a crashed reviewer counts as no verdict, so the run proceeds. The deterministic verifier remains the only authority that allows a PR.
 
 ## The verification receipt
 
@@ -116,6 +122,7 @@ Run them with `bin/vigil-run <command>` (or `node src/cli.ts <command>`).
 | `watch --targets <a,b> [--interval-min N] [--max-hours N] [--budget-usd N] [--max-prs N] [--max-rounds N]` | Supervise several targets through the night. See [Overnight supervisor](#overnight-supervisor). |
 | `babysit [--max-prs N] [--budget-usd N]` | Follow the pull requests Vigil opened. See [Follow-through on pull requests](#follow-through-on-pull-requests). |
 | `merge` | Merge verified, green pull requests of targets that opted in. Off by default. See [Opt-in merge](#opt-in-merge). |
+| `dashboard` | Build the static morning dashboard from the evidence under `runs/` and write it to `docs/index.html`. |
 | `status` | Print the ledger counts, the run, spend, the watch heartbeat and the last events. Read-only; it needs no Sonar credentials and always exits 0. |
 
 Exit codes: `run`, `resume`, `watch`, `babysit` and `merge` exit 2 for a usage or configuration error and 1 for an unexpected error. `run` and `resume` also exit 1 when a finding was withheld or failed. `watch`, `babysit` and `merge` exit 0 otherwise, because a withheld finding or a refused merge is a normal result there; read their output lines.

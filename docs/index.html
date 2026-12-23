@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Vigil morning dashboard</title>
+<style>
+:root{color-scheme:light;--sky:#cfdbe7;--paper:#fbfcfd;--ink:#14202b;--text:#1c2a36;--muted:#566574;--line:#c3cfdb;--lamp:#e8a317;--lamp-ink:#8a5a00;--pass:#2f7d57;--fail:#b3402f;--link:#0a5ba6;--display:"Avenir Next Condensed","Arial Narrow","Roboto Condensed","Helvetica Neue",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;padding:2.5rem 2rem 4rem;color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:linear-gradient(180deg,#cfdbe7 0,#e4ebf1 340px,#f4f7f9 760px) no-repeat,#f4f7f9;min-height:100vh}
+main{max-width:72rem;margin:0 auto}
+h1{margin:0 0 .4rem;font:700 2.7rem/1 var(--display);letter-spacing:-.005em;color:var(--ink)}
+h2{margin:3rem 0 1rem;padding-top:.7rem;border-top:3px solid var(--ink);font:700 1.7rem/1.1 var(--display);color:var(--ink)}
+h3{margin:0 0 .5rem;font-size:1.08rem;color:var(--ink)}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em}
+code{background:#e9eff4;padding:.05rem .3rem;border-radius:3px}
+pre{margin:.5rem 0 0;padding:.8rem;overflow:auto;white-space:pre-wrap;word-break:break-word;background:#eef2f6;border:1px solid var(--line);border-radius:3px}
+pre code{background:none;padding:0}
+a{color:var(--link)}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.muted{color:var(--muted)}
+.counters{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.9rem;margin:1.3rem 0}
+.counter{background:var(--paper);border:1px solid var(--line);border-top:4px solid var(--ink);padding:.7rem 1rem}
+.counter b{display:block;font:700 2.3rem/1.1 var(--display);color:var(--ink)}
+.counter span{color:var(--muted);font-size:.85rem}
+.card{background:var(--paper);border:1px solid var(--line);border-left:6px solid var(--pass);border-radius:2px;padding:1.1rem 1.3rem;margin:0 0 1.2rem}
+.key{display:inline-block;margin-left:.4rem;padding:0 .45rem;border:1px solid var(--line);border-radius:3px;color:var(--muted);font:.74rem/1.6 ui-monospace,Menlo,monospace}
+.badges{display:grid;gap:.15rem;margin:.7rem 0}
+.badge,.chip{display:inline-block;font-size:.9rem}
+.badge{padding:0}
+.badge.pass{color:var(--pass);font-weight:600}
+.badge.fail{color:var(--fail);font-weight:600}
+.chip{padding:.05rem .55rem;border:1px solid var(--lamp);border-radius:3px;color:var(--lamp-ink);background:#fff7e3}
+.chip.state{color:var(--muted);border-color:var(--line);background:none}
+details{margin-top:.5rem}
+summary{cursor:pointer;color:var(--muted)}
+ul.plain{padding-left:1.2rem}
+ol.timeline{list-style:none;padding:0;margin:0}
+.row{display:grid;grid-template-columns:minmax(8rem,16rem) 1fr 6rem;gap:.75rem;align-items:center;padding:.2rem 0;font-size:.92rem}
+.row .label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .dur{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.track{display:block;height:.65rem;background:#dbe4ec;border-radius:1px;overflow:hidden}
+.bar{display:block;height:100%;background:var(--ink)}
+.bar.cut{background:repeating-linear-gradient(45deg,var(--fail),var(--fail) 4px,transparent 4px,transparent 8px)}
+.restart{margin:.6rem 0;padding:.4rem .8rem;border-left:4px solid var(--lamp);background:#fff7e3;color:var(--lamp-ink)}
+table{width:100%;border-collapse:collapse;margin-top:.75rem}
+th,td{text-align:left;padding:.4rem .5rem;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:.85rem}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+@media print{
+body{padding:0;background:#fff}
+.card,.row,.restart{break-inside:avoid}
+}
+
+html{scroll-behavior:smooth;scroll-padding-top:4rem}
+nav.top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;align-items:baseline;margin:-2.5rem -2rem 2rem;padding:.65rem 2rem;background:rgba(251,252,253,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+nav.top a{color:var(--muted);font-size:.9rem;text-decoration:none}
+nav.top a:hover,nav.top a:focus-visible{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+nav.top .brand{color:var(--ink);font:700 1.25rem/1 var(--display);letter-spacing:.01em;margin-right:.6rem}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(17rem,24rem);gap:2.5rem;align-items:start;margin-bottom:1rem}
+.hero-text h1{font-size:clamp(2.6rem,6vw,4.4rem)}
+.headline{font:600 1.55rem/1.25 var(--display);color:var(--ink);margin:.4rem 0 1rem;max-width:30rem}
+.receipt-wrap{filter:drop-shadow(0 10px 14px rgba(20,32,43,.16));transform:rotate(1.2deg)}
+.receipt{background:#fff;padding:1.4rem 1.5rem 2.3rem;font:.84rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#1b2631;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% 100%/14px 51% repeat-x,linear-gradient(#000 0 0) 0 0/100% calc(100% - 7px) no-repeat;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% 100%/14px 51% repeat-x,linear-gradient(#000 0 0) 0 0/100% calc(100% - 7px) no-repeat}
+.receipt p{margin:0}
+.rc-head{text-align:center;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding-bottom:.8rem;margin-bottom:.6rem!important;border-bottom:2px dashed #9fb0c0}
+.rc-row{display:flex;align-items:baseline;gap:.4rem}
+.rc-row i{flex:1;border-bottom:2px dotted #9fb0c0;transform:translateY(-.25rem)}
+.rc-row b{font-weight:700}
+.rc-foot{margin-top:.9rem!important;padding-top:.7rem;border-top:2px dashed #9fb0c0;text-align:center;font-weight:700}
+.rc-head,.rc-row,.rc-foot{animation:feed .45s steps(6,end) both;animation-delay:calc(var(--i,0)*130ms + 150ms)}
+@keyframes feed{from{clip-path:inset(0 0 100% 0);transform:translateY(-.5rem)}to{clip-path:inset(0);transform:none}}
+.stamp{display:inline-block;transform:rotate(-4deg);padding:.15rem .7rem;border:3px double currentColor;border-radius:4px;font:700 1rem/1.3 var(--display);letter-spacing:.09em;text-transform:uppercase;opacity:.88;mix-blend-mode:multiply}
+.stamp.m{color:var(--pass)}.stamp.c{color:var(--fail)}.stamp.w{color:var(--lamp-ink)}.stamp.o{color:var(--ink)}
+.card{position:relative}
+.card{padding-top:1.7rem;transition:box-shadow .15s,transform .15s}
+.card:hover{box-shadow:0 8px 20px rgba(20,32,43,.12);transform:translateY(-2px)}
+.card:has(.chip:not(.state)){border-left-color:var(--fail)}
+.card:has(.chip.state){border-left-color:var(--muted)}
+.card .stamp,.card p.status{position:absolute;top:-.95rem;right:1rem;margin:0;background:var(--paper);padding:0 .3rem;z-index:1}
+.card .stamp{padding:.1rem .7rem}
+.card p.status span{display:inline-block;transform:rotate(-3deg);padding:.1rem .65rem;border:3px double currentColor;border-radius:4px;background:none;font:700 .9rem/1.3 var(--display);letter-spacing:.08em;text-transform:uppercase}
+.card p.status .badge.pass{color:var(--pass)}.card p.status .chip{color:var(--fail)}.card p.status .chip.state{color:var(--muted)}
+.card h3{padding-right:0;font:700 1.35rem/1.15 var(--display);margin-bottom:.4rem}
+.card h3 a{text-decoration-thickness:1px;text-underline-offset:3px}
+.card .badges{grid-template-columns:1fr 1fr;gap:.1rem .8rem;margin:.8rem 0;padding:.6rem 0;border-top:1px dashed var(--line);border-bottom:1px dashed var(--line)}
+.card .badge{font-size:.78rem;font-weight:500;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+.card .badge.fail{color:var(--fail)}
+.card>p:has(>code:only-child){margin:.5rem 0;font-size:.74rem;color:var(--muted);text-transform:none}
+.card>p:has(>code:only-child) code{display:block;margin-top:.25rem;padding:.5rem .7rem;border-left:3px solid var(--ink);background:#eef2f6;color:var(--ink);font-size:.8rem;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.card .muted:last-child{margin-bottom:0;font-size:.88rem;font-style:italic}
+.cols{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));align-items:start}
+.cols .card{margin:0;overflow-wrap:anywhere}
+.card.human{border-left-color:var(--lamp)}
+blockquote{margin:.6rem 0;padding:.5rem .9rem;border-left:3px solid var(--lamp);background:#f1f4f7;color:#2b3947;white-space:pre-wrap;font-size:.92rem}
+.todo{color:#0a5ba6}
+.src{font-size:.78rem}
+.scroll{overflow-x:auto}
+.ticks{display:flex;flex-wrap:wrap;gap:3px;margin:.8rem 0;padding-bottom:.4rem;border-bottom:2px solid var(--ink)}
+.ticks i{display:block;width:.5rem;height:1.6rem;background:var(--ink)}
+ol.tl{list-style:none;margin:.6rem 0;padding:0}
+ol.tl li{margin:.35rem 0;padding:.4rem .8rem;border-left:4px solid var(--line);background:var(--paper);font-size:.9rem;overflow-wrap:anywhere}
+ol.tl li.kill{border-color:var(--fail)}
+ol.tl li.ok{border-color:var(--pass)}
+section{scroll-margin-top:4rem}
+@media (max-width:760px){
+.hero{grid-template-columns:1fr}
+.receipt-wrap{transform:none;max-width:26rem}
+}
+@media (max-width:600px){
+body{padding:1.5rem 1rem 3rem}
+nav.top{margin:-1.5rem -1rem 1.2rem;padding:.5rem 1rem}
+.headline{font-size:1.25rem}
+.row{grid-template-columns:minmax(5rem,9rem) 1fr 4rem}
+}
+@media (prefers-reduced-motion:reduce){
+*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+@media print{
+nav.top{position:static;margin:0 0 1rem;padding:0;background:none;border:0}
+.receipt-wrap{filter:none;transform:none}
+.stamp{mix-blend-mode:normal}
+details:not([open])>*:not(summary){display:block}
+}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Sections"><a class="brand" href="#top">Vigil</a>
+<a href="#glance">Glance</a>
+<a href="#prs">Pull requests</a>
+<a href="#human">Needs a human</a>
+<a href="#run">Six-hour run</a>
+<a href="#plug">Pull the plug</a>
+<a href="#watch">Watch</a>
+<a href="#built">Built by Tirion</a>
+<a href="#evidence">Evidence</a>
+</nav>
+<main>
+<header id="top" class="hero">
+<div class="hero-text">
+<p><span class="stamp o">Merge is off by default</span></p>
+<h1>Vigil morning dashboard</h1>
+<p class="headline">2 fixes merged, 2 closed after review, 3 findings withheld, 8 crashes survived.</p>
+<p class="muted">Vigil opens pull requests only on the operator's own fork. Every number on this page is computed from the evidence files under <code>runs/</code>.</p>
+</div>
+<aside class="receipt-wrap" aria-label="The night, as a receipt">
+<div class="receipt">
+<p class="rc-head">Vigil<br>Night receipt</p>
+<p class="rc-row" style="--i:1"><span>Findings examined</span><i></i><b>7</b></p>
+<p class="rc-row" style="--i:2"><span>Verified by receipt</span><i></i><b>4</b></p>
+<p class="rc-row" style="--i:3"><span>Pull requests opened</span><i></i><b>4</b></p>
+<p class="rc-row" style="--i:4"><span>Merged</span><i></i><b>2</b></p>
+<p class="rc-row" style="--i:5"><span>Closed after review</span><i></i><b>2</b></p>
+<p class="rc-row" style="--i:6"><span>Withheld</span><i></i><b>3</b></p>
+<p class="rc-row" style="--i:7"><span>Longest unattended run</span><i></i><b>6h 02m</b></p>
+<p class="rc-row" style="--i:8"><span>Crash points rehearsed</span><i></i><b>8 of 10 clean</b></p>
+<p class="rc-row" style="--i:9"><span>Total recorded spend</span><i></i><b>$43.17</b></p>
+<p class="rc-foot" style="--i:11">No receipt, no PR.</p>
+</div>
+</aside>
+</header>
+<section id="glance">
+<h2>Night at a glance</h2>
+<ol class="timeline">
+<li class="row"><span class="label">Verified by receipt</span><span class="track"><span class="bar grow" style="width:57.1%"></span></span><span class="dur">4</span></li>
+<li class="row"><span class="label">Pull requests</span><span class="track"><span class="bar grow" style="width:57.1%"></span></span><span class="dur">4</span></li>
+<li class="row"><span class="label">Merged</span><span class="track"><span class="bar grow" style="width:28.6%"></span></span><span class="dur">2</span></li>
+<li class="row"><span class="label">Closed after review</span><span class="track"><span class="bar grow" style="width:28.6%"></span></span><span class="dur">2</span></li>
+<li class="row"><span class="label">Withheld</span><span class="track"><span class="bar grow" style="width:42.9%"></span></span><span class="dur">3</span></li>
+</ol>
+<p class="muted">Spend: $35.67 building Vigil with Tirion plus $7.50 across the findings.</p>
+<p class="muted src">Source: <code>runs/ledger.*.json</code> (19 files), <code>runs/pr-outcomes.json</code> (1 file), <code>runs/rehearsal-live*.log</code> (4 files), <code>runs/qualifying/hold.log</code> (1 file), <code>runs/tirion/*.result.json</code> (22 files).</p>
+</section>
+<section id="prs">
+<h2>Pull requests</h2>
+<div class="cols">
+<article class="card">
+<h3><a href="https://github.com/Keerthi-k6/matrix/pull/1" rel="noopener noreferrer">Keerthi-k6/matrix #1</a></h3>
+<p><code>javascript:S3403</code> in <code>src/matrix.js:271</code> <span class="key">AaKAg043eYfQzW3Yq49C</span></p>
+<div class="badges"><span class="badge pass">✓ testFailsOnBase: pass</span><span class="badge pass">✓ testPassesOnPatch: pass</span><span class="badge pass">✓ suiteNoNewFailures: pass</span><span class="badge pass">✓ diffScope: pass</span><span class="badge pass">✓ sonar: pass</span></div>
+<p>One-line diff: <code>- if (this.get(i, i) !== 0) return false;  + if (Number(this.get(i, i)) !== 0) return false;</code></p>
+<p class="status"><span class="chip">Closed 2026-12-17</span></p>
+<p class="muted">Closed: every check passed but the fix was speculative, so a human closed it and the agent was taught to say no</p>
+</article>
+<article class="card">
+<h3><a href="https://github.com/Keerthi-k6/bottle/pull/3" rel="noopener noreferrer">Keerthi-k6/bottle #3</a></h3>
+<p><code>python:S930</code> in <code>bottle.py:3617</code> <span class="key">AaKAqULUWlL2MjQrJyb0</span></p>
+<div class="badges"><span class="badge pass">✓ testFailsOnBase: pass</span><span class="badge pass">✓ testPassesOnPatch: pass</span><span class="badge pass">✓ suiteNoNewFailures: pass</span><span class="badge pass">✓ diffScope: pass</span><span class="badge pass">✓ sonar: pass</span></div>
+<p>One-line diff: <code>- depr(0, 13, &quot;Diesel is not tested or supported and will be removed.&quot;)  + depr(0, 13, &quot;Diesel is not tested or supported and will be removed.&quot;, + &quot;Use a different server adapter, such as &#39;wsgiref&#39; o…</code></p>
+<p class="status"><span class="chip">Closed 2026-12-17</span></p>
+<p class="muted">Closed as a duplicate of PR 2 (rehearsal artifact, disclosed)</p>
+</article>
+<article class="card">
+<h3><a href="https://github.com/Keerthi-k6/bottle/pull/1" rel="noopener noreferrer">Keerthi-k6/bottle #1</a></h3>
+<p><code>python:S930</code> in <code>bottle.py:3548</code> <span class="key">AaKArURfvAlXqgBRLgUn</span></p>
+<div class="badges"><span class="badge pass">✓ testFailsOnBase: pass</span><span class="badge pass">✓ testPassesOnPatch: pass</span><span class="badge pass">✓ suiteNoNewFailures: pass</span><span class="badge pass">✓ diffScope: pass</span><span class="badge pass">✓ sonar: pass</span></div>
+<p>One-line diff: <code>- depr(0, 13, &quot;fapws3 is not maintained and support will be dropped.&quot;)  + depr(0, 13, &quot;fapws3 is not maintained and support will be dropped.&quot;, + &quot;Use a different server adapter, such as wsgiref, guni…</code></p>
+<p class="status"><span class="badge pass">Merged 2026-12-17</span></p>
+<p class="muted">Merged by hand after review</p>
+</article>
+<article class="card">
+<h3><a href="https://github.com/Keerthi-k6/bottle/pull/2" rel="noopener noreferrer">Keerthi-k6/bottle #2</a></h3>
+<p><code>python:S930</code> in <code>bottle.py:3617</code> <span class="key">AaKArURfvAlXqgBRLgUo</span></p>
+<div class="badges"><span class="badge pass">✓ testFailsOnBase: pass</span><span class="badge pass">✓ testPassesOnPatch: pass</span><span class="badge pass">✓ suiteNoNewFailures: pass</span><span class="badge pass">✓ diffScope: pass</span><span class="badge pass">✓ sonar: pass</span></div>
+<p>One-line diff: <code>- depr(0, 13, &quot;Diesel is not tested or supported and will be removed.&quot;)  + depr(0, 13, &quot;Diesel is not tested or supported and will be removed.&quot;, + &quot;Use a different server adapter, such as &#39;wsgiref&#39; o…</code></p>
+<p class="status"><span class="badge pass">Merged 2026-12-17</span></p>
+<p class="muted">Merged by hand after review</p>
+</article>
+</div>
+<p class="muted src">Source: <code>runs/ledger.*.json</code> (19 files), <code>runs/*/receipts/*.json</code> (26 files), <code>runs/*/events.jsonl</code> (91 files), <code>runs/pr-outcomes.json</code> (1 file).</p>
+</section>
+<section id="human">
+<h2>Needs a human</h2>
+<div class="cols">
+<article class="card human">
+<span class="stamp w">Withheld</span>
+<h3><code>python:S5443</code> in <code>src/libtmux/_internal/env.py:54</code> <span class="key">AaKAoQlReYfQzW3YsBZ1</span></h3>
+<p>Make sure publicly writable directories are used safely here.</p>
+<p><span class="chip state">withheld</span> <span class="chip">no_failing_test</span> <span class="chip state">at test</span></p>
+<p>Vigil could not write a test that fails on the unfixed code, so it could not prove the finding is a real bug. It is likely a false positive.</p>
+<blockquote>I&#39;m writing no test, because this finding is a false positive.
+
+What the code does: DEFAULT_SOCKET_DIR = &quot;/tmp&quot; at src/libtmux/_internal/env.py:54 is a constant. resolve_socket_path uses it only to compute where tmux would put its socket. It never creates, opens or writes a file there.
+Why /tmp is correct: tmux itself falls back to /tmp when $TMUX_TMPDIR is unset, and the docstrings say libtmux mi…</blockquote>
+<p class="todo">What a person can do: Read the finding in Sonar. If it is real, write the failing test by hand; if not, mark it as a false positive.</p>
+</article>
+<article class="card human">
+<span class="stamp w">Withheld</span>
+<h3><code>python:S1763</code> in <code>src/libtmux/session.py:758</code> <span class="key">AaKAoQm8eYfQzW3YsBZ2</span></h3>
+<p>Delete this unreachable code or refactor the code to make it reachable.</p>
+<p><span class="chip state">withheld</span> <span class="chip">no_failing_test</span> <span class="chip state">at test</span></p>
+<p>Vigil could not write a test that fails on the unfixed code, so it could not prove the finding is a real bug. It is likely a false positive.</p>
+<blockquote>I wrote no test, because this finding is a false positive and I changed no files.
+
+The flagged lines at src/libtmux/session.py:758-760 (if len(self._windows) == 0: raise exc.NoWindowsExist and return None) are unreachable. They follow an if/if/raise chain in Session.active_window that always returns or raises first.
+
+No behaviour to test: active_window raises NoActiveWindow when no window is activ…</blockquote>
+<p class="todo">What a person can do: Read the finding in Sonar. If it is real, write the failing test by hand; if not, mark it as a false positive.</p>
+</article>
+<article class="card human">
+<span class="stamp w">Withheld</span>
+<h3><code>python:S905</code> in <code>bottle.py:509</code> <span class="key">AaKArURfvAlXqgBRLgUi</span></h3>
+<p>Remove or refactor this statement; it has no side effects.</p>
+<p><span class="chip state">withheld</span> <span class="chip">sonar_check_failed</span> <span class="chip state">at verify</span></p>
+<p>Sonar did not accept the patch.</p>
+<blockquote>The check still fails, and the failure is the one the task asks for. I did not change bottle.py.
+
+What I did: I added test_prepare_returns_prepared_callback to test/test_route.py. It is the only changed file.
+What the check shows: 8 tests pass and the new one fails with AssertionError: unexpectedly None. Route.prepare() at bottle.py:509 evaluates self.call as a bare statement (the python:S905 find…</blockquote>
+<p class="todo">What a person can do: Open the pull request analysis in Sonar and read the failing condition.</p>
+</article>
+</div>
+<p class="muted src">Source: <code>runs/ledger.*.json</code> (19 files), <code>runs/*/tirion/*.json</code> (82 files).</p>
+</section>
+<section id="run">
+<h2>The six-hour run</h2>
+<p>72 ticks held. Started 2026-12-17T05:00:38Z, ended 2026-12-17T11:03:14Z, longest unattended window 6h 02m. Pipeline rounds logged: 1.</p>
+<div class="ticks" role="img" aria-label="72 hold ticks"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i><i style="--i:15"></i><i style="--i:16"></i><i style="--i:17"></i><i style="--i:18"></i><i style="--i:19"></i><i style="--i:20"></i><i style="--i:21"></i><i style="--i:22"></i><i style="--i:23"></i><i style="--i:24"></i><i style="--i:25"></i><i style="--i:26"></i><i style="--i:27"></i><i style="--i:28"></i><i style="--i:29"></i><i style="--i:30"></i><i style="--i:31"></i><i style="--i:32"></i><i style="--i:33"></i><i style="--i:34"></i><i style="--i:35"></i><i style="--i:36"></i><i style="--i:37"></i><i style="--i:38"></i><i style="--i:39"></i><i style="--i:40"></i><i style="--i:41"></i><i style="--i:42"></i><i style="--i:43"></i><i style="--i:44"></i><i style="--i:45"></i><i style="--i:46"></i><i style="--i:47"></i><i style="--i:48"></i><i style="--i:49"></i><i style="--i:50"></i><i style="--i:51"></i><i style="--i:52"></i><i style="--i:53"></i><i style="--i:54"></i><i style="--i:55"></i><i style="--i:56"></i><i style="--i:57"></i><i style="--i:58"></i><i style="--i:59"></i><i style="--i:60"></i><i style="--i:61"></i><i style="--i:62"></i><i style="--i:63"></i><i style="--i:64"></i><i style="--i:65"></i><i style="--i:66"></i><i style="--i:67"></i><i style="--i:68"></i><i style="--i:69"></i><i style="--i:70"></i><i style="--i:71"></i></div>
+
+<p class="restart">The hold loop is supervision only: it recorded <code>held:</code> ticks and started no pipeline run.</p>
+<p class="muted src">Source: <code>runs/qualifying/hold.log</code> (1 file), <code>runs/qualifying/rounds.log</code> (1 file), <code>runs/qualifying-live.log</code> (1 file).</p>
+</section>
+<section id="plug">
+<h2>Pull the plug</h2>
+<div class="scroll"><table><thead><tr><th>Kill point</th><th>Latest result</th><th>Killed</th><th>Resumed</th><th>From log</th><th>Ledger</th></tr></thead><tbody><tr><td><code>scouted</code></td><td><span class="badge pass">PASS</span><br><span class="muted src">earlier runs: FAIL</span></td><td>exit 75</td><td>yes</td><td><a href="../runs/rehearsal-live2.log">runs/rehearsal-live2.log</a></td><td>no ledger</td></tr>
+<tr><td><code>worktree_created</code></td><td><span class="badge pass">PASS</span><br><span class="muted src">earlier runs: FAIL</span></td><td>exit 75</td><td>yes</td><td><a href="../runs/rehearsal-live2.log">runs/rehearsal-live2.log</a></td><td>pr_opened</td></tr>
+<tr><td><code>tirion_test_started</code></td><td><span class="badge pass">PASS</span><br><span class="muted src">earlier runs: FAIL</span></td><td>exit 75</td><td>yes</td><td><a href="../runs/rehearsal-live2.log">runs/rehearsal-live2.log</a></td><td>pr_opened</td></tr>
+<tr><td><code>test_committed</code></td><td><span class="badge pass">PASS</span><br><span class="muted src">earlier runs: FAIL</span></td><td>exit 75</td><td>yes</td><td><a href="../runs/rehearsal-live2.log">runs/rehearsal-live2.log</a></td><td>pr_opened</td></tr>
+<tr><td><code>fix_committed</code></td><td><span class="badge pass">PASS</span><br><span class="muted src">earlier runs: FAIL</span></td><td>exit 75</td><td>yes</td><td><a href="../runs/rehearsal-live2.log">runs/rehearsal-live2.log</a></td><td>pr_opened</td></tr>
+<tr><td><code>ledger_midwrite</code></td><td><span class="badge pass">PASS</span><br><span class="muted src">earlier runs: FAIL, FAIL, FAIL</span></td><td>exit 75</td><td>yes</td><td><a href="../runs/rehearsal-live4.log">runs/rehearsal-live4.log</a></td><td>withheld</td></tr>
+<tr><td><code>suite_started</code></td><td><span class="badge pass">PASS</span><br><span class="muted src">earlier runs: FAIL</span></td><td>exit 75</td><td>yes</td><td><a href="../runs/rehearsal-live2.log">runs/rehearsal-live2.log</a></td><td>no ledger</td></tr>
+<tr><td><code>patch_pushed</code></td><td><span class="badge fail">FAIL</span><br><span class="muted src">lockfile: .work/bottle/.venv/.lock</span></td><td>not recorded</td><td>not recorded</td><td><a href="../runs/rehearsal-live.log">runs/rehearsal-live.log</a></td><td>no ledger</td></tr>
+<tr><td><code>pr_created</code></td><td><span class="badge fail">FAIL</span><br><span class="muted src">lockfile: .work/bottle/.venv/.lock</span></td><td>not recorded</td><td>not recorded</td><td><a href="../runs/rehearsal-live.log">runs/rehearsal-live.log</a></td><td>no ledger</td></tr>
+<tr><td><code>checkpoint_saved</code></td><td><span class="badge pass">PASS</span><br><span class="muted src">earlier runs: FAIL</span></td><td>exit 75</td><td>yes</td><td><a href="../runs/rehearsal-live2.log">runs/rehearsal-live2.log</a></td><td>pr_opened</td></tr></tbody></table></div>
+<p class="muted">10 distinct kill points. Each shows the result of its latest block across the rehearsal logs, so a harness failure that a later run fixed does not count against it.</p>
+<h3>Kill and restart demo</h3>
+<ol class="tl">
+<li>Start: 2026-12-17T05:25:47Z</li>
+<li class="kill">Kill: exit code 75</li>
+<li>Resume: yes</li>
+<li class="ok">Verified: yes (verified) at 2026-12-17T05:27:37Z</li>
+</ol>
+<p class="muted src">Source: <code>runs/rehearsal-live*.log</code> (4 files), <code>runs/ledger.rehearsal-*.json</code> (6 files), <code>runs/demo-kill-restart.log</code> (1 file).</p>
+</section>
+<section id="watch">
+<h2>Watch log</h2>
+<p>Rounds: 12. Stop reason: time. Spend: $6.50.</p>
+<p class="muted">First line</p><pre>2026-12-17T18:38:36Z watch started targets=bottle-cand intervalMinutes=20 maxHours=6 budgetUsd=15.00 maxPrs=1</pre>
+<p class="muted">Last line</p><pre>2026-12-23T11:51:28Z watch finished stoppedBecause=time rounds=12 spentUsd=6.50 prsOpened=0</pre>
+<p class="muted src">Source: <code>runs/watch/night.log</code> (1 file), <code>runs/watch/night.jsonl</code> (1 file).</p>
+</section>
+<section id="built">
+<h2>Built by Tirion</h2>
+<div class="scroll"><table><thead><tr><th>Session</th><th>Outcome</th><th class="num">Cost</th><th>Share</th></tr></thead><tbody><tr><td>01-plan</td><td>completed</td><td class="num">$0.21</td><td><span class="track"><span class="bar grow" style="width:4.1%"></span></span></td></tr>
+<tr><td>02-milestone1</td><td>failed</td><td class="num">$1.00</td><td><span class="track"><span class="bar grow" style="width:19.4%"></span></span></td></tr>
+<tr><td>02b-resume</td><td>failed</td><td class="num">$1.94</td><td><span class="track"><span class="bar grow" style="width:37.3%"></span></span></td></tr>
+<tr><td>03-sonar-fixes</td><td>completed</td><td class="num">$0.22</td><td><span class="track"><span class="bar grow" style="width:4.3%"></span></span></td></tr>
+<tr><td>04-orchestration</td><td>failed</td><td class="num">$3.13</td><td><span class="track"><span class="bar grow" style="width:60.3%"></span></span></td></tr>
+<tr><td>04b-resume</td><td>failed</td><td class="num">$5.19</td><td><span class="track"><span class="bar grow" style="width:100.0%"></span></span></td></tr>
+<tr><td>05-gate-fixes</td><td>failed</td><td class="num">$0.38</td><td><span class="track"><span class="bar grow" style="width:7.3%"></span></span></td></tr>
+<tr><td>06-morning-narrative</td><td>failed</td><td class="num">$0.33</td><td><span class="track"><span class="bar grow" style="width:6.3%"></span></span></td></tr>
+<tr><td>06b-resume</td><td>failed</td><td class="num">$0.48</td><td><span class="track"><span class="bar grow" style="width:9.3%"></span></span></td></tr>
+<tr><td>07-watch</td><td>failed</td><td class="num">$0.95</td><td><span class="track"><span class="bar grow" style="width:18.2%"></span></span></td></tr>
+<tr><td>07-watchb</td><td>failed</td><td class="num">$1.35</td><td><span class="track"><span class="bar grow" style="width:25.9%"></span></span></td></tr>
+<tr><td>08-babysit</td><td>failed</td><td class="num">$2.47</td><td><span class="track"><span class="bar grow" style="width:47.6%"></span></span></td></tr>
+<tr><td>08-babysitb</td><td>failed</td><td class="num">$3.11</td><td><span class="track"><span class="bar grow" style="width:59.9%"></span></span></td></tr>
+<tr><td>09-report-html</td><td>completed</td><td class="num">$0.54</td><td><span class="track"><span class="bar grow" style="width:10.4%"></span></span></td></tr>
+<tr><td>10-notify-status</td><td>failed</td><td class="num">$0.88</td><td><span class="track"><span class="bar grow" style="width:16.9%"></span></span></td></tr>
+<tr><td>10-notify-statusb</td><td>failed</td><td class="num">$1.23</td><td><span class="track"><span class="bar grow" style="width:23.8%"></span></span></td></tr>
+<tr><td>11-merge</td><td>failed</td><td class="num">$1.07</td><td><span class="track"><span class="bar grow" style="width:20.7%"></span></span></td></tr>
+<tr><td>11-mergeb</td><td>failed</td><td class="num">$1.48</td><td><span class="track"><span class="bar grow" style="width:28.5%"></span></span></td></tr>
+<tr><td>12-integrate</td><td>failed</td><td class="num">$2.54</td><td><span class="track"><span class="bar grow" style="width:49.0%"></span></span></td></tr>
+<tr><td>13-dashboard</td><td>failed</td><td class="num">$2.34</td><td><span class="track"><span class="bar grow" style="width:45.1%"></span></span></td></tr>
+<tr><td>13b-dashboard</td><td>failed</td><td class="num">$4.28</td><td><span class="track"><span class="bar grow" style="width:82.4%"></span></span></td></tr>
+<tr><td>14-reviewer</td><td>completed</td><td class="num">$0.55</td><td><span class="track"><span class="bar grow" style="width:10.7%"></span></span></td></tr><tr><td><b>Total</b></td><td>22 sessions</td><td class="num"><b>$35.67</b></td><td></td></tr></tbody></table></div>
+<p class="muted">Costs are the estimates Tirion recorded in each result file.</p>
+<p class="muted src">Source: <code>runs/tirion/*.result.json</code> (22 files).</p>
+</section>
+<section id="evidence">
+<h2>Evidence</h2>
+<details><summary>Ledger snapshots (19)</summary><ul class="plain"><li><a href="../runs/ledger.config-error-attempt.json">runs/ledger.config-error-attempt.json</a></li><li><a href="../runs/ledger.demo-bottle-cand.json">runs/ledger.demo-bottle-cand.json</a></li><li><a href="../runs/ledger.milestone1.json">runs/ledger.milestone1.json</a></li><li><a href="../runs/ledger.pre-qualifying.json">runs/ledger.pre-qualifying.json</a></li><li><a href="../runs/ledger.qualifying.json">runs/ledger.qualifying.json</a></li><li><a href="../runs/ledger.rehearsal-checkpoint_saved.json">runs/ledger.rehearsal-checkpoint_saved.json</a></li><li><a href="../runs/ledger.rehearsal-fix_committed.json">runs/ledger.rehearsal-fix_committed.json</a></li><li><a href="../runs/ledger.rehearsal-ledger_midwrite.json">runs/ledger.rehearsal-ledger_midwrite.json</a></li><li><a href="../runs/ledger.rehearsal-test_committed.json">runs/ledger.rehearsal-test_committed.json</a></li><li><a href="../runs/ledger.rehearsal-tirion_test_started.json">runs/ledger.rehearsal-tirion_test_started.json</a></li><li><a href="../runs/ledger.rehearsal-worktree_created.json">runs/ledger.rehearsal-worktree_created.json</a></li><li><a href="../runs/ledger.run1-classifier-bug.json">runs/ledger.run1-classifier-bug.json</a></li><li><a href="../runs/ledger.run2.json">runs/ledger.run2.json</a></li><li><a href="../runs/ledger.run3.json">runs/ledger.run3.json</a></li><li><a href="../runs/ledger.run4.json">runs/ledger.run4.json</a></li><li><a href="../runs/ledger.run5.json">runs/ledger.run5.json</a></li><li><a href="../runs/ledger.run6.json">runs/ledger.run6.json</a></li><li><a href="../runs/ledger.run7.json">runs/ledger.run7.json</a></li><li><a href="../runs/ledger.run8.json">runs/ledger.run8.json</a></li></ul></details>
+<details><summary>Receipts (26)</summary><ul class="plain"><li><a href="../runs/2026-12-16T22-27-40Z/receipts/AaKArURfvAlXqgBRLgUi.json">runs/2026-12-16T22-27-40Z/receipts/AaKArURfvAlXqgBRLgUi.json</a></li><li><a href="../runs/2026-12-16T22-35-06Z/receipts/AaKArURfvAlXqgBRLgUn.json">runs/2026-12-16T22-35-06Z/receipts/AaKArURfvAlXqgBRLgUn.json</a></li><li><a href="../runs/2026-12-16T22-36-45Z/receipts/AaKArURfvAlXqgBRLgUn.json">runs/2026-12-16T22-36-45Z/receipts/AaKArURfvAlXqgBRLgUn.json</a></li><li><a href="../runs/2026-12-16T22-38-05Z/receipts/AaKArURfvAlXqgBRLgUn.json">runs/2026-12-16T22-38-05Z/receipts/AaKArURfvAlXqgBRLgUn.json</a></li><li><a href="../runs/2026-12-16T22-40-36Z/receipts/AaKArURfvAlXqgBRLgUn.json">runs/2026-12-16T22-40-36Z/receipts/AaKArURfvAlXqgBRLgUn.json</a></li><li><a href="../runs/2026-12-16T22-51-32Z/receipts/AaKArURfvAlXqgBRLgUn.json">runs/2026-12-16T22-51-32Z/receipts/AaKArURfvAlXqgBRLgUn.json</a></li><li><a href="../runs/2026-12-17T03-46-32Z/receipts/AaKArURfvAlXqgBRLgUo.json">runs/2026-12-17T03-46-32Z/receipts/AaKArURfvAlXqgBRLgUo.json</a></li><li><a href="../runs/2026-12-17T04-04-54Z/receipts/AaKAqULUWlL2MjQrJyb0.json">runs/2026-12-17T04-04-54Z/receipts/AaKAqULUWlL2MjQrJyb0.json</a></li><li><a href="../runs/2026-12-17T04-06-35Z/receipts/AaKAqULUWlL2MjQrJyb0.json">runs/2026-12-17T04-06-35Z/receipts/AaKAqULUWlL2MjQrJyb0.json</a></li><li><a href="../runs/2026-12-17T04-08-05Z/receipts/AaKAqULUWlL2MjQrJyb0.json">runs/2026-12-17T04-08-05Z/receipts/AaKAqULUWlL2MjQrJyb0.json</a></li><li><a href="../runs/2026-12-17T04-09-42Z/receipts/AaKAqULUWlL2MjQrJyb0.json">runs/2026-12-17T04-09-42Z/receipts/AaKAqULUWlL2MjQrJyb0.json</a></li><li><a href="../runs/2026-12-17T04-11-11Z/receipts/AaKAqULUWlL2MjQrJyb0.json">runs/2026-12-17T04-11-11Z/receipts/AaKAqULUWlL2MjQrJyb0.json</a></li><li><a href="../runs/2026-12-17T04-12-44Z/receipts/AaKAqULUWlL2MjQrJyb0.json">runs/2026-12-17T04-12-44Z/receipts/AaKAqULUWlL2MjQrJyb0.json</a></li><li><a href="../runs/2026-12-17T04-14-10Z/receipts/AaKAqULUWlL2MjQrJyb0.json">runs/2026-12-17T04-14-10Z/receipts/AaKAqULUWlL2MjQrJyb0.json</a></li><li><a href="../runs/2026-12-17T04-19-08Z/receipts/AaKAqULUWlL2MjQrJyb0.json">runs/2026-12-17T04-19-08Z/receipts/AaKAqULUWlL2MjQrJyb0.json</a></li><li><a href="../runs/2026-12-17T04-21-44Z/receipts/AaKAqULUWlL2MjQrJyb0.json">runs/2026-12-17T04-21-44Z/receipts/AaKAqULUWlL2MjQrJyb0.json</a></li><li><a href="../runs/2026-12-17T04-45-26Z/receipts/AaKAg043eYfQzW3Yq49C.json">runs/2026-12-17T04-45-26Z/receipts/AaKAg043eYfQzW3Yq49C.json</a></li><li><a href="../runs/2026-12-17T05-25-48Z/receipts/AaKAqULUWlL2MjQrJyb0.json">runs/2026-12-17T05-25-48Z/receipts/AaKAqULUWlL2MjQrJyb0.json</a></li><li><a href="../runs/2026-12-17T05-44-57Z/receipts/AaKAqULUWlL2MjQrJyb0.json">runs/2026-12-17T05-44-57Z/receipts/AaKAqULUWlL2MjQrJyb0.json</a></li><li><a href="../runs/2026-12-23T06-29-02Z/receipts/AaKAg043eYfQzW3Yq49H.json">runs/2026-12-23T06-29-02Z/receipts/AaKAg043eYfQzW3Yq49H.json</a></li><li><a href="../runs/2026-12-23T07-48-19Z/receipts/AaKh0OVYvH-HVFCbYsVk.json">runs/2026-12-23T07-48-19Z/receipts/AaKh0OVYvH-HVFCbYsVk.json</a></li><li><a href="../runs/2026-12-23T07-49-08Z/receipts/AaKh0oH_kguuLLD4Ke2X.json">runs/2026-12-23T07-49-08Z/receipts/AaKh0oH_kguuLLD4Ke2X.json</a></li><li><a href="../runs/2026-12-23T07-49-08Z/receipts/AaKh0oH_kguuLLD4Ke2Y.json">runs/2026-12-23T07-49-08Z/receipts/AaKh0oH_kguuLLD4Ke2Y.json</a></li><li><a href="../runs/2026-12-23T07-49-08Z/receipts/AaKh0oH_kguuLLD4Ke2Z.json">runs/2026-12-23T07-49-08Z/receipts/AaKh0oH_kguuLLD4Ke2Z.json</a></li><li><a href="../runs/2026-12-23T07-49-08Z/receipts/AaKh0oH_kguuLLD4Ke2a.json">runs/2026-12-23T07-49-08Z/receipts/AaKh0oH_kguuLLD4Ke2a.json</a></li><li><a href="../runs/2026-12-23T07-49-08Z/receipts/AaKh0oH_kguuLLD4Ke2b.json">runs/2026-12-23T07-49-08Z/receipts/AaKh0oH_kguuLLD4Ke2b.json</a></li></ul></details>
+<details><summary>Event logs (92)</summary><ul class="plain"><li><a href="../runs/2026-12-16T22-10-14Z/events.jsonl">runs/2026-12-16T22-10-14Z/events.jsonl</a></li><li><a href="../runs/2026-12-16T22-17-00Z/events.jsonl">runs/2026-12-16T22-17-00Z/events.jsonl</a></li><li><a href="../runs/2026-12-16T22-22-26Z/events.jsonl">runs/2026-12-16T22-22-26Z/events.jsonl</a></li><li><a href="../runs/2026-12-16T22-27-40Z/events.jsonl">runs/2026-12-16T22-27-40Z/events.jsonl</a></li><li><a href="../runs/2026-12-16T22-32-53Z/events.jsonl">runs/2026-12-16T22-32-53Z/events.jsonl</a></li><li><a href="../runs/2026-12-16T22-35-06Z/events.jsonl">runs/2026-12-16T22-35-06Z/events.jsonl</a></li><li><a href="../runs/2026-12-16T22-36-45Z/events.jsonl">runs/2026-12-16T22-36-45Z/events.jsonl</a></li><li><a href="../runs/2026-12-16T22-38-05Z/events.jsonl">runs/2026-12-16T22-38-05Z/events.jsonl</a></li><li><a href="../runs/2026-12-16T22-40-36Z/events.jsonl">runs/2026-12-16T22-40-36Z/events.jsonl</a></li><li><a href="../runs/2026-12-16T22-51-32Z/events.jsonl">runs/2026-12-16T22-51-32Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T03-46-32Z/events.jsonl">runs/2026-12-17T03-46-32Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T03-48-04Z/events.jsonl">runs/2026-12-17T03-48-04Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T03-48-07Z/events.jsonl">runs/2026-12-17T03-48-07Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T03-48-10Z/events.jsonl">runs/2026-12-17T03-48-10Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T03-48-12Z/events.jsonl">runs/2026-12-17T03-48-12Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T03-48-15Z/events.jsonl">runs/2026-12-17T03-48-15Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T03-48-17Z/events.jsonl">runs/2026-12-17T03-48-17Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T03-48-20Z/events.jsonl">runs/2026-12-17T03-48-20Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T03-48-23Z/events.jsonl">runs/2026-12-17T03-48-23Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T03-48-26Z/events.jsonl">runs/2026-12-17T03-48-26Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T04-04-54Z/events.jsonl">runs/2026-12-17T04-04-54Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T04-06-35Z/events.jsonl">runs/2026-12-17T04-06-35Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T04-08-05Z/events.jsonl">runs/2026-12-17T04-08-05Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T04-09-42Z/events.jsonl">runs/2026-12-17T04-09-42Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T04-11-11Z/events.jsonl">runs/2026-12-17T04-11-11Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T04-12-44Z/events.jsonl">runs/2026-12-17T04-12-44Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T04-14-10Z/events.jsonl">runs/2026-12-17T04-14-10Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T04-19-08Z/events.jsonl">runs/2026-12-17T04-19-08Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T04-21-44Z/events.jsonl">runs/2026-12-17T04-21-44Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T04-45-26Z/events.jsonl">runs/2026-12-17T04-45-26Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T04-52-13Z/events.jsonl">runs/2026-12-17T04-52-13Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T05-00-39Z/events.jsonl">runs/2026-12-17T05-00-39Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T05-25-48Z/events.jsonl">runs/2026-12-17T05-25-48Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T05-44-57Z/events.jsonl">runs/2026-12-17T05-44-57Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T18-38-36Z/events.jsonl">runs/2026-12-17T18-38-36Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T18-58-36Z/events.jsonl">runs/2026-12-17T18-58-36Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T19-18-36Z/events.jsonl">runs/2026-12-17T19-18-36Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T19-38-37Z/events.jsonl">runs/2026-12-17T19-38-37Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T19-58-37Z/events.jsonl">runs/2026-12-17T19-58-37Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T20-18-37Z/events.jsonl">runs/2026-12-17T20-18-37Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T20-38-37Z/events.jsonl">runs/2026-12-17T20-38-37Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T20-58-38Z/events.jsonl">runs/2026-12-17T20-58-38Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T21-18-38Z/events.jsonl">runs/2026-12-17T21-18-38Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T21-38-38Z/events.jsonl">runs/2026-12-17T21-38-38Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T21-58-39Z/events.jsonl">runs/2026-12-17T21-58-39Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T22-18-39Z/events.jsonl">runs/2026-12-17T22-18-39Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T22-38-39Z/events.jsonl">runs/2026-12-17T22-38-39Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T22-58-39Z/events.jsonl">runs/2026-12-17T22-58-39Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T23-18-40Z/events.jsonl">runs/2026-12-17T23-18-40Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T23-38-40Z/events.jsonl">runs/2026-12-17T23-38-40Z/events.jsonl</a></li><li><a href="../runs/2026-12-17T23-58-40Z/events.jsonl">runs/2026-12-17T23-58-40Z/events.jsonl</a></li><li><a href="../runs/2026-12-18T00-18-41Z/events.jsonl">runs/2026-12-18T00-18-41Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T06-29-00Z/events.jsonl">runs/2026-12-23T06-29-00Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T06-29-02Z/events.jsonl">runs/2026-12-23T06-29-02Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T06-36-21Z/events.jsonl">runs/2026-12-23T06-36-21Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T06-42-25Z/events.jsonl">runs/2026-12-23T06-42-25Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T06-42-27Z-1/events.jsonl">runs/2026-12-23T06-42-27Z-1/events.jsonl</a></li><li><a href="../runs/2026-12-23T06-42-27Z/events.jsonl">runs/2026-12-23T06-42-27Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T06-52-28Z/events.jsonl">runs/2026-12-23T06-52-28Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T06-52-30Z-1/events.jsonl">runs/2026-12-23T06-52-30Z-1/events.jsonl</a></li><li><a href="../runs/2026-12-23T06-52-30Z/events.jsonl">runs/2026-12-23T06-52-30Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T07-12-32Z/events.jsonl">runs/2026-12-23T07-12-32Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T07-12-33Z/events.jsonl">runs/2026-12-23T07-12-33Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T07-12-34Z/events.jsonl">runs/2026-12-23T07-12-34Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T07-32-35Z/events.jsonl">runs/2026-12-23T07-32-35Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T07-32-36Z/events.jsonl">runs/2026-12-23T07-32-36Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T07-32-37Z/events.jsonl">runs/2026-12-23T07-32-37Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T07-48-19Z/events.jsonl">runs/2026-12-23T07-48-19Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T07-49-08Z/events.jsonl">runs/2026-12-23T07-49-08Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T08-00-26Z/events.jsonl">runs/2026-12-23T08-00-26Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T08-00-27Z/events.jsonl">runs/2026-12-23T08-00-27Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T08-10-28Z/events.jsonl">runs/2026-12-23T08-10-28Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T08-10-30Z/events.jsonl">runs/2026-12-23T08-10-30Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T08-30-30Z/events.jsonl">runs/2026-12-23T08-30-30Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T08-30-32Z/events.jsonl">runs/2026-12-23T08-30-32Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T08-50-33Z/events.jsonl">runs/2026-12-23T08-50-33Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T08-50-34Z/events.jsonl">runs/2026-12-23T08-50-34Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T09-10-35Z/events.jsonl">runs/2026-12-23T09-10-35Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T09-10-36Z/events.jsonl">runs/2026-12-23T09-10-36Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T09-30-37Z/events.jsonl">runs/2026-12-23T09-30-37Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T09-30-38Z/events.jsonl">runs/2026-12-23T09-30-38Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T09-50-39Z/events.jsonl">runs/2026-12-23T09-50-39Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T09-50-41Z/events.jsonl">runs/2026-12-23T09-50-41Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T10-10-42Z/events.jsonl">runs/2026-12-23T10-10-42Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T10-10-43Z/events.jsonl">runs/2026-12-23T10-10-43Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T10-30-44Z/events.jsonl">runs/2026-12-23T10-30-44Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T10-30-45Z/events.jsonl">runs/2026-12-23T10-30-45Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T10-50-46Z/events.jsonl">runs/2026-12-23T10-50-46Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T10-50-48Z/events.jsonl">runs/2026-12-23T10-50-48Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T11-10-49Z/events.jsonl">runs/2026-12-23T11-10-49Z/events.jsonl</a></li><li><a href="../runs/2026-12-23T11-10-50Z/events.jsonl">runs/2026-12-23T11-10-50Z/events.jsonl</a></li><li><a href="../runs/watch/night.jsonl">runs/watch/night.jsonl</a></li></ul></details>
+<details><summary>Pull request outcomes (1)</summary><ul class="plain"><li><a href="../runs/pr-outcomes.json">runs/pr-outcomes.json</a></li></ul></details>
+<details><summary>Logs (9)</summary><ul class="plain"><li><a href="../runs/demo-kill-restart.log">runs/demo-kill-restart.log</a></li><li><a href="../runs/qualifying-live.log">runs/qualifying-live.log</a></li><li><a href="../runs/qualifying/hold.log">runs/qualifying/hold.log</a></li><li><a href="../runs/qualifying/rounds.log">runs/qualifying/rounds.log</a></li><li><a href="../runs/rehearsal-live.log">runs/rehearsal-live.log</a></li><li><a href="../runs/rehearsal-live2.log">runs/rehearsal-live2.log</a></li><li><a href="../runs/rehearsal-live3.log">runs/rehearsal-live3.log</a></li><li><a href="../runs/rehearsal-live4.log">runs/rehearsal-live4.log</a></li><li><a href="../runs/watch/night.log">runs/watch/night.log</a></li></ul></details>
+<details><summary>Tirion build sessions (22)</summary><ul class="plain"><li><a href="../runs/tirion/01-plan.result.json">runs/tirion/01-plan.result.json</a></li><li><a href="../runs/tirion/02-milestone1.result.json">runs/tirion/02-milestone1.result.json</a></li><li><a href="../runs/tirion/02b-resume.result.json">runs/tirion/02b-resume.result.json</a></li><li><a href="../runs/tirion/03-sonar-fixes.result.json">runs/tirion/03-sonar-fixes.result.json</a></li><li><a href="../runs/tirion/04-orchestration.result.json">runs/tirion/04-orchestration.result.json</a></li><li><a href="../runs/tirion/04b-resume.result.json">runs/tirion/04b-resume.result.json</a></li><li><a href="../runs/tirion/05-gate-fixes.result.json">runs/tirion/05-gate-fixes.result.json</a></li><li><a href="../runs/tirion/06-morning-narrative.result.json">runs/tirion/06-morning-narrative.result.json</a></li><li><a href="../runs/tirion/06b-resume.result.json">runs/tirion/06b-resume.result.json</a></li><li><a href="../runs/tirion/07-watch.result.json">runs/tirion/07-watch.result.json</a></li><li><a href="../runs/tirion/07-watchb.result.json">runs/tirion/07-watchb.result.json</a></li><li><a href="../runs/tirion/08-babysit.result.json">runs/tirion/08-babysit.result.json</a></li><li><a href="../runs/tirion/08-babysitb.result.json">runs/tirion/08-babysitb.result.json</a></li><li><a href="../runs/tirion/09-report-html.result.json">runs/tirion/09-report-html.result.json</a></li><li><a href="../runs/tirion/10-notify-status.result.json">runs/tirion/10-notify-status.result.json</a></li><li><a href="../runs/tirion/10-notify-statusb.result.json">runs/tirion/10-notify-statusb.result.json</a></li><li><a href="../runs/tirion/11-merge.result.json">runs/tirion/11-merge.result.json</a></li><li><a href="../runs/tirion/11-mergeb.result.json">runs/tirion/11-mergeb.result.json</a></li><li><a href="../runs/tirion/12-integrate.result.json">runs/tirion/12-integrate.result.json</a></li><li><a href="../runs/tirion/13-dashboard.result.json">runs/tirion/13-dashboard.result.json</a></li><li><a href="../runs/tirion/13b-dashboard.result.json">runs/tirion/13b-dashboard.result.json</a></li><li><a href="../runs/tirion/14-reviewer.result.json">runs/tirion/14-reviewer.result.json</a></li></ul></details>
+<details><summary>Tirion agent sessions (82)</summary><ul class="plain"><li><a href="../runs/2026-12-16T22-17-00Z/tirion/AaKArURfvAlXqgBRLgUn-test-1.json">runs/2026-12-16T22-17-00Z/tirion/AaKArURfvAlXqgBRLgUn-test-1.json</a></li><li><a href="../runs/2026-12-16T22-17-00Z/tirion/AaKArURfvAlXqgBRLgUn-test-2.json">runs/2026-12-16T22-17-00Z/tirion/AaKArURfvAlXqgBRLgUn-test-2.json</a></li><li><a href="../runs/2026-12-16T22-22-26Z/tirion/AaKArURfvAlXqgBRLgUo-test-1.json">runs/2026-12-16T22-22-26Z/tirion/AaKArURfvAlXqgBRLgUo-test-1.json</a></li><li><a href="../runs/2026-12-16T22-22-26Z/tirion/AaKArURfvAlXqgBRLgUo-test-2.json">runs/2026-12-16T22-22-26Z/tirion/AaKArURfvAlXqgBRLgUo-test-2.json</a></li><li><a href="../runs/2026-12-16T22-27-40Z/tirion/AaKArURfvAlXqgBRLgUi-fix-1.json">runs/2026-12-16T22-27-40Z/tirion/AaKArURfvAlXqgBRLgUi-fix-1.json</a></li><li><a href="../runs/2026-12-16T22-27-40Z/tirion/AaKArURfvAlXqgBRLgUi-test-1.json">runs/2026-12-16T22-27-40Z/tirion/AaKArURfvAlXqgBRLgUi-test-1.json</a></li><li><a href="../runs/2026-12-16T22-27-40Z/tirion/AaKArURfvAlXqgBRLgUi-test-2.json">runs/2026-12-16T22-27-40Z/tirion/AaKArURfvAlXqgBRLgUi-test-2.json</a></li><li><a href="../runs/2026-12-16T22-32-53Z/tirion/AaKArURfvAlXqgBRLgUn-test-1.json">runs/2026-12-16T22-32-53Z/tirion/AaKArURfvAlXqgBRLgUn-test-1.json</a></li><li><a href="../runs/2026-12-16T22-32-53Z/tirion/AaKArURfvAlXqgBRLgUn-test-2.json">runs/2026-12-16T22-32-53Z/tirion/AaKArURfvAlXqgBRLgUn-test-2.json</a></li><li><a href="../runs/2026-12-16T22-35-06Z/tirion/AaKArURfvAlXqgBRLgUn-fix-1.json">runs/2026-12-16T22-35-06Z/tirion/AaKArURfvAlXqgBRLgUn-fix-1.json</a></li><li><a href="../runs/2026-12-16T22-35-06Z/tirion/AaKArURfvAlXqgBRLgUn-test-1.json">runs/2026-12-16T22-35-06Z/tirion/AaKArURfvAlXqgBRLgUn-test-1.json</a></li><li><a href="../runs/2026-12-16T22-36-45Z/tirion/AaKArURfvAlXqgBRLgUn-fix-1.json">runs/2026-12-16T22-36-45Z/tirion/AaKArURfvAlXqgBRLgUn-fix-1.json</a></li><li><a href="../runs/2026-12-16T22-36-45Z/tirion/AaKArURfvAlXqgBRLgUn-test-1.json">runs/2026-12-16T22-36-45Z/tirion/AaKArURfvAlXqgBRLgUn-test-1.json</a></li><li><a href="../runs/2026-12-16T22-38-05Z/tirion/AaKArURfvAlXqgBRLgUn-fix-1.json">runs/2026-12-16T22-38-05Z/tirion/AaKArURfvAlXqgBRLgUn-fix-1.json</a></li><li><a href="../runs/2026-12-16T22-38-05Z/tirion/AaKArURfvAlXqgBRLgUn-test-1.json">runs/2026-12-16T22-38-05Z/tirion/AaKArURfvAlXqgBRLgUn-test-1.json</a></li><li><a href="../runs/2026-12-16T22-40-36Z/tirion/AaKArURfvAlXqgBRLgUn-fix-1.json">runs/2026-12-16T22-40-36Z/tirion/AaKArURfvAlXqgBRLgUn-fix-1.json</a></li><li><a href="../runs/2026-12-16T22-40-36Z/tirion/AaKArURfvAlXqgBRLgUn-test-1.json">runs/2026-12-16T22-40-36Z/tirion/AaKArURfvAlXqgBRLgUn-test-1.json</a></li><li><a href="../runs/2026-12-16T22-51-32Z/tirion/AaKArURfvAlXqgBRLgUn-fix-1.json">runs/2026-12-16T22-51-32Z/tirion/AaKArURfvAlXqgBRLgUn-fix-1.json</a></li><li><a href="../runs/2026-12-16T22-51-32Z/tirion/AaKArURfvAlXqgBRLgUn-test-1.json">runs/2026-12-16T22-51-32Z/tirion/AaKArURfvAlXqgBRLgUn-test-1.json</a></li><li><a href="../runs/2026-12-17T03-46-32Z/tirion/AaKArURfvAlXqgBRLgUo-fix-1.json">runs/2026-12-17T03-46-32Z/tirion/AaKArURfvAlXqgBRLgUo-fix-1.json</a></li><li><a href="../runs/2026-12-17T03-46-32Z/tirion/AaKArURfvAlXqgBRLgUo-test-1.json">runs/2026-12-17T03-46-32Z/tirion/AaKArURfvAlXqgBRLgUo-test-1.json</a></li><li><a href="../runs/2026-12-17T04-04-54Z/tirion/AaKAqULUWlL2MjQrJyb0-fix-1.json">runs/2026-12-17T04-04-54Z/tirion/AaKAqULUWlL2MjQrJyb0-fix-1.json</a></li><li><a href="../runs/2026-12-17T04-04-54Z/tirion/AaKAqULUWlL2MjQrJyb0-test-1.json">runs/2026-12-17T04-04-54Z/tirion/AaKAqULUWlL2MjQrJyb0-test-1.json</a></li><li><a href="../runs/2026-12-17T04-06-35Z/tirion/AaKAqULUWlL2MjQrJyb0-fix-1.json">runs/2026-12-17T04-06-35Z/tirion/AaKAqULUWlL2MjQrJyb0-fix-1.json</a></li><li><a href="../runs/2026-12-17T04-06-35Z/tirion/AaKAqULUWlL2MjQrJyb0-test-1.json">runs/2026-12-17T04-06-35Z/tirion/AaKAqULUWlL2MjQrJyb0-test-1.json</a></li><li><a href="../runs/2026-12-17T04-08-05Z/tirion/AaKAqULUWlL2MjQrJyb0-fix-1.json">runs/2026-12-17T04-08-05Z/tirion/AaKAqULUWlL2MjQrJyb0-fix-1.json</a></li><li><a href="../runs/2026-12-17T04-08-05Z/tirion/AaKAqULUWlL2MjQrJyb0-test-1.json">runs/2026-12-17T04-08-05Z/tirion/AaKAqULUWlL2MjQrJyb0-test-1.json</a></li><li><a href="../runs/2026-12-17T04-09-42Z/tirion/AaKAqULUWlL2MjQrJyb0-fix-1.json">runs/2026-12-17T04-09-42Z/tirion/AaKAqULUWlL2MjQrJyb0-fix-1.json</a></li><li><a href="../runs/2026-12-17T04-09-42Z/tirion/AaKAqULUWlL2MjQrJyb0-test-1.json">runs/2026-12-17T04-09-42Z/tirion/AaKAqULUWlL2MjQrJyb0-test-1.json</a></li><li><a href="../runs/2026-12-17T04-11-11Z/tirion/AaKAqULUWlL2MjQrJyb0-fix-1.json">runs/2026-12-17T04-11-11Z/tirion/AaKAqULUWlL2MjQrJyb0-fix-1.json</a></li><li><a href="../runs/2026-12-17T04-11-11Z/tirion/AaKAqULUWlL2MjQrJyb0-test-1.json">runs/2026-12-17T04-11-11Z/tirion/AaKAqULUWlL2MjQrJyb0-test-1.json</a></li><li><a href="../runs/2026-12-17T04-12-44Z/tirion/AaKAqULUWlL2MjQrJyb0-fix-1.json">runs/2026-12-17T04-12-44Z/tirion/AaKAqULUWlL2MjQrJyb0-fix-1.json</a></li><li><a href="../runs/2026-12-17T04-12-44Z/tirion/AaKAqULUWlL2MjQrJyb0-test-1.json">runs/2026-12-17T04-12-44Z/tirion/AaKAqULUWlL2MjQrJyb0-test-1.json</a></li><li><a href="../runs/2026-12-17T04-14-10Z/tirion/AaKAqULUWlL2MjQrJyb0-fix-1.json">runs/2026-12-17T04-14-10Z/tirion/AaKAqULUWlL2MjQrJyb0-fix-1.json</a></li><li><a href="../runs/2026-12-17T04-14-10Z/tirion/AaKAqULUWlL2MjQrJyb0-test-1.json">runs/2026-12-17T04-14-10Z/tirion/AaKAqULUWlL2MjQrJyb0-test-1.json</a></li><li><a href="../runs/2026-12-17T04-19-08Z/tirion/AaKAqULUWlL2MjQrJyb0-fix-1.json">runs/2026-12-17T04-19-08Z/tirion/AaKAqULUWlL2MjQrJyb0-fix-1.json</a></li><li><a href="../runs/2026-12-17T04-19-08Z/tirion/AaKAqULUWlL2MjQrJyb0-test-1.json">runs/2026-12-17T04-19-08Z/tirion/AaKAqULUWlL2MjQrJyb0-test-1.json</a></li><li><a href="../runs/2026-12-17T04-21-44Z/tirion/AaKAqULUWlL2MjQrJyb0-fix-1.json">runs/2026-12-17T04-21-44Z/tirion/AaKAqULUWlL2MjQrJyb0-fix-1.json</a></li><li><a href="../runs/2026-12-17T04-21-44Z/tirion/AaKAqULUWlL2MjQrJyb0-test-1.json">runs/2026-12-17T04-21-44Z/tirion/AaKAqULUWlL2MjQrJyb0-test-1.json</a></li><li><a href="../runs/2026-12-17T04-45-26Z/tirion/AaKAg043eYfQzW3Yq49C-fix-1.json">runs/2026-12-17T04-45-26Z/tirion/AaKAg043eYfQzW3Yq49C-fix-1.json</a></li><li><a href="../runs/2026-12-17T04-45-26Z/tirion/AaKAg043eYfQzW3Yq49C-test-1.json">runs/2026-12-17T04-45-26Z/tirion/AaKAg043eYfQzW3Yq49C-test-1.json</a></li><li><a href="../runs/2026-12-17T04-52-13Z/tirion/AaKAoQm8eYfQzW3YsBZ2-test-1.json">runs/2026-12-17T04-52-13Z/tirion/AaKAoQm8eYfQzW3YsBZ2-test-1.json</a></li><li><a href="../runs/2026-12-17T04-52-13Z/tirion/AaKAoQm8eYfQzW3YsBZ2-test-2.json">runs/2026-12-17T04-52-13Z/tirion/AaKAoQm8eYfQzW3YsBZ2-test-2.json</a></li><li><a href="../runs/2026-12-17T05-00-39Z/tirion/AaKAoQlReYfQzW3YsBZ1-test-1.json">runs/2026-12-17T05-00-39Z/tirion/AaKAoQlReYfQzW3YsBZ1-test-1.json</a></li><li><a href="../runs/2026-12-17T05-00-39Z/tirion/AaKAoQlReYfQzW3YsBZ1-test-2.json">runs/2026-12-17T05-00-39Z/tirion/AaKAoQlReYfQzW3YsBZ1-test-2.json</a></li><li><a href="../runs/2026-12-17T05-00-39Z/tirion/AaKAoQm8eYfQzW3YsBZ2-test-1.json">runs/2026-12-17T05-00-39Z/tirion/AaKAoQm8eYfQzW3YsBZ2-test-1.json</a></li><li><a href="../runs/2026-12-17T05-00-39Z/tirion/AaKAoQm8eYfQzW3YsBZ2-test-2.json">runs/2026-12-17T05-00-39Z/tirion/AaKAoQm8eYfQzW3YsBZ2-test-2.json</a></li><li><a href="../runs/2026-12-17T05-25-48Z/tirion/AaKAqULUWlL2MjQrJyb0-fix-1.json">runs/2026-12-17T05-25-48Z/tirion/AaKAqULUWlL2MjQrJyb0-fix-1.json</a></li><li><a href="../runs/2026-12-17T05-25-48Z/tirion/AaKAqULUWlL2MjQrJyb0-test-1.json">runs/2026-12-17T05-25-48Z/tirion/AaKAqULUWlL2MjQrJyb0-test-1.json</a></li><li><a href="../runs/2026-12-17T05-44-57Z/tirion/AaKAqULUWlL2MjQrJyb0-fix-1.json">runs/2026-12-17T05-44-57Z/tirion/AaKAqULUWlL2MjQrJyb0-fix-1.json</a></li><li><a href="../runs/2026-12-17T05-44-57Z/tirion/AaKAqULUWlL2MjQrJyb0-test-1.json">runs/2026-12-17T05-44-57Z/tirion/AaKAqULUWlL2MjQrJyb0-test-1.json</a></li><li><a href="../runs/2026-12-23T06-29-02Z/tirion/AaKAg043eYfQzW3Yq49D-test-1.json">runs/2026-12-23T06-29-02Z/tirion/AaKAg043eYfQzW3Yq49D-test-1.json</a></li><li><a href="../runs/2026-12-23T06-29-02Z/tirion/AaKAg043eYfQzW3Yq49D-test-2.json">runs/2026-12-23T06-29-02Z/tirion/AaKAg043eYfQzW3Yq49D-test-2.json</a></li><li><a href="../runs/2026-12-23T06-29-02Z/tirion/AaKAg043eYfQzW3Yq49E-test-1.json">runs/2026-12-23T06-29-02Z/tirion/AaKAg043eYfQzW3Yq49E-test-1.json</a></li><li><a href="../runs/2026-12-23T06-29-02Z/tirion/AaKAg043eYfQzW3Yq49E-test-2.json">runs/2026-12-23T06-29-02Z/tirion/AaKAg043eYfQzW3Yq49E-test-2.json</a></li><li><a href="../runs/2026-12-23T06-29-02Z/tirion/AaKAg043eYfQzW3Yq49F-test-1.json">runs/2026-12-23T06-29-02Z/tirion/AaKAg043eYfQzW3Yq49F-test-1.json</a></li><li><a href="../runs/2026-12-23T06-29-02Z/tirion/AaKAg043eYfQzW3Yq49F-test-2.json">runs/2026-12-23T06-29-02Z/tirion/AaKAg043eYfQzW3Yq49F-test-2.json</a></li><li><a href="../runs/2026-12-23T06-29-02Z/tirion/AaKAg043eYfQzW3Yq49G-test-1.json">runs/2026-12-23T06-29-02Z/tirion/AaKAg043eYfQzW3Yq49G-test-1.json</a></li><li><a href="../runs/2026-12-23T06-29-02Z/tirion/AaKAg043eYfQzW3Yq49G-test-2.json">runs/2026-12-23T06-29-02Z/tirion/AaKAg043eYfQzW3Yq49G-test-2.json</a></li><li><a href="../runs/2026-12-23T06-29-02Z/tirion/AaKAg043eYfQzW3Yq49H-fix-1.json">runs/2026-12-23T06-29-02Z/tirion/AaKAg043eYfQzW3Yq49H-fix-1.json</a></li><li><a href="../runs/2026-12-23T06-29-02Z/tirion/AaKAg043eYfQzW3Yq49H-test-1.json">runs/2026-12-23T06-29-02Z/tirion/AaKAg043eYfQzW3Yq49H-test-1.json</a></li><li><a href="../runs/2026-12-23T06-29-02Z/tirion/AaKAg043eYfQzW3Yq49O-test-1.json">runs/2026-12-23T06-29-02Z/tirion/AaKAg043eYfQzW3Yq49O-test-1.json</a></li><li><a href="../runs/2026-12-23T06-29-02Z/tirion/AaKAg043eYfQzW3Yq49O-test-2.json">runs/2026-12-23T06-29-02Z/tirion/AaKAg043eYfQzW3Yq49O-test-2.json</a></li><li><a href="../runs/2026-12-23T06-29-02Z/tirion/AaKAg043eYfQzW3Yq49P-test-1.json">runs/2026-12-23T06-29-02Z/tirion/AaKAg043eYfQzW3Yq49P-test-1.json</a></li><li><a href="../runs/2026-12-23T06-29-02Z/tirion/AaKAg043eYfQzW3Yq49P-test-2.json">runs/2026-12-23T06-29-02Z/tirion/AaKAg043eYfQzW3Yq49P-test-2.json</a></li><li><a href="../runs/2026-12-23T06-36-21Z/tirion/AaKAoQlReYfQzW3YsBZ1-test-1.json">runs/2026-12-23T06-36-21Z/tirion/AaKAoQlReYfQzW3YsBZ1-test-1.json</a></li><li><a href="../runs/2026-12-23T06-36-21Z/tirion/AaKAoQlReYfQzW3YsBZ1-test-2.json">runs/2026-12-23T06-36-21Z/tirion/AaKAoQlReYfQzW3YsBZ1-test-2.json</a></li><li><a href="../runs/2026-12-23T06-36-21Z/tirion/AaKAoQm8eYfQzW3YsBZ2-test-1.json">runs/2026-12-23T06-36-21Z/tirion/AaKAoQm8eYfQzW3YsBZ2-test-1.json</a></li><li><a href="../runs/2026-12-23T06-36-21Z/tirion/AaKAoQm8eYfQzW3YsBZ2-test-2.json">runs/2026-12-23T06-36-21Z/tirion/AaKAoQm8eYfQzW3YsBZ2-test-2.json</a></li><li><a href="../runs/2026-12-23T07-48-19Z/tirion/AaKh0OVYvH-HVFCbYsVk-fix-1.json">runs/2026-12-23T07-48-19Z/tirion/AaKh0OVYvH-HVFCbYsVk-fix-1.json</a></li><li><a href="../runs/2026-12-23T07-48-19Z/tirion/AaKh0OVYvH-HVFCbYsVk-test-1.json">runs/2026-12-23T07-48-19Z/tirion/AaKh0OVYvH-HVFCbYsVk-test-1.json</a></li><li><a href="../runs/2026-12-23T07-49-08Z/tirion/AaKh0oH_kguuLLD4Ke2X-fix-1.json">runs/2026-12-23T07-49-08Z/tirion/AaKh0oH_kguuLLD4Ke2X-fix-1.json</a></li><li><a href="../runs/2026-12-23T07-49-08Z/tirion/AaKh0oH_kguuLLD4Ke2X-test-1.json">runs/2026-12-23T07-49-08Z/tirion/AaKh0oH_kguuLLD4Ke2X-test-1.json</a></li><li><a href="../runs/2026-12-23T07-49-08Z/tirion/AaKh0oH_kguuLLD4Ke2X-test-2.json">runs/2026-12-23T07-49-08Z/tirion/AaKh0oH_kguuLLD4Ke2X-test-2.json</a></li><li><a href="../runs/2026-12-23T07-49-08Z/tirion/AaKh0oH_kguuLLD4Ke2Y-fix-1.json">runs/2026-12-23T07-49-08Z/tirion/AaKh0oH_kguuLLD4Ke2Y-fix-1.json</a></li><li><a href="../runs/2026-12-23T07-49-08Z/tirion/AaKh0oH_kguuLLD4Ke2Y-test-1.json">runs/2026-12-23T07-49-08Z/tirion/AaKh0oH_kguuLLD4Ke2Y-test-1.json</a></li><li><a href="../runs/2026-12-23T07-49-08Z/tirion/AaKh0oH_kguuLLD4Ke2Z-fix-1.json">runs/2026-12-23T07-49-08Z/tirion/AaKh0oH_kguuLLD4Ke2Z-fix-1.json</a></li><li><a href="../runs/2026-12-23T07-49-08Z/tirion/AaKh0oH_kguuLLD4Ke2Z-test-1.json">runs/2026-12-23T07-49-08Z/tirion/AaKh0oH_kguuLLD4Ke2Z-test-1.json</a></li><li><a href="../runs/2026-12-23T07-49-08Z/tirion/AaKh0oH_kguuLLD4Ke2a-fix-1.json">runs/2026-12-23T07-49-08Z/tirion/AaKh0oH_kguuLLD4Ke2a-fix-1.json</a></li><li><a href="../runs/2026-12-23T07-49-08Z/tirion/AaKh0oH_kguuLLD4Ke2a-test-1.json">runs/2026-12-23T07-49-08Z/tirion/AaKh0oH_kguuLLD4Ke2a-test-1.json</a></li><li><a href="../runs/2026-12-23T07-49-08Z/tirion/AaKh0oH_kguuLLD4Ke2b-fix-1.json">runs/2026-12-23T07-49-08Z/tirion/AaKh0oH_kguuLLD4Ke2b-fix-1.json</a></li><li><a href="../runs/2026-12-23T07-49-08Z/tirion/AaKh0oH_kguuLLD4Ke2b-test-1.json">runs/2026-12-23T07-49-08Z/tirion/AaKh0oH_kguuLLD4Ke2b-test-1.json</a></li></ul></details>
+<details><summary>Docs (1)</summary><ul class="plain"><li><a href="../docs/JUDGES.md">docs/JUDGES.md</a></li></ul></details>
+<p>Sonar project: keerthi-k6_vigil (organization keerthi-k6). Quality gate: checked in CI by .github/workflows/sonar.yml.</p>
+<h3>Evidence not found</h3>
+<p class="muted">Every evidence source was found.</p>
+</section>
+</main>
+</body>
+</html>

@@ -2,7 +2,7 @@
 
 Tagline: the wildest-dream crew whose fixes prove themselves. Karma is a failing test that finally passes.
 
-One overnight Omega workflow: scout → test → fix → verify → pr, checkpointed after every step. Omega is the only authority for progress. Tirion writes code inside a worktree; it never decides what is done.
+One overnight Omega workflow: scout → test → fix → verify → review → pr, checkpointed after every step. The review step is optional and off by default (see "7. Review" below). Omega is the only authority for progress. Tirion writes code inside a worktree; it never decides what is done.
 
 ## Two Sonar gates (never conflate)
 
@@ -23,11 +23,11 @@ Code and docs refer to them as `vigilGate` and `targetAnalysis`. No module reads
 
 ## Non-goals
 
-- No LLM-based verification, scoring or PR approval.
+- No LLM-based verification, scoring or PR approval. The optional Reviewer can only veto; it never approves.
 - No merging by default (an opt-in `autoMerge` target setting enables `merge`, see "Supervisor, follow-through and opt-in merge"), no PRs to upstream, no pushes by Tirion.
 - No fixes for code smells, style or coverage findings. Only BUG/VULNERABILITY correctness findings.
 - No multi-host scheduling or concurrency across findings in v1 (sequential, one worktree at a time).
-- No dashboard or UI beyond the markdown report.
+- No live UI and no JavaScript. The only UI beyond the markdown report is the static morning dashboard (`src/dashboard.ts`), one HTML page generated offline from files under `runs/`.
 
 ## Runtime constraints
 
@@ -51,6 +51,8 @@ src/
   pr.ts         Look-up-then-create PR on fork via gh/REST; PR cap enforcement
   report.ts     Morning report markdown from ledger + receipts + events
   report-html.ts  The same report as one self-contained HTML page (written next to report.md)
+  reviewer.ts   Optional read-only, veto-only second Tirion pass on the verified patch (verdict parsing and policy)
+  dashboard.ts  Morning dashboard: one static HTML page built offline from evidence files under runs/
   watch.ts      Overnight supervisor: rounds over targets, caps, STOP file, heartbeat, night log
   babysit.ts    Follow-through on open PRs: observe checks and Sonar, up to 2 verified repair rounds
   merge.ts      Opt-in merge-when-green (target `autoMerge: true`), pinned to the verified head
@@ -73,6 +75,8 @@ Responsibilities in brief:
 - **ledger**: single source of truth. Writes via temp file in the same directory + `fsync` + `rename`. One writer (lockfile with pid check).
 - **tirion**: spawns `tirion --prompt <p> --cd <worktree> --format result-json --prompt-permission-mode fail-on-ask --timeout N`; the fix step adds `--resume <session_id>`. Parses result-json for session id, cost, status. After each run, the path guard diffs the worktree against the allowed globs; a violation reverts the offending files and fails the round.
 - **verifier**: pure functions over command results and diffs, plus a thin runner. Same inputs produce the same receipt (timestamps excluded from the verdict).
+- **reviewer**: builds the review prompt from the diff, the regression test and the receipt checks, and parses the reply into `concerns`, `no_concerns` or no verdict. It can only veto (see "7. Review").
+- **dashboard**: pure `buildDashboard(input)` over evidence files, plus `loadDashboardInput(root, fs?)` and `writeDashboard({root, outFile})`. It reads and renders; it never decides anything.
 - **pr**: only module that pushes. Refuses unless `receipt.verdict === "pass"`.
 
 ## Target config (`targets/<name>.json`)
@@ -225,6 +229,19 @@ Idempotent: the receipt is keyed by `issueKey` and `patchSha`; an existing recei
 ### 6. Report
 
 `report.ts` renders `runs/<timestamp>/report.md` from ledger, receipts and events: (1) "Bugs you would have shipped" with one-line diff, failing output with expected/actual, and passing output; (2) withheld items and reasons; (3) spend, per-step timings; (4) steps retried after a restart (from `resume` events). Report generation is pure and re-runnable.
+
+### 7. Review (`verified`, between verify and pr; optional)
+
+A second, read-only Tirion pass looks at the verified patch: the diff, the regression test and the receipt checks. It is off by default. A target opts in with `reviewer: { enabled: true }` in `targets/<name>.json` (validated in `src/config.ts`). The step is `reviewStep` in `src/steps.ts`, wired in `src/workflow.ts` after verify and before pr.
+
+- **It can only veto.** A `concerns` verdict withholds the finding with reason `reviewer_veto` and records the reasons.
+- **`no_concerns` means "no objection", never approval.** Malformed output or a crashed reviewer is "no verdict": the run proceeds, with no veto and no approval.
+- **The deterministic verifier stays the only authority that allows a PR.** The PR step still refuses without a passing receipt, whatever the reviewer says.
+- When disabled, the step returns immediately with `reviewer_disabled`.
+
+### Morning dashboard
+
+`src/dashboard.ts` renders one static HTML page from evidence files under `runs/` (ledger snapshots, receipts, events, rehearsal logs, watch logs, Tirion result JSONs and `pr-outcomes.json`). It has no JavaScript, a strict CSP and system fonts only. The look is a light "dawn" palette with a thermal-receipt hero that prints the night's tally, PR cards styled as case files with MERGED, CLOSED or WITHHELD stamps, amber only for withheld items, and one receipt-print animation that is off under `prefers-reduced-motion`. It reports crash rehearsal as "8 of 10 clean": 8 crash points verified clean, and 2 (`patch_pushed`, `pr_created`) show FAIL from an early log and need a re-run.
 
 ## Failure modes
 
