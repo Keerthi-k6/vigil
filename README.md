@@ -1,6 +1,6 @@
 # Vigil
 
-The night crew whose fixes prove themselves.
+The wildest-dreams crew whose fixes prove themselves. Karma is a failing test that finally passes.
 
 Vigil is an overnight agent pipeline built for the WeMakeDevs Night Shift hackathon. It reads real SonarQube Cloud issues on a fork of an open-source repo. The Tirion coding agent writes a regression test that fails on the current code, then fixes the code so the test passes. Vigil checks everything with deterministic code (never an LLM judge) and only then opens a PR on the fork. If any evidence is missing, the PR is withheld and the report says why.
 
