@@ -224,7 +224,7 @@ const section = (html: string, id: string): string => {
   const start = html.indexOf(`<section id="${id}">`);
   return html.slice(start, html.indexOf('</section>', start));
 };
-const counterValue = (html: string, label: string): string => (new RegExp(`<b>([^<]*)</b><span>${label}</span>`).exec(html)?.[1] ?? 'missing');
+const counterValue = (html: string, label: string): string => (new RegExp(`<span>${label}</span><i></i><b>([^<]*)</b>`).exec(html)?.[1] ?? 'missing');
 
 test('an empty repository renders every section in order and lists all missing evidence', () => {
   const html = buildDashboard(loadDashboardInput(ROOT, memFs({})));
@@ -514,12 +514,12 @@ test('the page has no scripts, no external requests and keeps the strict CSP', (
   }
 });
 
-test('the control-room styling: sticky bar, rain, live dot, motion switched off, print and narrow screens', () => {
+test('the dawn styling: sticky bar, thermal receipt, stamps, motion switched off, print and narrow screens', () => {
   const html = buildDashboard(emptyInput());
   assert.match(html, /nav\.top\{position:sticky/);
-  assert.match(html, /class="rain"/);
-  assert.match(html, /class="live"/);
-  assert.match(html, /@keyframes (rain|pulse|grow|tick|glow)/);
+  assert.doesNotMatch(html, /class="rain"|class="live"/);
+  assert.match(html, /class="receipt"/);
+  assert.match(html, /@keyframes feed/);
   assert.match(html, /@media \(prefers-reduced-motion:reduce\)\{\n\*,\*::before,\*::after\{animation:none!important/);
   assert.match(html, /@media print/);
   assert.match(html, /@media \(max-width:600px\)/);

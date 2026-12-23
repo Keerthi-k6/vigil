@@ -728,53 +728,62 @@ export function prStatus(e: DashEntry, outcomes: readonly PrOutcome[] | null, ev
 /** Control-room additions to the report theme. Every animation is switched off for reduced motion. */
 const DASH_CSS = `
 html{scroll-behavior:smooth;scroll-padding-top:4rem}
-.rain{position:fixed;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(100deg,rgba(46,242,255,.12) 0,rgba(46,242,255,.12) 1px,transparent 1px,transparent 38px),repeating-linear-gradient(100deg,rgba(255,47,185,.09) 0,rgba(255,47,185,.09) 1px,transparent 1px,transparent 61px);background-size:38px 140px,61px 220px;animation:rain 1.6s linear infinite}
-@keyframes rain{to{background-position:-38px 140px,-61px 220px}}
-nav.top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:center;margin:-2.5rem -2rem 1.5rem;padding:.6rem 2rem;background:rgba(5,4,13,.92);border-bottom:1px solid var(--pink);box-shadow:0 0 18px rgba(255,47,185,.35)}
-nav.top a{color:var(--cyan);font:.74rem ui-monospace,Menlo,monospace;letter-spacing:.1em;text-transform:uppercase;text-decoration:none}
-nav.top a:hover{color:var(--yellow)}
-nav.top .brand{color:var(--yellow);font-weight:700;margin-right:.5rem}
-.live{display:inline-block;width:.6rem;height:.6rem;margin-right:.4rem;border-radius:50%;background:var(--pass);box-shadow:0 0 8px var(--pass),0 0 18px var(--pass);animation:pulse 1.6s ease-in-out infinite}
-@keyframes pulse{50%{opacity:.35;transform:scale(.7)}}
-.stamp{display:inline-block;transform:rotate(-3deg);padding:.2rem .8rem;border:2px solid var(--yellow);border-radius:3px;color:var(--yellow);font:700 .85rem ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 0 10px rgba(255,240,77,.6)}
-.headline{font-size:1.35rem;line-height:1.3;color:#fff;text-shadow:0 0 14px rgba(46,242,255,.5);margin:.4rem 0}
-.counter b{animation:glow 3s ease-in-out infinite alternate}
-@keyframes glow{from{text-shadow:0 0 6px rgba(46,242,255,.4)}to{text-shadow:0 0 18px rgba(255,47,185,.9),0 0 30px rgba(46,242,255,.6)}}
-.grow{transform-origin:left center;animation:grow 1.2s ease-out both}
-@keyframes grow{from{transform:scaleX(0)}}
-.ticks{display:flex;flex-wrap:wrap;gap:3px;margin:.8rem 0}
-.ticks i{display:block;width:.55rem;height:1.5rem;background:var(--cyan);box-shadow:0 0 6px rgba(46,242,255,.7);animation:tick .4s ease-out both;animation-delay:calc(var(--i)*15ms)}
-@keyframes tick{from{opacity:0;transform:scaleY(.2)}}
-.cols{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))}
-.cols .card{margin:0}
-.card{overflow-wrap:anywhere}
-.card.human{border-color:var(--warn);box-shadow:0 0 28px rgba(255,210,63,.18)}
-blockquote{margin:.6rem 0;padding:.4rem .9rem;border-left:3px solid var(--yellow);background:#04030a;color:var(--muted);white-space:pre-wrap}
-.todo{color:var(--cyan)}
-.src{font:.75rem ui-monospace,Menlo,monospace}
+nav.top{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;align-items:baseline;margin:-2.5rem -2rem 2rem;padding:.65rem 2rem;background:rgba(251,252,253,.94);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+nav.top a{color:var(--muted);font-size:.9rem;text-decoration:none}
+nav.top a:hover,nav.top a:focus-visible{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+nav.top .brand{color:var(--ink);font:700 1.25rem/1 var(--display);letter-spacing:.01em;margin-right:.6rem}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(17rem,24rem);gap:2.5rem;align-items:start;margin-bottom:1rem}
+.hero-text h1{font-size:clamp(2.6rem,6vw,4.4rem)}
+.headline{font:600 1.55rem/1.25 var(--display);color:var(--ink);margin:.4rem 0 1rem;max-width:30rem}
+.receipt-wrap{filter:drop-shadow(0 10px 14px rgba(20,32,43,.16));transform:rotate(1.2deg)}
+.receipt{background:#fff;padding:1.4rem 1.5rem 2.3rem;font:.84rem/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#1b2631;-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% 100%/14px 51% repeat-x,linear-gradient(#000 0 0) 0 0/100% calc(100% - 7px) no-repeat;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) 50% 100%/14px 51% repeat-x,linear-gradient(#000 0 0) 0 0/100% calc(100% - 7px) no-repeat}
+.receipt p{margin:0}
+.rc-head{text-align:center;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding-bottom:.8rem;margin-bottom:.6rem!important;border-bottom:2px dashed #9fb0c0}
+.rc-row{display:flex;align-items:baseline;gap:.4rem}
+.rc-row i{flex:1;border-bottom:2px dotted #9fb0c0;transform:translateY(-.25rem)}
+.rc-row b{font-weight:700}
+.rc-foot{margin-top:.9rem!important;padding-top:.7rem;border-top:2px dashed #9fb0c0;text-align:center;font-weight:700}
+.rc-head,.rc-row,.rc-foot{animation:feed .45s steps(6,end) both;animation-delay:calc(var(--i,0)*130ms + 150ms)}
+@keyframes feed{from{clip-path:inset(0 0 100% 0);transform:translateY(-.5rem)}to{clip-path:inset(0);transform:none}}
+.stamp{display:inline-block;transform:rotate(-4deg);padding:.15rem .7rem;border:3px double currentColor;border-radius:4px;font:700 1rem/1.3 var(--display);letter-spacing:.09em;text-transform:uppercase;opacity:.88;mix-blend-mode:multiply}
+.stamp.m{color:var(--pass)}.stamp.c{color:var(--fail)}.stamp.w{color:var(--lamp-ink)}.stamp.o{color:var(--ink)}
+.card{position:relative}
+.card .stamp,.card p.status{position:absolute;top:.9rem;right:.9rem;margin:0}
+.card p.status span{display:inline-block;transform:rotate(-4deg);padding:.15rem .7rem;border:3px double currentColor;border-radius:4px;background:none;font:700 .95rem/1.3 var(--display);letter-spacing:.08em;text-transform:uppercase;mix-blend-mode:multiply}
+.card p.status .badge.pass{color:var(--pass)}.card p.status .chip{color:var(--fail)}.card p.status .chip.state{color:var(--muted)}
+.card h3{padding-right:7rem}
+.cols{display:grid;gap:1.2rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));align-items:start}
+.cols .card{margin:0;overflow-wrap:anywhere}
+.card.human{border-left-color:var(--lamp)}
+blockquote{margin:.6rem 0;padding:.5rem .9rem;border-left:3px solid var(--lamp);background:#f1f4f7;color:#2b3947;white-space:pre-wrap;font-size:.92rem}
+.todo{color:#0a5ba6}
+.src{font-size:.78rem}
 .scroll{overflow-x:auto}
+.ticks{display:flex;flex-wrap:wrap;gap:3px;margin:.8rem 0;padding-bottom:.4rem;border-bottom:2px solid var(--ink)}
+.ticks i{display:block;width:.5rem;height:1.6rem;background:var(--ink)}
 ol.tl{list-style:none;margin:.6rem 0;padding:0}
-ol.tl li{margin:.4rem 0;padding:.35rem .8rem;border-left:3px solid var(--cyan);background:var(--panel);font-family:ui-monospace,Menlo,monospace;font-size:.85rem;overflow-wrap:anywhere}
+ol.tl li{margin:.35rem 0;padding:.4rem .8rem;border-left:4px solid var(--line);background:var(--paper);font-size:.9rem;overflow-wrap:anywhere}
 ol.tl li.kill{border-color:var(--fail)}
 ol.tl li.ok{border-color:var(--pass)}
 section{scroll-margin-top:4rem}
+@media (max-width:760px){
+.hero{grid-template-columns:1fr}
+.receipt-wrap{transform:none;max-width:26rem}
+}
 @media (max-width:600px){
 body{padding:1.5rem 1rem 3rem}
-nav.top{margin:-1.5rem -1rem 1rem;padding:.5rem 1rem}
-h1{font-size:1.8rem}
-.headline{font-size:1.1rem}
+nav.top{margin:-1.5rem -1rem 1.2rem;padding:.5rem 1rem}
+.headline{font-size:1.25rem}
 .row{grid-template-columns:minmax(5rem,9rem) 1fr 4rem}
+.card h3{padding-right:0;margin-top:2rem}
 }
 @media (prefers-reduced-motion:reduce){
 *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 @media print{
-.rain{display:none}
-nav.top{position:static;margin:0 0 1rem;padding:0;background:none;box-shadow:none;border:0}
-.ticks i{background:#0969da;box-shadow:none}
-.live,.stamp{box-shadow:none;text-shadow:none}
-.headline,.counter b{color:#1f2328}
-blockquote,ol.tl li{background:#fff}
+nav.top{position:static;margin:0 0 1rem;padding:0;background:none;border:0}
+.receipt-wrap{filter:none;transform:none}
+.stamp{mix-blend-mode:normal}
 details:not([open])>*:not(summary){display:block}
 }
 `;
@@ -841,13 +850,45 @@ function shareRow(label: string, n: number, of: number): string {
   return `<li class="row"><span class="label">${esc(label)}</span><span class="track"><span class="bar grow" style="width:${pct.toFixed(1)}%"></span></span><span class="dur">${n}</span></li>`;
 }
 
+function receiptRow(i: number, label: string, value: string): string {
+  return `<p class="rc-row" style="--i:${i}"><span>${esc(label)}</span><i></i><b>${esc(value)}</b></p>`;
+}
+
+/** The night's tally as a till receipt: the one place the numbers are shown as numbers. */
+function receipt(m: Model): string {
+  const c = m.counters;
+  const rows: [string, string][] = [
+    ['Findings examined', String(c.examined)],
+    ['Verified by receipt', String(c.verified)],
+    ['Pull requests opened', String(c.prs)],
+    ['Merged', c.merged === null ? 'n/a' : String(c.merged)],
+    ['Closed after review', c.closed === null ? 'n/a' : String(c.closed)],
+    ['Withheld', String(c.withheld)],
+    ['Longest unattended run', formatMinutes(c.longestMinutes)],
+    ['Crash points rehearsed', String(c.crashPoints)],
+    ['Total recorded spend', usd(c.totalUsd)],
+  ];
+  return [
+    '<aside class="receipt-wrap" aria-label="The night, as a receipt">',
+    '<div class="receipt">',
+    '<p class="rc-head">Vigil<br>Night receipt</p>',
+    ...rows.map(([l, v], i) => receiptRow(i + 1, l, v)),
+    '<p class="rc-foot" style="--i:11">No receipt, no PR.</p>',
+    '</div>',
+    '</aside>',
+  ].join('\n');
+}
+
 function headerSection(m: Model): string {
   return [
-    '<header id="top">',
-    '<p><span class="stamp">Merge is off by default</span></p>',
+    '<header id="top" class="hero">',
+    '<div class="hero-text">',
+    '<p><span class="stamp o">Merge is off by default</span></p>',
     '<h1>Vigil morning dashboard</h1>',
     `<p class="headline">${esc(headline(m.counters))}</p>`,
     '<p class="muted">Vigil opens pull requests only on the operator\'s own fork. Every number on this page is computed from the evidence files under <code>runs/</code>.</p>',
+    '</div>',
+    receipt(m),
     '</header>',
   ].join('\n');
 }
@@ -855,17 +896,6 @@ function headerSection(m: Model): string {
 function glanceSection(m: Model): string {
   const c = m.counters;
   return section('glance', 'Night at a glance', [
-    '<div class="counters">',
-    counter(String(c.examined), 'Findings examined'),
-    counter(String(c.verified), 'Verified by receipt'),
-    counter(String(c.prs), 'Pull requests opened'),
-    counter(c.merged === null ? 'n/a' : String(c.merged), 'Merged'),
-    counter(c.closed === null ? 'n/a' : String(c.closed), 'Closed after review'),
-    counter(String(c.withheld), 'Withheld'),
-    counter(formatMinutes(c.longestMinutes), 'Longest unattended run'),
-    counter(String(c.crashPoints), 'Crash points rehearsed'),
-    counter(usd(c.totalUsd), 'Total recorded spend'),
-    '</div>',
     '<ol class="timeline">',
     shareRow('Verified by receipt', c.verified, c.examined),
     shareRow('Pull requests', c.prs, c.examined),
@@ -906,7 +936,7 @@ function prCard(m: Model, e: DashEntry): string {
     `<p><code>${esc(e.rule)}</code> in <code>${esc(where(e))}</code> <span class="key">${esc(e.issueKey)}</span></p>`,
     chips(r),
     r === null || r.oneLineDiff === '' ? '' : `<p>One-line diff: <code>${esc(r.oneLineDiff.slice(0, 200))}</code></p>`,
-    `<p><span class="${cls}">${esc(st.label)}</span></p>`,
+    `<p class="status"><span class="${cls}">${esc(st.label)}</span></p>`,
     st.note === null ? '' : `<p class="muted">${esc(st.note)}</p>`,
     '</article>',
   ].join('\n');
@@ -931,6 +961,7 @@ function humanCard(m: Model, e: DashEntry): string {
   const quote = explanationFor(e, [...m.input.agentSessions, ...m.input.builds]);
   return [
     '<article class="card human">',
+    '<span class="stamp w">Withheld</span>',
     `<h3><code>${esc(e.rule)}</code> in <code>${esc(where(e))}</code> <span class="key">${esc(e.issueKey)}</span></h3>`,
     e.message === '' ? '' : `<p>${esc(e.message)}</p>`,
     `<p><span class="chip state">${esc(e.state)}</span> <span class="chip">${esc(e.reason ?? 'unknown')}</span>${e.step === null ? '' : ` <span class="chip state">at ${esc(e.step)}</span>`}</p>`,
@@ -1099,8 +1130,7 @@ export function buildDashboard(input: DashboardInput): string {
     `<style>${CSS}${DASH_CSS}</style>`,
     '</head>',
     '<body>',
-    '<div class="rain" aria-hidden="true"></div>',
-    `<nav class="top" aria-label="Sections"><a class="brand" href="#top"><span class="live"></span>Vigil</a>\n${nav}\n</nav>`,
+    `<nav class="top" aria-label="Sections"><a class="brand" href="#top">Vigil</a>\n${nav}\n</nav>`,
     '<main>',
     headerSection(m),
     glanceSection(m),
