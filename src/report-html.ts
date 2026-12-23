@@ -15,11 +15,11 @@ const GITHUB_URL = /^https:\/\/github\.com\/[\w.~/-]+$/;
 const ESCAPES: Readonly<Record<string, string>> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
 /** Escape text for element content and double- or single-quoted attributes. */
-function esc(text: string): string {
+export function esc(text: string): string {
   return text.replace(/[&<>"']/g, (c) => ESCAPES[c] as string);
 }
 
-const CSS = `
+export const CSS = `
 :root{color-scheme:dark light;--bg:#05040d;--panel:#0b0a18;--line:#2b2447;--text:#f4f4f7;--muted:#9a97b5;--pass:#3dff8b;--fail:#ff5c7a;--warn:#ffd23f;--bar:#2ef2ff;--pink:#ff2fb9;--cyan:#2ef2ff;--yellow:#fff04d}
 *{box-sizing:border-box}
 body{margin:0;padding:2.5rem 2rem 4rem;color:var(--text);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
