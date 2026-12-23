@@ -40,7 +40,7 @@ Each run writes `runs/<timestamp>/report.md` and a `report.html` with the same c
 
 After that come the withheld findings with their reasons, spend and per-step timings, and any steps that were retried after a restart.
 
-The morning dashboard is one static HTML page (no JavaScript) built offline from the evidence files under `runs/`. `bin/vigil-run dashboard` writes it to `docs/index.html`. It reports crash rehearsal as 8 of 10 clean; two crash points need a re-run.
+The morning dashboard is one static HTML page (no JavaScript) built offline from the evidence files under `runs/`. `bin/vigil-run dashboard` writes it to `docs/index.html`. It reports crash rehearsal as 8 of 10 clean; two crash points need a re-run. It is published at <https://keerthi-k6.github.io/vigil/>.
 
 ## Reviewer
 
