@@ -1,0 +1,33 @@
+[
+{
+ "closedAt": "2026-12-17T05:46:57Z",
+ "mergedAt": "2026-12-17T05:46:57Z",
+ "state": "MERGED",
+ "url": "https://github.com/Keerthi-k6/bottle/pull/1",
+ "note": "Merged by hand after review"
+}
+,
+{
+ "closedAt": "2026-12-17T05:47:50Z",
+ "mergedAt": "2026-12-17T05:47:50Z",
+ "state": "MERGED",
+ "url": "https://github.com/Keerthi-k6/bottle/pull/2",
+ "note": "Merged by hand after review"
+}
+,
+{
+ "closedAt": "2026-12-17T05:48:55Z",
+ "mergedAt": null,
+ "state": "CLOSED",
+ "url": "https://github.com/Keerthi-k6/bottle/pull/3",
+ "note": "Closed as a duplicate of PR 2 (rehearsal artifact, disclosed)"
+}
+,
+{
+ "closedAt": "2026-12-17T04:49:14Z",
+ "mergedAt": null,
+ "state": "CLOSED",
+ "url": "https://github.com/Keerthi-k6/matrix/pull/1",
+ "note": "Closed: every check passed but the fix was speculative, so a human closed it and the agent was taught to say no"
+}
+]

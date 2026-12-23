@@ -1,0 +1,39 @@
+tirion: session sess_b5b97a71ec5ea6e8
+tool: shell · cd runs; for f in rehearsal-live.log rehearsal-live2.log rehearsal-live3.log rehearsal-live4.log; do echo "##### $f"; wc -l $f; cat $f | cut -c1-200 | head -70; done; ls pr-outcomes.json 2>&1; git -C .. status --short
+tool: grep · parseRehearsal|CrashPoint|rehearsal|prNote|headline|computeCounters|explanationFor
+tirion: provider retry 1 · stream reconnect · retrying in 0s
+tool: read_slice
+tool: read_slice · src/dashboard.ts
+tool: apply_patch · src/dashboard.ts
+tool: apply_patch · src/dashboard.ts
+tool: apply_patch · src/dashboard.ts
+tool: apply_patch · src/dashboard.ts
+tool: apply_patch · src/dashboard.ts
+tool: read_slice · src/dashboard.ts
+tool: apply_patch · src/dashboard.ts
+tool: read_slice · src/dashboard.ts
+tool: apply_patch · src/dashboard.ts
+tool: grep · MAX_DETAIL_CHARS|\.rehearsal\b|rehearsal:|prNote|outcome
+tool: grep · rehearsal|REHEARSAL|prNote|computeCounters|headline|proven|parseRehearsal|Verified'|Merged|Closed|explanationFor
+tool: read_slice
+tool: apply_patch · src/dashboard.ts
+tool: apply_patch · test/dashboard.test.ts
+tool: apply_patch · test/dashboard.test.ts
+tool: read_slice · test/dashboard.test.ts
+tool: grep · pull the plug: kill points|helpers: minutes
+tool: apply_patch · test/dashboard.test.ts
+tool: apply_patch · test/dashboard.test.ts
+tool: shell · node --test --test-timeout=60000 test/dashboard.test.ts 2>&1 | grep -B2 -A28 "^not ok" | head -150; node --test --test-timeout=60000 test/dashboard.test.ts 2>&1 | grep -E "^# (pass|fail)"
+tool: apply_patch · test/dashboard.test.ts
+tool: shell · node --test --test-timeout=60000 test/dashboard.test.ts 2>&1 | grep -E "^# (pass|fail)|^not ok"; node --test --test-timeout=60000 2>&1 | grep -E "^# (tests|pass|fail)|^not ok"
+tool: shell · node --test --test-timeout=120000 test/babysit.test.ts test/cli.test.ts 2>&1 | grep -E "^# (tests|pass|fail)|^not ok|timed out|error:" | head -20; git status --short
+tool: shell · node --test --test-timeout=120000 test/steps.test.ts test/workflow.test.ts 2>&1 | grep -E "^# (tests|pass|fail)|^not ok|timed out" | head -20
+tool: shell · npm run coverage > /tmp/cov-dashboard.txt 2>&1; grep -E "^ℹ (tests|pass|fail)|^# (tests|pass|fail)|dashboard|report-html|all files|^not ok" /tmp/cov-dashboard.txt | head -20
+tirion: provider retry 1 · stream reconnect · retrying in 0s
+tirion: Waiting for the memory pass to end; ctrl+c stops waiting and closes the session
+warning: session finalization is waiting for 1 background task (#64 shell running — shell running); no later turn can use its result, so it has 60s to finish before this run stops it and exits
+warning: 1 background task (#64 shell running — shell running) still running after the 60s grace for work no later turn can use; requesting stop before this one-shot run exits
+warning: Background work stopped: stopped #64 shell after the answer because no later turn could use it
+tirion: failed after 9m 57s · 29 tool calls · 3 incomplete · 2 files · claude-sonnet-5-5 · 5,072,804 input and 41,404 output tokens · $1.94 · session sess_b5b97a71ec5ea6e8
+error: provider stream failed: Claude Code stopped before it answered · try again; gave up after 5 reconnect attempts over 30s; try again
+  next: retry it in the session with `tirion --resume sess_b5b97a71ec5ea6e8`
