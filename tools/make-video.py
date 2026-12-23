@@ -149,7 +149,7 @@ def color_for(line):
 def main():
     A = lambda n: os.path.join(ROOT, 'audio', f'{n}.aiff')
     S = lambda n: os.path.join(ROOT, 'shots', n)
-    d = {n: dur(A(n)) for n in ['shot1', 'shot2', 'shot3', 'shot4', 'shot8', 'shot5a', 'shot5b', 'shot5c', 'shot5d', 'shot6', 'shot7']}
+    d = {n: dur(A(n)) for n in ['shot1', 'shot2', 'shot3', 'shot4', 'shot8', 'shot5a', 'shot5b', 'shot5c', 'shot5d', 'shot6', 'shot7', 'shot9a', 'shot9b']}
     clips = []
 
     # title + end cards
@@ -265,6 +265,24 @@ def main():
         return None
     render_terminal(ev6, total6, vid6, 'vigil: the untouched qualifying run (runs/qualifying/)', banner6, size=25)
     out = os.path.join(OUT, 'c6.mp4'); mux(vid6, A('shot6'), total6, out); clips.append(out)
+
+    # shot 9: the new features, real output
+    st = [l.rstrip('\n') for l in open(os.path.join(ROOT, 'real', 'status.txt'))][:4]
+    nl = [l.rstrip('\n') for l in open(os.path.join(ROOT, 'real', 'night.txt'))]
+    total9 = d['shot9a'] + PAD
+    ev9 = [(0.3, '$ tail -n 6 runs/watch/night.log   # excerpt, 18 real rounds', GREEN, 'type')]
+    for j, l in enumerate(nl):
+        ev9.append((1.3 + j * 0.5, l, DIM if l == '...' else (GREEN if 'finished' in l and 'watch' in l else FG), 'line'))
+    t_s = 0.62 * total9
+    ev9.append((t_s - 0.2, '', FG, 'line'))
+    ev9.append((t_s, '$ node src/cli.ts status   # excerpt', GREEN, 'type'))
+    for j, l in enumerate(st):
+        ev9.append((t_s + 1.0 + j * 0.4, l, FG, 'line'))
+    vid9 = os.path.join(OUT, '_t9.mp4')
+    render_terminal(ev9, total9, vid9, 'vigil: watch and status (runs/watch/)', None, size=24)
+    out = os.path.join(OUT, 'c9.mp4'); mux(vid9, A('shot9a'), total9, out); clips.append(out)
+    out = os.path.join(OUT, 'c9b.mp4')
+    still_clip([(S('s9-report-html.png'), 1)], A('shot9b'), d['shot9b'] + PAD, out); clips.append(out)
 
     # shot 7
     out = os.path.join(OUT, 'c7.mp4')
