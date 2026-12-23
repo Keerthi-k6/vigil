@@ -1,6 +1,6 @@
 # Vigil architecture
 
-Tagline: the night crew whose fixes prove themselves.
+Tagline: the wildest-dream crew whose fixes prove themselves. Karma is a failing test that finally passes.
 
 One overnight Omega workflow: scout → test → fix → verify → pr, checkpointed after every step. Omega is the only authority for progress. Tirion writes code inside a worktree; it never decides what is done.
 

@@ -11,7 +11,7 @@ Target length: 4 to 5 minutes. Seven shots. Every command and file below exists 
 ## 1. Hook (about 15 seconds)
 
 - Show: the README title and first paragraph on https://github.com/Keerthi-k6/vigil.
-- Viewer sees: "The night crew whose fixes prove themselves."
+- Viewer sees: "The wildest-dream crew whose fixes prove themselves. Karma is a failing test that finally passes."
 - Say: "Vigil reads real Sonar bugs overnight, writes a test that fails, fixes the code, and only opens a PR if deterministic checks prove it."
 
 ## 2. The morning report (about 35 seconds)

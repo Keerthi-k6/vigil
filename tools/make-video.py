@@ -150,7 +150,7 @@ def intro_clip(audio, total, out):
         glow_text(im, (W / 2, 190), 'VIGIL', big, c, anchor='ma', core=tuple(int(v * a) for v in (255, 227, 246)))
         if t > 1.2:
             a2 = min(1.0, (t - 1.2) / 1.0)
-            glow_text(im, (W / 2, 430), 'the night crew whose fixes prove themselves', mid, tuple(int(v * a2) for v in NCYAN), radius=(6, 18), anchor='ma',
+            glow_text(im, (W / 2, 430), 'the wildest-dream crew whose fixes prove themselves', mid, tuple(int(v * a2) for v in NCYAN), radius=(6, 18), anchor='ma',
                       core=tuple(int(v * a2) for v in (235, 255, 255)))
         d = ImageDraw.Draw(im)
         for i, (name, sub) in enumerate(STAGES):
